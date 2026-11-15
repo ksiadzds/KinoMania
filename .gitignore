@@ -1,5 +1,4 @@
 
-cat > .gitignore <<'EOF'
 # Python
 __pycache__/
 *.py[cod]
@@ -34,4 +33,3 @@ staticfiles/
 # Build
 dist/
 build/
-EOF
