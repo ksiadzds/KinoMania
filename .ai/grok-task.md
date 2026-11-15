@@ -52,3 +52,11 @@ Po sprawdzeniu diffu dopisz wpis dla tego przyrostu do `docs/course-coverage-cha
 ## Raport końcowy
 
 Podaj krótko: co działa, które pliki zmieniono, wykonane komendy i ich wyniki, istotne elementy diff oraz pozostałe kwestie. Nie commituj, nie publikuj i nie wykonuj operacji destrukcyjnych, chyba że zadanie wyraźnie je obejmuje.
+
+Ten raport kończy etap implementacji i jest materiałem do przeglądu. Nie zapisuj na tym etapie wpisu w `docs/implementation-changelog.md`.
+
+## Po akceptacji użytkownika
+
+Po wyraźnej akceptacji przyrostu utrwál jego końcowy stan w `docs/implementation-changelog.md`. Uwzględnij poprawki wprowadzone podczas przeglądu.
+
+Każdy przyrost ma jeden wpis. Jeśli wpis o tym ID już istnieje, uaktualnij go zamiast tworzyć duplikat. Zachowaj wcześniejsze wpisy. Pokrycie kursu zostaw w `docs/course-coverage-changelog.md` i w nowym wpisie daj do niego odsyłacz.
