@@ -1,6 +1,7 @@
 import re
 import threading
 from datetime import date, datetime, timedelta, timezone as dt_timezone
+from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
 from django.contrib.auth import get_user_model
@@ -17,6 +18,7 @@ from django.utils.timezone import template_localtime
 from psycopg.errors import LockNotAvailable
 
 from catalog.models import Film
+from repertoire.admin import SeansAdmin
 from repertoire.models import Seans
 from repertoire.zajetosc import policz_zajete_miejsca
 from reservations.models import Rezerwacja
@@ -29,6 +31,10 @@ def swiadomy(rok, miesiac, dzien, godzina, minuta):
         datetime(rok, miesiac, dzien, godzina, minuta),
         timezone.get_current_timezone(),
     )
+
+
+def poczatek_dnia(rok, miesiac, dzien):
+    return datetime(rok, miesiac, dzien, tzinfo=timezone.get_current_timezone())
 
 
 def zapisz_film(tytul="Przykładowy tytuł", czas_trwania_minut=110):
@@ -546,21 +552,35 @@ class AdminSeansowTests(TestCase):
         self.assertNotIn("Most", html_wynikow(odpowiedz))
 
     def test_filtr_daty_zostawia_tylko_pasujacy_seans(self):
-        latarnia = zapisz_film(tytul="Latarnia")
-        most = zapisz_film(tytul="Most")
-        zapisz_seans(latarnia, swiadomy(2026, 11, 20, 18, 0))
-        zapisz_seans(most, swiadomy(2026, 11, 21, 18, 0))
+        self.assertEqual(timezone.get_current_timezone_name(), "Europe/Warsaw")
+        poczatek = poczatek_dnia(2026, 11, 20)
+        koniec = poczatek_dnia(2026, 11, 21)
+        self.assertEqual(poczatek.utcoffset(), timedelta(hours=1))
+        self.assertEqual(koniec.utcoffset(), timedelta(hours=1))
+        zapisz_seans(
+            zapisz_film(tytul="Przed zakresem"),
+            swiadomy(2026, 11, 19, 23, 30),
+        )
+        zapisz_seans(zapisz_film(tytul="Początek zakresu"), poczatek)
+        zapisz_seans(
+            zapisz_film(tytul="Wczesny seans"),
+            swiadomy(2026, 11, 20, 0, 30),
+        )
+        zapisz_seans(zapisz_film(tytul="Następny dzień"), koniec)
 
         odpowiedz = self.client.get(
             reverse("admin:repertoire_seans_changelist"),
             {
-                "czas_rozpoczecia__gte": "2026-11-20",
-                "czas_rozpoczecia__lt": "2026-11-21",
+                "czas_rozpoczecia__gte": poczatek.isoformat(),
+                "czas_rozpoczecia__lt": koniec.isoformat(),
             },
         )
 
-        self.assertIn("Latarnia", html_wynikow(odpowiedz))
-        self.assertNotIn("Most", html_wynikow(odpowiedz))
+        wyniki = html_wynikow(odpowiedz)
+        self.assertIn("Początek zakresu", wyniki)
+        self.assertIn("Wczesny seans", wyniki)
+        self.assertNotIn("Przed zakresem", wyniki)
+        self.assertNotIn("Następny dzień", wyniki)
 
     def test_formularz_seansu_nie_ma_inline_rezerwacji(self):
         film = zapisz_film()
@@ -656,6 +676,29 @@ class AdminSeansowTests(TestCase):
         )
         seans.refresh_from_db()
         self.assertEqual(seans.ilosc_miejsc, 8)
+
+    def test_usuniety_seans_przed_blokada_daje_komunikat_i_nie_powstaje_ponownie(self):
+        film = zapisz_film(tytul="Latarnia")
+        seans = zapisz_seans(film, swiadomy(2026, 11, 20, 18, 0), ilosc_miejsc=8)
+        seans_id = seans.pk
+        oryginalne_pobranie = SeansAdmin.get_object
+
+        def pobierz_i_usun(admin_self, request, object_id, from_field=None):
+            obiekt = oryginalne_pobranie(admin_self, request, object_id, from_field)
+            Seans.objects.filter(pk=seans_id).delete()
+            return obiekt
+
+        with patch.object(SeansAdmin, "get_object", pobierz_i_usun):
+            odpowiedz = self.client.post(
+                reverse("admin:repertoire_seans_change", args=[seans_id]),
+                dane_formularza_seansu(seans, ilosc_miejsc=8),
+            )
+
+        self.assertEqual(odpowiedz.status_code, 200)
+        self.assertContains(odpowiedz, "Ten seans został już usunięty.")
+        self.assertFalse(Seans.objects.filter(pk=seans_id).exists())
+        self.assertEqual(Seans.objects.count(), 0)
+        self.assertTrue(Film.objects.filter(pk=film.pk).exists())
 
     def test_personel_katalogu_nie_widzi_seansow_i_nie_zmienia_danych(self):
         film = zapisz_film(tytul="Latarnia")
