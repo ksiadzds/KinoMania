@@ -273,6 +273,15 @@ def _uciety_jpeg_z_naglowkiem():
     raise AssertionError("Brak uciętego JPEG z rozpoznawalnym nagłówkiem.")
 
 
+def _png_z_bledna_suma_idat():
+    surowe = bytearray(_bajty_png())
+    pozycja = surowe.find(b"IDAT")
+    dlugosc = int.from_bytes(surowe[pozycja - 4 : pozycja], "big")
+    suma = pozycja + 4 + dlugosc
+    surowe[suma] ^= 0xFF
+    return bytes(surowe)
+
+
 def _png_o_dlugosci(docelowa):
     baza = _bajty_png()
     znacznik = b"\x00\x00\x00\x00IEND"
@@ -457,6 +466,59 @@ class WalidacjaObrazowTests(TestCase):
                     blad.messages[0],
                     "Prześlij poprawny plik JPEG lub PNG.",
                 )
+
+    def test_png_z_bledna_suma_idat_jest_odrzucany(self):
+        dane = _png_z_bledna_suma_idat()
+        rozpoznany = Image.open(BytesIO(dane))
+        self.assertEqual(rozpoznany.format, "PNG")
+        with self.assertRaises(SyntaxError):
+            rozpoznany.verify()
+
+        film = _obiekt_z_obrazem(
+            Film,
+            "plakat",
+            "zla-suma.png",
+            dane,
+            "image/png",
+        )
+        with self.assertRaises(ValidationError) as ctx:
+            film.full_clean()
+        blad = ctx.exception.error_dict["plakat"][0]
+        self.assertEqual(blad.code, "invalid_catalog_image")
+        self.assertEqual(
+            blad.messages[0],
+            "Prześlij poprawny plik JPEG lub PNG.",
+        )
+
+    def test_maly_png_ponad_obnizonym_progiem_pillow_jest_odrzucany(self):
+        dane = _bajty_png()
+        rozpoznany = Image.open(BytesIO(dane))
+        self.assertEqual(rozpoznany.format, "PNG")
+        piksele = rozpoznany.size[0] * rozpoznany.size[1]
+        self.assertLess(piksele, 1000)
+
+        poprzedni_prog = Image.MAX_IMAGE_PIXELS
+        self.addCleanup(setattr, Image, "MAX_IMAGE_PIXELS", poprzedni_prog)
+        Image.MAX_IMAGE_PIXELS = 1
+        self.assertGreater(piksele, 2 * Image.MAX_IMAGE_PIXELS)
+        with self.assertRaises(Image.DecompressionBombError):
+            Image.open(BytesIO(dane))
+
+        film = _obiekt_z_obrazem(
+            Film,
+            "plakat",
+            "ponad-prog.png",
+            dane,
+            "image/png",
+        )
+        with self.assertRaises(ValidationError) as ctx:
+            film.full_clean()
+        blad = ctx.exception.error_dict["plakat"][0]
+        self.assertEqual(blad.code, "invalid_catalog_image")
+        self.assertEqual(
+            blad.messages[0],
+            "Prześlij poprawny plik JPEG lub PNG.",
+        )
 
     def test_granica_rozmiaru_5_mb(self):
         self.assertEqual(MAX_IMAGE_SIZE_BYTES, 5_000_000)
