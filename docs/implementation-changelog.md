@@ -249,12 +249,13 @@ Zmienione:
 - `./venv/bin/python manage.py makemigrations --check --dry-run` — `No changes detected`.
 - `./venv/bin/python manage.py sqlmigrate reservations 0001` — FK `seans_id` do `repertoire_seans`, FK `uzytkownik_id` do `auth_user`, `CHECK ("ilosc_miejsc" >= 1)` i `CHECK ("status" IN ('potwierdzona', 'anulowana'))`. Kolumny: `id`, `ilosc_miejsc`, `status`, `seans_id`, `uzytkownik_id`.
 - `./venv/bin/python manage.py test -v 2` — 49 testów, wynik OK, w 3,147 s. Migracja `reservations.0001_initial` została zastosowana na bazie `test_kinomania`, a baza testowa została usunięta.
+- Po poprawce asercji usuwania: `./venv/bin/python manage.py test -v 2` — 49 testów, wynik OK, w 3,245 s. Baza `test_kinomania` została utworzona i usunięta.
 
 Pominięte: przegląd w przeglądarce, bo przyrost nie zmienia ekranu. Transakcja rezerwacji, `select_for_update()`, czas rozpoczęcia, dostępność i współbieżność należą do K12. Anulowanie w Adminie i ochrona pojemności należą do K06. Formularz i potwierdzenie należą do K13. Widoki, API, seed i dodatkowe modele są poza tym przyrostem.
 
 ### Poprawki po przeglądzie
 
-Brak.
+Test usunięcia seansu zapamiętuje `seans_id = usuwany.pk` przed `usuwany.delete()` i sprawdza brak rekordu przez `Seans.objects.filter(pk=seans_id)`. Test usunięcia konta zapamiętuje `uzytkownik_id = anna.pk` przed `anna.delete()` i używa tego identyfikatora w asercji. Po `delete()` Django ustawia `pk` usuniętej instancji na `None`, więc odczyt `pk` z tej instancji nie wskazywał pierwotnego rekordu.
 
 ### Pokrycie kursu
 
