@@ -415,10 +415,11 @@ Test `test_personel_z_wylacznymi_uprawnieniami_katalogu_nie_ma_dostepu_do_seanso
 
 **Data akceptacji:** 2026-11-16
 **Branch:** `feat/K06-screenings-reservations-admin`
-**Status:** w przeglądzie
-**Wersja:** `v0.7.0` (proponowana)
+**Status:** zaakceptowany
+**Wersja:** `v0.7.0`
+**Tag:** `v0.7.0`
 
-Tag Git o tym numerze powstanie dopiero na scalonym commicie `main`. Linia **Tag:** zostanie dopisana po jego utworzeniu. Tytuł wydania: „v0.7.0 — Admin seansów i rezerwacji”. Opis wydania ma sekcje „Co się zmieniło” i „Weryfikacja”.
+Tag `v0.7.0` wskazuje commit scalenia PR #8: `42c48b8edcc3acb433d6797fc156d778406b3fe8`. Wydanie: https://github.com/ksiadzds/KinoMania/releases/tag/v0.7.0
 
 ### Co działa
 
@@ -442,7 +443,6 @@ Tag Git o tym numerze powstanie dopiero na scalonym commicie `main`. Linia **Tag
 ### Decyzje i wersje
 
 - Python 3.12.13, Django 6.1.3, PostgreSQL i psycopg 3.3.9 bez zmian względem K05. Nowej zależności nie ma.
-- Proponowana wersja tego przyrostu to `v0.7.0`, do czasu akceptacji po review PR #8.
 - Personel zarządza seansami: dodaje je i edytuje. Rezerwację można obejrzeć i anulować. Anulowany rekord zostaje, a status zmienia się na `anulowana`.
 - Zajętość to suma `ilosc_miejsc` rezerwacji o statusie `potwierdzona`. Pusta suma daje 0. Ta sama reguła jest na liście i przy zapisie.
 - Sprawdzenie pojemności jest w `SeansAdminForm.clean`. Woła `zajete_miejsca_po_blokadzie()`, które najpierw blokuje wiersz seansu przez `select_for_update()`, a potem liczy zajętość. Komentarz w `repertoire/zajetosc.py` mówi, że odczyt sprzed blokady mógłby pominąć rezerwację zatwierdzoną wcześniej. POST zmiany w Adminie otacza zapis własną transakcją, więc blokada trwa do zapisu albo odrzucenia. Produkcyjny kod nie woła `transaction.atomic()` sam.
