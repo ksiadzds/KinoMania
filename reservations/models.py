@@ -1,0 +1,49 @@
+from django.conf import settings
+from django.core.validators import MinValueValidator
+from django.db import models
+
+
+class Rezerwacja(models.Model):
+    class Status(models.TextChoices):
+        POTWIERDZONA = "potwierdzona"
+        ANULOWANA = "anulowana"
+
+    # CASCADE obejmuje oba statusy, także potwierdzoną rezerwację przyszłego seansu.
+    seans = models.ForeignKey(
+        "repertoire.Seans",
+        on_delete=models.CASCADE,
+        related_name="rezerwacje",
+    )
+    uzytkownik = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="rezerwacje",
+    )
+    ilosc_miejsc = models.IntegerField(validators=[MinValueValidator(1)])
+    # Długość mieści obie wartości. Krótszy, nieznany status odrzuca CHECK, nie limit kolumny.
+    status = models.CharField(
+        max_length=12,
+        choices=Status.choices,
+        default=Status.POTWIERDZONA,
+    )
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(ilosc_miejsc__gte=1),
+                name="reservations_rezerwacja_ilosc_miejsc_gte_1",
+            ),
+            # Te same wartości co Status. Ograniczenie działa także bez full_clean().
+            models.CheckConstraint(
+                condition=models.Q(status__in=["potwierdzona", "anulowana"]),
+                name="reservations_rezerwacja_status_dozwolony",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.uzytkownik} — {self.seans} ({self.status})"
+
+    @property
+    def kwota_grosze(self):
+        # Kwota nie jest kolumną. Zmiana ceny seansu zmienia wynik.
+        return self.ilosc_miejsc * self.seans.cena_grosze

@@ -101,3 +101,40 @@ Nie dopisuj zagadnień na podstawie planu przyrostu, jeśli nie ma ich w rzeczyw
 ### Niepotwierdzone
 
 - `MinValueValidator` i `CheckConstraint` — kategoria D w tabeli.
+
+## Przyrost K03 — Model rezerwacji
+
+**Status:** ukończony
+**Data:** 2026-11-16
+
+| Zmiana w kodzie i lokalizacja | Faktycznie użyty mechanizm | Lekcja i strona | Pokrycie | Uwagi |
+|---|---|---|---|---|
+| `reservations/models.py` — model `Rezerwacja`, FK do `repertoire.Seans` i `settings.AUTH_USER_MODEL`; `reservations/migrations/0001_initial.py` zależna od `repertoire.0001_initial` i wymiennego modelu użytkownika; `config/settings.py` — `reservations.apps.ReservationsConfig` | Django, modele, relacje ORM i migracje | L19, s. 6 i 10; L20, s. 7 i 15; L22, s. 2–3; projekt L28, s. 10 | A | Oba `on_delete=CASCADE`, `related_name="rezerwacje"`. Brak unikalności pary użytkownik–seans. SQL ma FK do `repertoire_seans` i `auth_user` oraz indeksy tych kluczy. Django nie zapisuje w SQL klauzuli `ON DELETE CASCADE`; usuwanie potwierdza ORM. `Seans.film` z `PROTECT` bez zmian. |
+| `reservations/tests.py` — zapis, relacje, status, liczba miejsc, kwota i usuwanie | testy podstawowych funkcji | wymaganie wspólne L28, s. 8; przypomnienie L28, s. 15 | A | 16 testów aplikacji `reservations` oraz 33 wcześniejsze, wynik OK. Rekordy na PostgreSQL, w tym `create_user` domyślnego użytkownika. |
+| `reservations/tests.py` — `django.test.TestCase` | `TestCase` | brak potwierdzonego przykładu w lekcjach 1–34 | C | Mapa wprost nie przypisuje `TestCase` do kursu. |
+| `reservations/models.py` — `Status` jako `TextChoices` | `TextChoices` i `choices` | — | D | Mapa nie wymienia `TextChoices`. Wartości `potwierdzona` i `anulowana`, domyślnie `potwierdzona`. |
+| `reservations/models.py` — właściwość `kwota_grosze` | wyliczana kwota bez kolumny | — | D | Mapa nie wymienia właściwości modelu. 2 × 2499 = 4998; po zmianie ceny seansu na 2000 ta sama rezerwacja zwraca 4000. Brak kolumn ceny i kwoty. |
+| `reservations/models.py` — `MinValueValidator(1)` na `ilosc_miejsc` | walidator pola modelu | — | D | Mapa obejmuje modele, ale nie wymienia `MinValueValidator` ani `full_clean`. |
+| `reservations/models.py` i migracja — `CheckConstraint` dla liczby miejsc i statusu | ograniczenie CHECK modelu | — | D | Mapa nie wymienia `CheckConstraint`. W SQL: `CHECK ("ilosc_miejsc" >= 1)` i `CHECK ("status" IN ('potwierdzona', 'anulowana'))`. |
+
+### Weryfikacja
+
+- Uruchomione: `./venv/bin/python manage.py makemigrations reservations` — utworzono `reservations/migrations/0001_initial.py`.
+- Uruchomione: `./venv/bin/python manage.py check` — `System check identified no issues (0 silenced)`.
+- Uruchomione: `./venv/bin/python manage.py makemigrations --check --dry-run` — `No changes detected`.
+- Uruchomione: `./venv/bin/python manage.py sqlmigrate reservations 0001` — FK `seans_id` do `repertoire_seans`, FK `uzytkownik_id` do `auth_user`, oba `DEFERRABLE INITIALLY DEFERRED`. `CHECK ("ilosc_miejsc" >= 1)` i `CHECK ("status" IN ('potwierdzona', 'anulowana'))`. Kolumny: `id`, `ilosc_miejsc`, `status`, `seans_id`, `uzytkownik_id`. Brak kolumn ceny i kwoty oraz brak `ON DELETE CASCADE` w SQL.
+- Uruchomione: `./venv/bin/python manage.py test -v 2` — 49 testów, `OK`, w 3,147 s. Na bazie `test_kinomania` zastosowano `reservations.0001_initial`, potem baza testowa została usunięta.
+- Pominięte: przegląd w przeglądarce. Przyrost nie zmienia ekranu.
+- Pominięte: transakcja rezerwacji, `select_for_update()`, czas rozpoczęcia, dostępność i test współbieżności. Należą do K12.
+- Pominięte: anulowanie w Adminie i ochrona pojemności. Należą do K06.
+- Pominięte: formularz i potwierdzenie. Należą do K13.
+- Pominięte: widoki, API, seed i dodatkowe modele.
+- Pominięte: indeksy rekomendowane w planie bazy poza automatycznymi indeksami kluczy obcych. K03 nie dodaje zapytań listy.
+
+### Poza potwierdzonym zakresem kursu
+
+- `django.test.TestCase` — kategoria C w tabeli.
+
+### Niepotwierdzone
+
+- `TextChoices`, właściwość `kwota_grosze`, `MinValueValidator` i `CheckConstraint` — kategoria D w tabeli.
