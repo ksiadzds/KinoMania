@@ -1,6 +1,6 @@
 # KinoMania
 
-KinoMania to aplikacja Django do przeglądania repertuaru kina i rezerwowania miejsc na seanse. Obecnie projekt zawiera konfigurację Django z PostgreSQL, działający panel administracyjny i obsługę lokalnych plików multimedialnych.
+KinoMania to aplikacja Django do przeglądania repertuaru kina i rezerwowania miejsc na seanse. Obecnie projekt zawiera konfigurację Django z PostgreSQL, modele katalogu (film, aktor, reżyser i gatunek), panel administracyjny oraz lokalne pliki multimedialne.
 
 ## Wersje użyte w projekcie
 
@@ -10,6 +10,7 @@ KinoMania to aplikacja Django do przeglądania repertuaru kina i rezerwowania mi
 | Django | 6.1.3 |
 | PostgreSQL | 17.11 |
 | Adapter PostgreSQL | psycopg 3.3.9 (`psycopg[binary]`) |
+| Pillow | 13.0.0 |
 
 ## Uruchomienie lokalne
 
@@ -26,6 +27,8 @@ python -m pip install -r requirements.txt
 ~~~
 
 Na Windows w PowerShell środowisko aktywujesz poleceniem `.\.venv\Scripts\Activate.ps1`.
+
+Gdy w repozytorium zmieni się `requirements.txt`, powtórz `python -m pip install -r requirements.txt` w aktywnym środowisku. Od modeli katalogu lista zawiera Pillow, potrzebne przy `ImageField`.
 
 ### 2. Przygotuj bazę PostgreSQL
 
@@ -86,6 +89,16 @@ python manage.py runserver
 ~~~
 
 Otwórz [panel administracyjny Django](http://127.0.0.1:8000/admin/) i zaloguj się utworzonym kontem. Przy kolejnych uruchomieniach aktywuj środowisko `.venv`, upewnij się, że PostgreSQL działa, i wykonaj `python manage.py runserver`.
+
+## Testy
+
+Testy uruchamiaj w aktywnym środowisku, w katalogu z `manage.py`, przy działającym PostgreSQL i uzupełnionym pliku `.env`. Rola z `DB_USER` potrzebuje uprawnienia do tworzenia bazy. Django tworzy bazę o nazwie `test_` z dopisaną wartością `DB_NAME` — przy `kinomania` jest to `test_kinomania` — i usuwa ją po zakończeniu.
+
+~~~bash
+python manage.py test
+~~~
+
+Obecny zestaw sprawdza modele katalogu.
 
 ## Pliki multimedialne
 
