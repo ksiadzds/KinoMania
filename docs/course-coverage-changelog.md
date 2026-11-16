@@ -18,7 +18,7 @@ Odniesienia i krótkie fragmenty do powtórki pochodzą z `.ai/course-coverage-m
 Nie dopisuj mechanizmów na podstawie planu, jeśli nie ma ich w rzeczywistym diffie.
 Dłuższe cytaty i materiały do nauki trzymaj w mapie, aby Grok nie musiał analizować PDF-ów.
 
-## Przyrost K00 — Konfiguracja projektu
+## K00 — Konfiguracja projektu
 
 **Status:** ukończony
 **Data:** 2026-11-15
@@ -58,7 +58,9 @@ Dłuższe cytaty i materiały do nauki trzymaj w mapie, aby Grok nie musiał ana
 
 - Adapter psycopg 3, szkielet projektu Django, `LANGUAGE_CODE`, plik `.env` i środowisko wirtualne — kategoria D w tabeli.
 
-## Przyrost K01 — Modele katalogu
+---
+
+## K01 — Modele katalogu
 
 **Status:** ukończony
 **Data:** 2026-11-16
@@ -100,7 +102,9 @@ Dłuższe cytaty i materiały do nauki trzymaj w mapie, aby Grok nie musiał ana
 
 - `MinValueValidator` — kategoria D w tabeli.
 
-## Przyrost K02 — Model seansu
+---
+
+## K02 — Model seansu
 
 **Status:** ukończony
 **Data:** 2026-11-16
@@ -141,7 +145,9 @@ Dłuższe cytaty i materiały do nauki trzymaj w mapie, aby Grok nie musiał ana
 
 - `MinValueValidator` i `CheckConstraint` — kategoria D w tabeli.
 
-## Przyrost K03 — Model rezerwacji
+---
+
+## K03 — Model rezerwacji
 
 **Status:** ukończony
 **Data:** 2026-11-16
@@ -185,73 +191,101 @@ Dłuższe cytaty i materiały do nauki trzymaj w mapie, aby Grok nie musiał ana
 ### Niepotwierdzone
 
 - `TextChoices`, właściwość `kwota_grosze`, `MinValueValidator` i `CheckConstraint` — kategoria D w tabeli.
-## Przyrost K04 — Lokalne media i walidacja obrazów
+
+---
+
+## K04 — Lokalne media i walidacja obrazów
 
 **Status:** czeka na realizację
 **Data:** -
 
-## Przyrost K05 — Admin katalogu
+---
+
+## K05 — Admin katalogu
 
 **Status:** czeka na realizację
 **Data:** -
 
-## Przyrost K06 — Admin seansów i rezerwacji
+---
+
+## K06 — Admin seansów i rezerwacji
 
 **Status:** czeka na realizację
 **Data:** -
 
-## Przyrost K07 — Zwykły seed_db
+---
+
+## K07 — Zwykły seed_db
 
 **Status:** czeka na realizację
 **Data:** -
 
-## Przyrost K08 — Tryb resetu seedera
+---
+
+## K08 — Tryb resetu seedera
 
 **Status:** czeka na realizację
 **Data:** -
 
-## Przyrost K09 — Rejestracja, logowanie i wylogowanie
+---
+
+## K09 — Rejestracja, logowanie i wylogowanie
 
 **Status:** czeka na realizację
 **Data:** -
 
-## Przyrost K10 — Strona filmu i nawigacja
+---
+
+## K10 — Strona filmu i nawigacja
 
 **Status:** czeka na realizację
 **Data:** -
 
-## Przyrost K11 — HTML-owy repertuar
+---
+
+## K11 — HTML-owy repertuar
 
 **Status:** czeka na realizację
 **Data:** -
 
-## Przyrost K12 — Transakcyjna logika rezerwacji
+---
+
+## K12 — Transakcyjna logika rezerwacji
 
 **Status:** czeka na realizację
 **Data:** -
 
-## Przyrost K13 — Formularz i potwierdzenie rezerwacji
+---
+
+## K13 — Formularz i potwierdzenie rezerwacji
 
 **Status:** czeka na realizację
 **Data:** -
 
-## Przyrost K14 — Moje rezerwacje
+---
+
+## K14 — Moje rezerwacje
 
 **Status:** czeka na realizację
 **Data:** -
 
-## Przyrost K15 — API — konfiguracja i lista
+---
+
+## K15 — API — konfiguracja i lista
 
 **Status:** czeka na realizację
 **Data:** -
 
-## Przyrost K16 — API — szczegóły seansu i dokumentacja
+---
+
+## K16 — API — szczegóły seansu i dokumentacja
 
 **Status:** czeka na realizację
 **Data:** -
 
-## Przyrost K17 — Przegląd końcowy MVP
+---
+
+## K17 — Przegląd końcowy MVP
 
 **Status:** czeka na realizację
 **Data:** -
-
