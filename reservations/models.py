@@ -13,21 +13,29 @@ class Rezerwacja(models.Model):
         "repertoire.Seans",
         on_delete=models.CASCADE,
         related_name="rezerwacje",
+        verbose_name="seans",
     )
     uzytkownik = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="rezerwacje",
+        verbose_name="użytkownik",
     )
-    ilosc_miejsc = models.IntegerField(validators=[MinValueValidator(1)])
+    ilosc_miejsc = models.IntegerField(
+        "liczba miejsc",
+        validators=[MinValueValidator(1)],
+    )
     # Długość mieści obie wartości. Krótszy, nieznany status odrzuca CHECK, nie limit kolumny.
     status = models.CharField(
+        "status",
         max_length=12,
         choices=Status.choices,
         default=Status.POTWIERDZONA,
     )
 
     class Meta:
+        verbose_name = "rezerwacja"
+        verbose_name_plural = "rezerwacje"
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(ilosc_miejsc__gte=1),
