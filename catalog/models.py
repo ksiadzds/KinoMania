@@ -5,26 +5,36 @@ from .validators import validate_catalog_image
 
 
 class Aktor(models.Model):
-    imie_nazwisko = models.CharField(max_length=200)
+    imie_nazwisko = models.CharField("imię i nazwisko", max_length=200)
     zdjecie = models.ImageField(
+        "zdjęcie",
         upload_to="aktorzy/",
         blank=True,
         max_length=255,
         validators=[validate_catalog_image],
     )
 
+    class Meta:
+        verbose_name = "aktor"
+        verbose_name_plural = "aktorzy"
+
     def __str__(self):
         return self.imie_nazwisko
 
 
 class Rezyser(models.Model):
-    imie_nazwisko = models.CharField(max_length=200)
+    imie_nazwisko = models.CharField("imię i nazwisko", max_length=200)
     zdjecie = models.ImageField(
+        "zdjęcie",
         upload_to="rezyserzy/",
         blank=True,
         max_length=255,
         validators=[validate_catalog_image],
     )
+
+    class Meta:
+        verbose_name = "reżyser"
+        verbose_name_plural = "reżyserzy"
 
     def __str__(self):
         return self.imie_nazwisko
@@ -32,28 +42,55 @@ class Rezyser(models.Model):
 
 class Gatunek(models.Model):
     # Unikalność rozróżnia wielkość liter: „Dramat” i „dramat” mogą współistnieć.
-    nazwa = models.CharField(max_length=100, unique=True)
+    nazwa = models.CharField("nazwa", max_length=100, unique=True)
+
+    class Meta:
+        verbose_name = "gatunek"
+        verbose_name_plural = "gatunki"
 
     def __str__(self):
         return self.nazwa
 
 
 class Film(models.Model):
-    tytul = models.CharField(max_length=200)
+    tytul = models.CharField("tytuł", max_length=200)
     # Zatwierdzone: pusty opis jest niedozwolony.
-    opis = models.TextField(blank=False)
-    data_premiery = models.DateField()
+    opis = models.TextField("opis", blank=False)
+    data_premiery = models.DateField("data premiery")
     # Dodatniość sprawdza full_clean(); baza nie dostaje ograniczenia CHECK.
-    czas_trwania_minut = models.IntegerField(validators=[MinValueValidator(1)])
+    czas_trwania_minut = models.IntegerField(
+        "czas trwania (minuty)",
+        validators=[MinValueValidator(1)],
+    )
     plakat = models.ImageField(
+        "plakat",
         upload_to="plakaty/",
         max_length=255,
         validators=[validate_catalog_image],
     )
-    zwiastun_url = models.URLField(blank=True)
-    aktorzy = models.ManyToManyField(Aktor, blank=True, related_name="filmy")
-    rezyserzy = models.ManyToManyField(Rezyser, blank=True, related_name="filmy")
-    gatunki = models.ManyToManyField(Gatunek, blank=True, related_name="filmy")
+    zwiastun_url = models.URLField("adres zwiastuna", blank=True)
+    aktorzy = models.ManyToManyField(
+        Aktor,
+        blank=True,
+        related_name="filmy",
+        verbose_name="aktorzy",
+    )
+    rezyserzy = models.ManyToManyField(
+        Rezyser,
+        blank=True,
+        related_name="filmy",
+        verbose_name="reżyserzy",
+    )
+    gatunki = models.ManyToManyField(
+        Gatunek,
+        blank=True,
+        related_name="filmy",
+        verbose_name="gatunki",
+    )
+
+    class Meta:
+        verbose_name = "film"
+        verbose_name_plural = "filmy"
 
     def __str__(self):
         return self.tytul

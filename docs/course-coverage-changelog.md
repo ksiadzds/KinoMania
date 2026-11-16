@@ -177,3 +177,37 @@ Nie dopisuj zagadnień na podstawie planu przyrostu, jeśli nie ma ich w rzeczyw
 ### Niepotwierdzone
 
 - Biblioteka Pillow — kategoria D w tabeli.
+
+## Przyrost K05 — Admin katalogu
+
+**Status:** ukończony
+**Data:** 2026-11-16
+
+| Zmiana w kodzie i lokalizacja | Faktycznie użyty mechanizm | Lekcja i strona | Pokrycie | Uwagi |
+|---|---|---|---|---|
+| `catalog/admin.py` — `FilmAdmin`, `AktorAdmin`, `RezyserAdmin`, `GatunekAdmin`; `search_fields`, `list_filter`, metoda `czas_trwania` w `list_display`, trzy `TabularInline` na automatycznych tabelach M2M i `exclude` tych relacji | Django Admin: wyszukiwanie, filtry, `list_display` i inline’y | L23, s. 3–8 i 12–14; wymaganie wspólne L28, s. 8 | A | Personel z uprawnieniami katalogu przegląda listy i zapisuje obsadę, reżyserów oraz gatunek przez inline. Zwykły użytkownik trafia na logowanie. Personel bez uprawnień dostaje 403. Formularz filmu nie pokazuje drugiego edytora M2M. Kod walidatora JPEG/PNG z K04 bez zmian. |
+| `catalog/models.py` — polskie `verbose_name`; `catalog/migrations/0003_admin_labels.py` — `AlterModelOptions` i `AlterField` | Django, modele, relacje ORM i migracje | L19, s. 6 i 10; L20, s. 7 i 15; L22, s. 2–3; projekt L28, s. 10 | A | `sqlmigrate catalog 0003` to same operacje `(no-op)`. Kolumny, relacje M2M i walidatory bez zmian. |
+| `catalog/tests.py` — `AdminKataloguTests` | testy podstawowych funkcji | wymaganie wspólne L28, s. 8; przypomnienie L28, s. 15 | A | 15 testów rzeczywistych widoków Admina klientem Django. `MEDIA_ROOT` wskazuje katalog tymczasowy. |
+| `catalog/tests.py` — `django.test.TestCase` | `TestCase` | brak potwierdzonego przykładu w lekcjach 1–34 | C | Mapa wprost nie przypisuje `TestCase` do kursu. |
+
+### Weryfikacja
+
+- Uruchomione: `./venv/bin/python manage.py check` — `System check identified no issues (0 silenced)`.
+- Uruchomione: `./venv/bin/python manage.py makemigrations catalog --name admin_labels` — utworzono `catalog/migrations/0003_admin_labels.py`.
+- Uruchomione: `./venv/bin/python manage.py sqlmigrate catalog 0003` — wszystkie operacje `(no-op)`.
+- Uruchomione: `./venv/bin/python manage.py makemigrations --check --dry-run` — `No changes detected`.
+- Uruchomione: `./venv/bin/python manage.py test catalog -v 1` — 44 testy, `OK`, w 8,825 s. Baza `test_kinomania`, potem usunięta.
+- Uruchomione: `./venv/bin/python manage.py test -v 1` — 78 testów, `OK`, w 11,864 s. Baza `test_kinomania`, potem usunięta. Brak pominiętych testów.
+- `git diff --check` nie zgłasza błędów białych znaków.
+- Pominięte: przegląd w przeglądarce. Widoki Admina sprawdził klient testowy Django.
+- Pominięte: `migrate` na roboczej bazie `kinomania`. `showmigrations catalog` pokazuje `0001_initial`, `0002_image_validators` i `0003_admin_labels` jako niezaaplikowane. Stan `0001` i `0002` był taki przed tym przyrostem.
+- Pominięte: testy granicy 5 000 000 B i szczegółowe przypadki uszkodzonych bajtów. Zostają w K04.
+- Pominięte: Admin seansów i rezerwacji, anulowanie oraz ochrona pojemności. Należą do K06. Seeder, API i publiczne widoki pozostają poza K05.
+
+### Poza potwierdzonym zakresem kursu
+
+- `django.test.TestCase` — kategoria C w tabeli.
+
+### Niepotwierdzone
+
+- Brak.
