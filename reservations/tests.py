@@ -1,6 +1,7 @@
 import re
 from datetime import date, datetime, timedelta
 
+from django.contrib.admin.models import LogEntry
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 from django.core.exceptions import ValidationError
@@ -65,6 +66,21 @@ def zapisz_rezerwacje(seans, uzytkownik, ilosc_miejsc=1, status=None):
 
 def przyszly_seans(dni):
     return timezone.now() + timedelta(days=dni)
+
+
+def poczatek_dnia(rok, miesiac, dzien):
+    return datetime(rok, miesiac, dzien, tzinfo=timezone.get_current_timezone())
+
+
+def swiadomy(rok, miesiac, dzien, godzina, minuta):
+    return datetime(
+        rok,
+        miesiac,
+        dzien,
+        godzina,
+        minuta,
+        tzinfo=timezone.get_current_timezone(),
+    )
 
 
 class ModelRezerwacjiTests(TestCase):
@@ -453,31 +469,35 @@ class AdminRezerwacjiTests(TestCase):
         self.assertNotIn("anna", html_wynikow(anulowane))
 
     def test_filtr_daty_seansu_zostawia_tylko_pasujacy_rekord(self):
-        latarnia = zapisz_film("Latarnia")
-        most = zapisz_film("Most")
-        pierwszy = zapisz_seans(
-            latarnia,
-            timezone.make_aware(datetime(2026, 11, 20, 18, 0)),
+        self.assertEqual(timezone.get_current_timezone_name(), "Europe/Warsaw")
+        poczatek = poczatek_dnia(2026, 11, 20)
+        koniec = poczatek_dnia(2026, 11, 21)
+        self.assertEqual(poczatek.utcoffset(), timedelta(hours=1))
+        self.assertEqual(koniec.utcoffset(), timedelta(hours=1))
+        film = zapisz_film("Latarnia")
+        pary = (
+            ("widz-przed", swiadomy(2026, 11, 19, 23, 30)),
+            ("widz-poczatek", poczatek),
+            ("widz-wczesny", swiadomy(2026, 11, 20, 0, 30)),
+            ("widz-nastepny", koniec),
         )
-        drugi = zapisz_seans(
-            most,
-            timezone.make_aware(datetime(2026, 11, 21, 18, 0)),
-        )
-        zapisz_rezerwacje(pierwszy, zapisz_uzytkownika("anna"), ilosc_miejsc=1)
-        zapisz_rezerwacje(drugi, zapisz_uzytkownika("bartek"), ilosc_miejsc=1)
+        for login, czas in pary:
+            seans = zapisz_seans(film, czas)
+            zapisz_rezerwacje(seans, zapisz_uzytkownika(login), ilosc_miejsc=1)
 
         odpowiedz = self.client.get(
             reverse("admin:reservations_rezerwacja_changelist"),
             {
-                "seans__czas_rozpoczecia__gte": "2026-11-20",
-                "seans__czas_rozpoczecia__lt": "2026-11-21",
+                "seans__czas_rozpoczecia__gte": poczatek.isoformat(),
+                "seans__czas_rozpoczecia__lt": koniec.isoformat(),
             },
         )
 
-        self.assertIn("anna", html_wynikow(odpowiedz))
-        self.assertNotIn("bartek", html_wynikow(odpowiedz))
-        self.assertIn("Latarnia", html_wynikow(odpowiedz))
-        self.assertNotIn("Most", html_wynikow(odpowiedz))
+        wyniki = html_wynikow(odpowiedz)
+        self.assertIn("widz-poczatek", wyniki)
+        self.assertIn("widz-wczesny", wyniki)
+        self.assertNotIn("widz-przed", wyniki)
+        self.assertNotIn("widz-nastepny", wyniki)
 
     def test_wyszukiwanie_loginu_i_tytulu_zostawia_tylko_pasujacy_rekord(self):
         latarnia = zapisz_film("Latarnia")
@@ -697,6 +717,19 @@ class AdminRezerwacjiTests(TestCase):
                 self.assertEqual(odpowiedz.status_code, 302)
                 self.assertIn("/admin/login/", odpowiedz.url)
                 self.assertNotContains(odpowiedz, "Latarnia", status_code=302)
+        zapis = self.client.post(
+            reverse("admin:reservations_rezerwacja_change", args=[rezerwacja.pk]),
+            {
+                "ilosc_miejsc": "9",
+                "status": Rezerwacja.Status.ANULOWANA,
+                "_save": "Zapisz",
+            },
+        )
+        self.assertEqual(zapis.status_code, 302)
+        self.assertIn("/admin/login/", zapis.url)
+        rezerwacja.refresh_from_db()
+        self.assertEqual(rezerwacja.status, Rezerwacja.Status.POTWIERDZONA)
+        self.assertEqual(rezerwacja.ilosc_miejsc, 2)
         odmowa = self.client.post(
             reverse("admin:reservations_rezerwacja_anuluj", args=[rezerwacja.pk])
         )
@@ -720,6 +753,7 @@ class AdminRezerwacjiTests(TestCase):
         )
         przed_potwierdzona = stan_rezerwacji(potwierdzona)
         przed_anulowana = stan_rezerwacji(anulowana)
+        logi_przed = LogEntry.objects.count()
         self.client.force_login(
             konto_personelu(
                 "kierownik",
@@ -777,7 +811,7 @@ class AdminRezerwacjiTests(TestCase):
                 "_save": "Zapisz",
             },
         )
-        self.assertIn(zmiana_miejsc.status_code, (200, 302))
+        self.assertEqual(zmiana_miejsc.status_code, 405)
 
         przywrocenie = self.client.post(
             reverse("admin:reservations_rezerwacja_change", args=[anulowana.pk]),
@@ -789,9 +823,10 @@ class AdminRezerwacjiTests(TestCase):
                 "_save": "Zapisz",
             },
         )
-        self.assertIn(przywrocenie.status_code, (200, 302))
+        self.assertEqual(przywrocenie.status_code, 405)
 
         self.assertEqual(stan_rezerwacji(potwierdzona), przed_potwierdzona)
         self.assertEqual(stan_rezerwacji(anulowana), przed_anulowana)
         self.assertEqual(policz_zajete_miejsca(seans.pk), 3)
         self.assertEqual(Rezerwacja.objects.count(), 2)
+        self.assertEqual(LogEntry.objects.count(), logi_przed)

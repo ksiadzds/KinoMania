@@ -27,7 +27,12 @@ class SeansAdminForm(forms.ModelForm):
             return cleaned
         # Widok zmiany Admina otacza POST transakcją. Ta funkcja blokuje
         # wiersz wewnątrz niej, więc blokada trwa do zapisu albo odrzucenia.
-        zajete = zajete_miejsca_po_blokadzie(self.instance.pk)
+        # Seans mógł zniknąć po pobraniu obiektu, a przed tą blokadą.
+        try:
+            zajete = zajete_miejsca_po_blokadzie(self.instance.pk)
+        except Seans.DoesNotExist:
+            self.add_error(None, "Ten seans został już usunięty.")
+            return cleaned
         pojemnosc = cleaned["ilosc_miejsc"]
         if pojemnosc < zajete:
             self.add_error(

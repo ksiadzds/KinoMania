@@ -51,11 +51,6 @@ class RezerwacjaAdmin(admin.ModelAdmin):
     def delete_queryset(self, request, queryset):
         raise PermissionDenied
 
-    def save_model(self, request, obj, form, change):
-        # Formularz nie zmienia seansu, użytkownika, liczby miejsc ani statusu.
-        # Anulowanie idzie osobnym POST-em.
-        return
-
     def get_urls(self):
         urls = [
             path(
@@ -67,6 +62,12 @@ class RezerwacjaAdmin(admin.ModelAdmin):
         return urls + super().get_urls()
 
     def change_view(self, request, object_id, form_url="", extra_context=None):
+        # Zwykły POST nie wchodzi w zapis Admina. Anulowanie ma osobny adres.
+        if request.method == "POST":
+            rezerwacja = self.get_object(request, unquote(object_id))
+            if not self.has_change_permission(request, rezerwacja):
+                raise PermissionDenied
+            return HttpResponseNotAllowed(["GET", "HEAD"])
         dodatkowe = {
             "show_save": False,
             "show_save_and_continue": False,
