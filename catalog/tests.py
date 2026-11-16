@@ -966,10 +966,12 @@ class AdminKataloguTests(TestCase):
             dane_obrazu,
         )
 
-    def test_admin_nie_udostepnia_seansow_ani_rezerwacji(self):
+    def test_personel_z_wylacznymi_uprawnieniami_katalogu_nie_ma_dostepu_do_seansow_ani_rezerwacji(
+        self,
+    ):
         self.client.force_login(self.personel)
 
         for adres in ("/admin/repertoire/seans/", "/admin/reservations/rezerwacja/"):
             with self.subTest(adres=adres):
                 odpowiedz = self.client.get(adres)
-                self.assertEqual(odpowiedz.status_code, 404)
+                self.assertIn(odpowiedz.status_code, (403, 404))

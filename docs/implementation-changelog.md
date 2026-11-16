@@ -361,7 +361,7 @@ Tag Git o tym numerze powstanie na scalonym commicie `main`. Linia **Tag:** zost
 - GIF pod nazwą `.jpg` jest odrzucany komunikatem „Dozwolone są tylko pliki JPEG i PNG.”. Film nie powstaje i plik nie zostaje w tymczasowym `MEDIA_ROOT`.
 - Aktor i reżyser zapisani bez zdjęcia mają puste pole i nie tworzą pliku.
 - Zmiana tytułu bez nowego plakatu zostawia nazwę `plakaty/oryginal.jpg` i dotychczasowe bajty.
-- Adresy `/admin/repertoire/seans/` i `/admin/reservations/rezerwacja/` zwracają 404.
+- Personel mający wyłącznie uprawnienia katalogu nie wchodzi na `/admin/repertoire/seans/` ani `/admin/reservations/rezerwacja/`. Odpowiedź to 403 albo 404.
 
 ### Decyzje i wersje
 
@@ -398,6 +398,7 @@ Zmienione:
 - `./venv/bin/python manage.py makemigrations --check --dry-run` — `No changes detected`.
 - `./venv/bin/python manage.py test catalog -v 1` — 44 testy, wynik OK, w 8,825 s. Baza `test_kinomania` została utworzona i usunięta.
 - `./venv/bin/python manage.py test -v 1` — 78 testów, wynik OK, w 11,864 s. Baza `test_kinomania` została utworzona i usunięta. Żaden test nie został pominięty.
+- Po poprawce asercji dostępu personelu katalogu: `./venv/bin/python manage.py test -v 1` — 78 testów, wynik OK, w 11,723 s. Baza `test_kinomania` została utworzona i usunięta. Żaden test nie został pominięty.
 - `git diff --check` bez uwag.
 
 Pominięte: przegląd w przeglądarce. Widoki Admina sprawdził klient testowy Django, na tymczasowym `MEDIA_ROOT`. Testy granicy 5 000 000 B i uszkodzonych bajtów zostają w K04. Admin seansów i rezerwacji należy do K06. Seeder, API i publiczne widoki są poza K05.
@@ -405,3 +406,7 @@ Pominięte: przegląd w przeglądarce. Widoki Admina sprawdził klient testowy D
 ### Pokrycie kursu
 
 `docs/course-coverage-changelog.md`, przyrost K05.
+
+### Poprawki po przeglądzie
+
+Test `test_personel_z_wylacznymi_uprawnieniami_katalogu_nie_ma_dostepu_do_seansow_ani_rezerwacji` loguje personel z wyłącznie uprawnieniami aplikacji `catalog`. Dla `/admin/repertoire/seans/` i `/admin/reservations/rezerwacja/` akceptuje status 403 albo 404. Tag `v0.6.0` pozostaje do nadania na scalonym commicie `main`.
