@@ -137,6 +137,7 @@ Po akceptacji dopisano w tym wpisie tag `v0.2.0` oraz uzupełniono `README.md` o
 
 **Data akceptacji:** 2026-11-16
 **Branch:** `feat/K02-screening-model`
+**Tag:** `v0.3.0`
 
 ### Co działa
 
