@@ -7,12 +7,14 @@ from io import BytesIO
 from pathlib import Path
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import IntegrityError, connection, transaction
 from django.forms import modelform_factory
 from django.test import TestCase, override_settings
-from django.urls import clear_url_caches
+from django.urls import clear_url_caches, reverse
 from PIL import Image
 
 import config.urls
@@ -674,3 +676,300 @@ class WalidacjaObrazowTests(TestCase):
             else odpowiedz.content
         )
         self.assertEqual(tresc, dane)
+
+
+def _konto(nazwa, *, personel, katalog):
+    uzytkownik = get_user_model().objects.create_user(
+        nazwa,
+        password="haslo-testowe-k05",
+    )
+    if personel:
+        uzytkownik.is_staff = True
+        uzytkownik.save(update_fields=["is_staff"])
+    if katalog:
+        uzytkownik.user_permissions.set(
+            Permission.objects.filter(content_type__app_label="catalog")
+        )
+    return uzytkownik
+
+
+def _formset(prefix, wiersze):
+    dane = {
+        f"{prefix}-TOTAL_FORMS": str(len(wiersze)),
+        f"{prefix}-INITIAL_FORMS": "0",
+        f"{prefix}-MIN_NUM_FORMS": "0",
+        f"{prefix}-MAX_NUM_FORMS": "1000",
+    }
+    for indeks, pola in enumerate(wiersze):
+        dane[f"{prefix}-{indeks}-id"] = ""
+        for klucz, wartosc in pola.items():
+            dane[f"{prefix}-{indeks}-{klucz}"] = wartosc
+    return dane
+
+
+class AdminKataloguTests(TestCase):
+    def setUp(self):
+        self.katalog_mediow = tempfile.TemporaryDirectory()
+        self.addCleanup(self.katalog_mediow.cleanup)
+        nadpisanie = override_settings(MEDIA_ROOT=self.katalog_mediow.name)
+        nadpisanie.enable()
+        self.addCleanup(nadpisanie.disable)
+        self.personel = _konto("personel", personel=True, katalog=True)
+        self.zwykly = _konto("widz", personel=False, katalog=False)
+        self.personel_bez_uprawnien = _konto(
+            "stazysta",
+            personel=True,
+            katalog=False,
+        )
+
+    def _pliki_mediow(self):
+        korzen = Path(self.katalog_mediow.name)
+        return sorted(
+            sciezka.relative_to(korzen).as_posix()
+            for sciezka in korzen.rglob("*")
+            if sciezka.is_file()
+        )
+
+    def test_personel_z_uprawnieniami_widzi_liste_filmow(self):
+        zapisz_film("Latarnia")
+        self.client.force_login(self.personel)
+
+        odpowiedz = self.client.get(reverse("admin:catalog_film_changelist"))
+
+        self.assertEqual(odpowiedz.status_code, 200)
+        self.assertContains(odpowiedz, "Latarnia")
+
+    def test_zwykly_uzytkownik_nie_wchodzi_do_admina_katalogu(self):
+        zapisz_film("Latarnia")
+        self.client.force_login(self.zwykly)
+
+        for nazwa in ("admin:catalog_film_changelist", "admin:catalog_film_add"):
+            with self.subTest(nazwa=nazwa):
+                odpowiedz = self.client.get(reverse(nazwa))
+                self.assertEqual(odpowiedz.status_code, 302)
+                self.assertIn("/admin/login/", odpowiedz.url)
+                self.assertNotContains(odpowiedz, "Latarnia", status_code=302)
+
+    def test_personel_bez_uprawnien_katalogu_dostaje_odmowe(self):
+        zapisz_film("Latarnia")
+        self.client.force_login(self.personel_bez_uprawnien)
+
+        odpowiedz = self.client.get(reverse("admin:catalog_film_changelist"))
+
+        self.assertEqual(odpowiedz.status_code, 403)
+        self.assertNotContains(odpowiedz, "Latarnia", status_code=403)
+
+    def test_wyszukiwanie_filmu_po_tytule_zostawia_tylko_pasujacy_rekord(self):
+        zapisz_film("Latarnia")
+        zapisz_film("Most")
+        self.client.force_login(self.personel)
+
+        odpowiedz = self.client.get(
+            reverse("admin:catalog_film_changelist"),
+            {"q": "Latarnia"},
+        )
+
+        self.assertContains(odpowiedz, "Latarnia")
+        self.assertNotContains(odpowiedz, "Most")
+
+    def test_filtr_gatunku_zostawia_tylko_pasujacy_film(self):
+        dramat = Gatunek.objects.create(nazwa="Dramat")
+        komedia = Gatunek.objects.create(nazwa="Komedia")
+        latarnia = zapisz_film("Latarnia")
+        latarnia.gatunki.add(dramat)
+        most = zapisz_film("Most")
+        most.gatunki.add(komedia)
+        self.client.force_login(self.personel)
+
+        odpowiedz = self.client.get(
+            reverse("admin:catalog_film_changelist"),
+            {"gatunki__id__exact": dramat.pk},
+        )
+
+        self.assertContains(odpowiedz, "Latarnia")
+        self.assertNotContains(odpowiedz, "Most")
+
+    def test_lista_filmow_pokazuje_czas_trwania_z_jednostka(self):
+        zapisz_film("Latarnia")
+        krotki = zapisz_film("Most")
+        krotki.czas_trwania_minut = 95
+        krotki.save(update_fields=["czas_trwania_minut"])
+        self.client.force_login(self.personel)
+
+        odpowiedz = self.client.get(reverse("admin:catalog_film_changelist"))
+
+        self.assertContains(odpowiedz, "Czas trwania")
+        self.assertContains(odpowiedz, "120 min")
+        self.assertContains(odpowiedz, "95 min")
+
+    def test_wyszukiwanie_aktora_po_imieniu_i_nazwisku(self):
+        Aktor.objects.create(imie_nazwisko="Anna Kowalska")
+        Aktor.objects.create(imie_nazwisko="Piotr Nowak")
+        self.client.force_login(self.personel)
+        adres = reverse("admin:catalog_aktor_changelist")
+
+        po_nazwisku = self.client.get(adres, {"q": "Kowalska"})
+        self.assertContains(po_nazwisku, "Anna Kowalska")
+        self.assertNotContains(po_nazwisku, "Piotr Nowak")
+
+        po_imieniu = self.client.get(adres, {"q": "Piotr"})
+        self.assertContains(po_imieniu, "Piotr Nowak")
+        self.assertNotContains(po_imieniu, "Anna Kowalska")
+
+    def test_wyszukiwanie_rezysera_po_imieniu_i_nazwisku(self):
+        Rezyser.objects.create(imie_nazwisko="Anna Kowalska")
+        Rezyser.objects.create(imie_nazwisko="Piotr Nowak")
+        self.client.force_login(self.personel)
+        adres = reverse("admin:catalog_rezyser_changelist")
+
+        po_nazwisku = self.client.get(adres, {"q": "Kowalska"})
+        self.assertContains(po_nazwisku, "Anna Kowalska")
+        self.assertNotContains(po_nazwisku, "Piotr Nowak")
+
+        po_imieniu = self.client.get(adres, {"q": "Piotr"})
+        self.assertContains(po_imieniu, "Piotr Nowak")
+        self.assertNotContains(po_imieniu, "Anna Kowalska")
+
+    def test_wyszukiwanie_gatunku_po_nazwie(self):
+        Gatunek.objects.create(nazwa="Dramat")
+        Gatunek.objects.create(nazwa="Komedia")
+        self.client.force_login(self.personel)
+
+        odpowiedz = self.client.get(
+            reverse("admin:catalog_gatunek_changelist"),
+            {"q": "Dramat"},
+        )
+
+        self.assertContains(odpowiedz, "Dramat")
+        self.assertNotContains(odpowiedz, "Komedia")
+
+    def test_formularz_filmu_edytuje_relacje_tylko_przez_inline(self):
+        self.client.force_login(self.personel)
+
+        odpowiedz = self.client.get(reverse("admin:catalog_film_add"))
+
+        self.assertEqual(odpowiedz.status_code, 200)
+        self.assertNotContains(odpowiedz, 'name="aktorzy"')
+        self.assertNotContains(odpowiedz, 'name="rezyserzy"')
+        self.assertNotContains(odpowiedz, 'name="gatunki"')
+        self.assertContains(odpowiedz, 'name="Film_aktorzy-0-aktor"')
+        self.assertContains(odpowiedz, 'name="Film_rezyserzy-0-rezyser"')
+        self.assertContains(odpowiedz, 'name="Film_gatunki-0-gatunek"')
+
+    def test_zapis_filmu_przez_admin_przypisuje_relacje_i_plakat(self):
+        aktor = Aktor.objects.create(imie_nazwisko="Anna Kowalska")
+        rezyser = Rezyser.objects.create(imie_nazwisko="Adam Lis")
+        gatunek = Gatunek.objects.create(nazwa="Dramat")
+        dane_obrazu = _bajty_png()
+        self.client.force_login(self.personel)
+        dane = {
+            "tytul": "Latarnia",
+            "opis": "Opis filmu.",
+            "data_premiery": "2026-01-15",
+            "czas_trwania_minut": "120",
+            "zwiastun_url": "",
+            "plakat": _plik("afisz.png", dane_obrazu, "image/png"),
+            "_save": "Zapisz",
+        }
+        dane.update(_formset("Film_aktorzy", [{"aktor": str(aktor.pk)}]))
+        dane.update(_formset("Film_rezyserzy", [{"rezyser": str(rezyser.pk)}]))
+        dane.update(_formset("Film_gatunki", [{"gatunek": str(gatunek.pk)}]))
+
+        odpowiedz = self.client.post(reverse("admin:catalog_film_add"), dane)
+
+        self.assertRedirects(odpowiedz, reverse("admin:catalog_film_changelist"))
+        film = Film.objects.get()
+        self.assertEqual(list(film.aktorzy.all()), [aktor])
+        self.assertEqual(list(film.rezyserzy.all()), [rezyser])
+        self.assertEqual(list(film.gatunki.all()), [gatunek])
+        self.assertEqual(film.plakat.name, "plakaty/afisz.png")
+        self.assertEqual(
+            (Path(self.katalog_mediow.name) / film.plakat.name).read_bytes(),
+            dane_obrazu,
+        )
+
+    def test_admin_odrzuca_wadliwy_plakat(self):
+        self.client.force_login(self.personel)
+        dane = {
+            "tytul": "Latarnia",
+            "opis": "Opis filmu.",
+            "data_premiery": "2026-01-15",
+            "czas_trwania_minut": "120",
+            "zwiastun_url": "",
+            "plakat": _plik("udawany.jpg", _bajty_gif(), "image/jpeg"),
+            "_save": "Zapisz",
+        }
+        dane.update(_formset("Film_aktorzy", []))
+        dane.update(_formset("Film_rezyserzy", []))
+        dane.update(_formset("Film_gatunki", []))
+
+        odpowiedz = self.client.post(reverse("admin:catalog_film_add"), dane)
+
+        self.assertEqual(odpowiedz.status_code, 200)
+        self.assertContains(odpowiedz, "Dozwolone są tylko pliki JPEG i PNG.")
+        self.assertEqual(Film.objects.count(), 0)
+        self.assertEqual(self._pliki_mediow(), [])
+
+    def test_admin_zapisuje_osobe_bez_zdjecia(self):
+        self.client.force_login(self.personel)
+
+        aktor = self.client.post(
+            reverse("admin:catalog_aktor_add"),
+            {"imie_nazwisko": "Ewa Maj", "_save": "Zapisz"},
+        )
+        rezyser = self.client.post(
+            reverse("admin:catalog_rezyser_add"),
+            {"imie_nazwisko": "Adam Lis", "_save": "Zapisz"},
+        )
+
+        self.assertRedirects(aktor, reverse("admin:catalog_aktor_changelist"))
+        self.assertRedirects(rezyser, reverse("admin:catalog_rezyser_changelist"))
+        self.assertFalse(Aktor.objects.get(imie_nazwisko="Ewa Maj").zdjecie)
+        self.assertFalse(Rezyser.objects.get(imie_nazwisko="Adam Lis").zdjecie)
+        self.assertEqual(self._pliki_mediow(), [])
+
+    def test_admin_edycja_bez_nowego_pliku_zachowuje_obraz(self):
+        dane_obrazu = _bajty_jpeg()
+        film = _obiekt_z_obrazem(
+            Film,
+            "plakat",
+            "oryginal.jpg",
+            dane_obrazu,
+            "image/jpeg",
+        )
+        film.full_clean()
+        film.save()
+        self.client.force_login(self.personel)
+        dane = {
+            "tytul": "Nowy tytuł",
+            "opis": film.opis,
+            "data_premiery": "2026-01-15",
+            "czas_trwania_minut": film.czas_trwania_minut,
+            "zwiastun_url": "",
+            "_save": "Zapisz",
+        }
+        dane.update(_formset("Film_aktorzy", []))
+        dane.update(_formset("Film_rezyserzy", []))
+        dane.update(_formset("Film_gatunki", []))
+
+        odpowiedz = self.client.post(
+            reverse("admin:catalog_film_change", args=[film.pk]),
+            dane,
+        )
+
+        self.assertRedirects(odpowiedz, reverse("admin:catalog_film_changelist"))
+        zapisany = Film.objects.get(pk=film.pk)
+        self.assertEqual(zapisany.tytul, "Nowy tytuł")
+        self.assertEqual(zapisany.plakat.name, "plakaty/oryginal.jpg")
+        self.assertEqual(
+            (Path(self.katalog_mediow.name) / zapisany.plakat.name).read_bytes(),
+            dane_obrazu,
+        )
+
+    def test_admin_nie_udostepnia_seansow_ani_rezerwacji(self):
+        self.client.force_login(self.personel)
+
+        for adres in ("/admin/repertoire/seans/", "/admin/reservations/rezerwacja/"):
+            with self.subTest(adres=adres):
+                odpowiedz = self.client.get(adres)
+                self.assertEqual(odpowiedz.status_code, 404)
