@@ -69,3 +69,35 @@ Nie dopisuj zagadnień na podstawie planu przyrostu, jeśli nie ma ich w rzeczyw
 ### Niepotwierdzone
 
 - `MinValueValidator` i Pillow — kategoria D w tabeli.
+
+## Przyrost K02 — Model seansu
+
+**Status:** ukończony
+**Data:** 2026-11-16
+
+| Zmiana w kodzie i lokalizacja | Faktycznie użyty mechanizm | Lekcja i strona | Pokrycie | Uwagi |
+|---|---|---|---|---|
+| `repertoire/models.py` — model `Seans`, FK do `catalog.Film`; `repertoire/migrations/0001_initial.py` zależna od `catalog.0001_initial`; `config/settings.py` — `repertoire.apps.RepertoireConfig` | Django, modele, relacje ORM i migracje | L19, s. 6 i 10; L20, s. 7 i 15; L22, s. 2–3; projekt L28, s. 10 | A | `on_delete=PROTECT` i `related_name="seanse"`. Jeden film, wiele seansów. |
+| `repertoire/models.py` — `czas_rozpoczecia` oraz właściwość `czas_zakonczenia`; `repertoire/tests.py` — porównanie pełnej daty i godziny, w tym zmian czasu | praca z datą i czasem; reguła strefy `Europe/Warsaw` | projekt L28, s. 10 | A dla arytmetyki daty i czasu; B dla reguły `Europe/Warsaw` | Koniec liczy rzeczywiste minuty: start w UTC, dodanie czasu filmu, powrót do strefy startu. Obejmuje północ oraz zmiany czasu 2026-03-29 i 2026-10-25. Brak kolumny końca i kopii czasu trwania. |
+| `repertoire/tests.py` — zapis, relacja, walidacja, ograniczenia i ochrona filmu | testy podstawowych funkcji | wymaganie wspólne L28, s. 8; przypomnienie L28, s. 15 | A | 18 testów aplikacji `repertoire` oraz 15 z `catalog`, wynik OK. |
+| `repertoire/tests.py` — `django.test.TestCase` | `TestCase` | brak potwierdzonego przykładu w lekcjach 1–34 | C | Mapa wprost nie przypisuje `TestCase` do kursu. |
+| `repertoire/models.py` — `MinValueValidator` na `ilosc_miejsc` i `cena_grosze` | walidator pola modelu | — | D | Mapa obejmuje modele, ale nie wymienia `MinValueValidator` ani `full_clean`. |
+| `repertoire/models.py` i migracja — `CheckConstraint` dla pojemności i ceny | ograniczenie CHECK modelu | — | D | Mapa nie wymienia `CheckConstraint`. W SQL jest po jednym `CHECK`, bez dubla z `PositiveIntegerField`. |
+
+### Weryfikacja
+
+- Uruchomione: `./venv/bin/python manage.py makemigrations repertoire` — utworzono `repertoire/migrations/0001_initial.py`.
+- Uruchomione: `./venv/bin/python manage.py check` — `System check identified no issues (0 silenced)`.
+- Uruchomione: `./venv/bin/python manage.py makemigrations --check --dry-run` — `No changes detected`. Ponowione po poprawce `czas_zakonczenia`: nadal `No changes detected`, bez nowej migracji.
+- Uruchomione: `./venv/bin/python manage.py sqlmigrate repertoire 0001` — FK `film_id` do `catalog_film`, `CHECK ("ilosc_miejsc" >= 1)`, `CHECK ("cena_grosze" >= 0)`. Brak kolumny `czas_zakonczenia`.
+- Uruchomione: `./venv/bin/python manage.py test repertoire catalog -v 2` — po poprawce zmian czasu 33 testy, `OK`, w 0,170 s. Na bazie `test_kinomania` zastosowano `repertoire.0001_initial`, potem baza testowa została usunięta.
+- Pominięte: przegląd w przeglądarce. Przyrost nie zmienia ekranu.
+- Pominięte: rezerwacje, wolne miejsca, Admin, seed, HTML i API. Należą do kolejnych przyrostów.
+
+### Poza potwierdzonym zakresem kursu
+
+- `django.test.TestCase` — kategoria C w tabeli.
+
+### Niepotwierdzone
+
+- `MinValueValidator` i `CheckConstraint` — kategoria D w tabeli.

@@ -1,6 +1,6 @@
 # KinoMania
 
-KinoMania to aplikacja Django do przeglądania repertuaru kina i rezerwowania miejsc na seanse. Obecnie projekt zawiera konfigurację Django z PostgreSQL, modele katalogu (film, aktor, reżyser i gatunek), panel administracyjny oraz lokalne pliki multimedialne.
+KinoMania to aplikacja Django do przeglądania repertuaru kina i rezerwowania miejsc na seanse. Obecnie projekt zawiera konfigurację Django z PostgreSQL, modele katalogu (film, aktor, reżyser i gatunek), model seansu, panel administracyjny oraz lokalne pliki multimedialne.
 
 ## Wersje użyte w projekcie
 
@@ -98,7 +98,7 @@ Testy uruchamiaj w aktywnym środowisku, w katalogu z `manage.py`, przy działaj
 python manage.py test
 ~~~
 
-Obecny zestaw sprawdza modele katalogu.
+Obecny zestaw sprawdza modele katalogu i model seansu.
 
 ## Pliki multimedialne
 
