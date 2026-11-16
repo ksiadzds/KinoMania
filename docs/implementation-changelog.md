@@ -132,3 +132,63 @@ Po akceptacji dopisano w tym wpisie tag `v0.2.0` oraz uzupełniono `README.md` o
 ### Pokrycie kursu
 
 `docs/course-coverage-changelog.md`, przyrost K01.
+
+## K02 — Model seansu
+
+**Data akceptacji:** 2026-11-16
+**Branch:** `feat/K02-screening-model`
+**Tag:** `v0.3.0`
+
+### Co działa
+
+- Aplikacja `repertoire` jest zarejestrowana w `INSTALLED_APPS`.
+- Model `Seans` zapisuje film, czas rozpoczęcia, pojemność i cenę w groszach. Dwa seanse mogą wskazywać ten sam film. Pole `film` jest wymagane.
+- Seans historyczny można zapisać. Koniec seansu jest właściwością `czas_zakonczenia`: start w UTC, dodany czas trwania filmu i powrót do strefy startu. Wynik przechodzi przez północ oraz przez zmianę czasu w `Europe/Warsaw`.
+- Pojemność `1` i cena `0` przechodzą `full_clean()` oraz zapis. Pojemność `0` i `−1` oraz cena `−1` są odrzucane przez walidację modelu, a bezpośredni zapis narusza ograniczenie bazy.
+- Film bez seansów można usunąć. Film z przyszłym seansem oraz film mający wyłącznie zakończony seans są chronione przez `ProtectedError`. Po zablokowanej próbie oba rekordy nadal istnieją.
+
+### Decyzje i wersje
+
+- Python 3.12.13, Django 6.1.3, PostgreSQL, psycopg 3.3.9 i Pillow 13.0.0 bez zmian względem K01.
+- `film` to wymagany `ForeignKey` do `catalog.Film` z `on_delete=PROTECT` i `related_name="seanse"`. Ochrona obowiązuje także po zakończeniu pokazu.
+- `ilosc_miejsc` ma minimum 1, `cena_grosze` minimum 0. Wartość `0` oznacza bezpłatny pokaz, a `2499` oznacza 24,99 zł.
+- Dolne granice sprawdzają `MinValueValidator` przy `full_clean()` oraz po jednym `CheckConstraint` w PostgreSQL.
+- Koniec seansu i kopia czasu trwania filmu nie są kolumnami tabeli.
+- Poza automatycznym indeksem klucza obcego nie dodano indeksu na czasie rozpoczęcia.
+- Klucz główny to domyślny `BigAutoField`.
+
+### Pliki
+
+Nowe:
+
+- `repertoire/__init__.py`
+- `repertoire/apps.py`
+- `repertoire/models.py`
+- `repertoire/tests.py`
+- `repertoire/migrations/__init__.py`
+- `repertoire/migrations/0001_initial.py`
+
+Zmienione:
+
+- `config/settings.py`
+- `docs/course-coverage-changelog.md`
+- `docs/implementation-changelog.md`
+- `README.md`
+
+### Weryfikacja
+
+- `./venv/bin/python manage.py makemigrations repertoire` — utworzono `repertoire/migrations/0001_initial.py`.
+- `./venv/bin/python manage.py check` — `System check identified no issues (0 silenced)`.
+- `./venv/bin/python manage.py makemigrations --check --dry-run` — `No changes detected`, także po poprawce wyliczenia końca.
+- `./venv/bin/python manage.py sqlmigrate repertoire 0001` — FK `film_id` do `catalog_film`, `CHECK ("ilosc_miejsc" >= 1)` i `CHECK ("cena_grosze" >= 0)`. Brak kolumny zakończenia.
+- `./venv/bin/python manage.py test repertoire catalog -v 2` — po poprawce zmian czasu 33 testy, wynik OK, w 0,170 s. Migracja `repertoire.0001_initial` została zastosowana na bazie `test_kinomania`.
+
+Pominięte: rezerwacje, liczenie wolnych miejsc, Admin, seed, HTML i API. Należą do kolejnych przyrostów. Przegląd w przeglądarce pominięty, bo przyrost nie zmienia ekranu.
+
+### Poprawki po przeglądzie
+
+`czas_zakonczenia` przelicza świadomy start na UTC, dodaje czas trwania filmu i wraca do strefy startu. Dla filmu 120-minutowego testy na obiekcie przed odczytem z bazy sprawdzają 2026-03-29 01:30 CET → 04:30 CEST (02:30 UTC) oraz 2026-10-25 01:30 CEST → drugie 02:30 CET (01:30 UTC).
+
+### Pokrycie kursu
+
+`docs/course-coverage-changelog.md`, przyrost K02.
