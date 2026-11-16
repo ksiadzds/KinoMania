@@ -192,3 +192,71 @@ Pominięte: rezerwacje, liczenie wolnych miejsc, Admin, seed, HTML i API. Należ
 ### Pokrycie kursu
 
 `docs/course-coverage-changelog.md`, przyrost K02.
+
+## K03 — Model rezerwacji
+
+**Data akceptacji:** 2026-11-16
+**Branch:** `feat/K03-reservation-model`
+**Wersja:** `v0.4.0`
+
+Tag Git o tym numerze powstanie na scalonym commicie `main`. Linia **Tag:** zostanie dopisana po jego utworzeniu.
+
+### Co działa
+
+- Aplikacja `reservations` jest zarejestrowana w `INSTALLED_APPS`.
+- Model `Rezerwacja` zapisuje seans, użytkownika Django Auth, liczbę miejsc i status. Po odczycie rezerwacja wskazuje ten sam seans i to samo konto. Oba klucze obce są wymagane.
+- Ten sam użytkownik może mieć dwie rezerwacje tego samego seansu.
+- Liczba miejsc `1` przechodzi zapis. Wartości `0` i `−1` odrzuca `full_clean()` oraz ograniczenie bazy przy zapisie z pominięciem `full_clean()`.
+- Zapis bez statusu daje `potwierdzona`. Zmiana na `anulowana` zostawia ten sam rekord. Status `nieznany` odrzucają walidacja modelu i ograniczenie bazy.
+- Właściwość `kwota_grosze` dla dwóch miejsc po 2499 groszy zwraca 4998. Po zmianie ceny seansu na 2000 ponowny odczyt tej rezerwacji zwraca 4000.
+- Usunięcie przyszłego seansu usuwa jego rezerwacje potwierdzone i anulowane. Konta, film, drugi seans i rezerwacja tego drugiego seansu zostają.
+- Usunięcie konta usuwa rezerwacje tej osoby w obu statusach, także potwierdzoną na przyszły seans. Seans i rezerwacja innego użytkownika na ten sam seans zostają.
+
+### Decyzje i wersje
+
+- Python 3.12.13, Django 6.1.3, PostgreSQL, psycopg 3.3.9 i Pillow 13.0.0 bez zmian względem K02.
+- Zamykana wersja tego przyrostu to `v0.4.0`.
+- `seans` i `uzytkownik` mają `on_delete=CASCADE` oraz `related_name="rezerwacje"`. Kaskada obejmuje oba statusy, także potwierdzoną rezerwację przyszłego seansu. `uzytkownik` wskazuje `settings.AUTH_USER_MODEL`. Własnego modelu użytkownika nie ma.
+- Django wykonuje `CASCADE` w ORM. SQL kluczy obcych nie zawiera klauzuli `ON DELETE CASCADE`. Oba klucze są `DEFERRABLE INITIALLY DEFERRED`.
+- Relacja `Seans.film` z `PROTECT` pozostaje bez zmian.
+- `ilosc_miejsc` ma `MinValueValidator(1)` i `CheckConstraint`. `status` to `TextChoices` o wartościach `potwierdzona` i `anulowana`, z domyślną `potwierdzona`, kolumną o długości 12 i drugim `CheckConstraint`.
+- Pary użytkownik–seans nie są unikalne. Cena i kwota nie są kolumnami rezerwacji.
+- Poza automatycznymi indeksami kluczy obcych nie dodano indeksów z rekomendacji planu bazy.
+- Klucz główny to domyślny `BigAutoField`.
+- `save()`, `clean()`, sygnały i serwis nie składają rezerwacji. Transakcja, blokada, czas rozpoczęcia i dostępność należą do K12. Anulowanie w Adminie i ochrona pojemności należą do K06. Formularz i potwierdzenie należą do K13.
+
+### Pliki
+
+Nowe:
+
+- `reservations/__init__.py`
+- `reservations/apps.py`
+- `reservations/models.py`
+- `reservations/tests.py`
+- `reservations/migrations/__init__.py`
+- `reservations/migrations/0001_initial.py`
+
+Zmienione:
+
+- `config/settings.py`
+- `docs/course-coverage-changelog.md`
+- `docs/implementation-changelog.md`
+
+### Weryfikacja
+
+- `./venv/bin/python manage.py makemigrations reservations` — utworzono `reservations/migrations/0001_initial.py`.
+- `./venv/bin/python manage.py check` — `System check identified no issues (0 silenced)`.
+- `./venv/bin/python manage.py makemigrations --check --dry-run` — `No changes detected`.
+- `./venv/bin/python manage.py sqlmigrate reservations 0001` — FK `seans_id` do `repertoire_seans`, FK `uzytkownik_id` do `auth_user`, `CHECK ("ilosc_miejsc" >= 1)` i `CHECK ("status" IN ('potwierdzona', 'anulowana'))`. Kolumny: `id`, `ilosc_miejsc`, `status`, `seans_id`, `uzytkownik_id`.
+- `./venv/bin/python manage.py test -v 2` — 49 testów, wynik OK, w 3,147 s. Migracja `reservations.0001_initial` została zastosowana na bazie `test_kinomania`, a baza testowa została usunięta.
+- Po poprawce asercji usuwania: `./venv/bin/python manage.py test -v 2` — 49 testów, wynik OK, w 3,245 s. Baza `test_kinomania` została utworzona i usunięta.
+
+Pominięte: przegląd w przeglądarce, bo przyrost nie zmienia ekranu. Transakcja rezerwacji, `select_for_update()`, czas rozpoczęcia, dostępność i współbieżność należą do K12. Anulowanie w Adminie i ochrona pojemności należą do K06. Formularz i potwierdzenie należą do K13. Widoki, API, seed i dodatkowe modele są poza tym przyrostem.
+
+### Poprawki po przeglądzie
+
+Test usunięcia seansu zapamiętuje `seans_id = usuwany.pk` przed `usuwany.delete()` i sprawdza brak rekordu przez `Seans.objects.filter(pk=seans_id)`. Test usunięcia konta zapamiętuje `uzytkownik_id = anna.pk` przed `anna.delete()` i używa tego identyfikatora w asercji. Po `delete()` Django ustawia `pk` usuniętej instancji na `None`, więc odczyt `pk` z tej instancji nie wskazywał pierwotnego rekordu.
+
+### Pokrycie kursu
+
+`docs/course-coverage-changelog.md`, przyrost K03.
