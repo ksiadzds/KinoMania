@@ -37,3 +37,35 @@ Nie dopisuj zagadnień na podstawie planu przyrostu, jeśli nie ma ich w rzeczyw
 ### Niepotwierdzone
 
 - Adapter psycopg 3, szkielet projektu Django, `LANGUAGE_CODE`, plik `.env` i środowisko wirtualne — kategoria D w tabeli.
+
+## Przyrost K01 — Modele katalogu
+
+**Status:** ukończony
+**Data:** 2026-11-16
+
+| Zmiana w kodzie i lokalizacja | Faktycznie użyty mechanizm | Lekcja i strona | Pokrycie | Uwagi |
+|---|---|---|---|---|
+| `catalog/models.py` — `Film`, `Aktor`, `Rezyser`, `Gatunek`; `catalog/migrations/0001_initial.py`; `config/settings.py` — `catalog.apps.CatalogConfig` | Django, modele, relacje ORM i migracje | L19, s. 6 i 10; L20, s. 7 i 15; L22, s. 2–3; projekt L28, s. 10 | A | Trzy automatyczne tabele M2M: `catalog_film_aktorzy`, `catalog_film_rezyserzy`, `catalog_film_gatunki`. `Gatunek.nazwa` ma `unique=True`. |
+| `catalog/models.py` — `Film.plakat`, `Aktor.zdjecie`, `Rezyser.zdjecie` | `ImageField` | L23, s. 7 i 12; wymaganie wspólne L28, s. 9 | A | Pole i wymagalność: plakat wymagany przy `full_clean()`, zdjęcia z `blank=True`. Bez walidacji JPEG/PNG i limitu 5 MB. |
+| `catalog/tests.py` — testy zapisu, relacji i walidacji | testy podstawowych funkcji | wymaganie wspólne L28, s. 8; przypomnienie L28, s. 15 | A | 15 testów aplikacji `catalog`, wynik OK. |
+| `catalog/tests.py` — `django.test.TestCase` | `TestCase` | brak potwierdzonego przykładu w lekcjach 1–34 | C | Mapa wprost nie przypisuje `TestCase` do kursu. |
+| `catalog/models.py` — `MinValueValidator(1)` na `czas_trwania_minut` | walidator pola modelu | — | D | Mapa obejmuje modele, ale nie wymienia `MinValueValidator` ani `full_clean`. |
+| `requirements.txt` — `Pillow==13.0.0` | biblioteka Pillow | — | D | Mapa potwierdza `ImageField`, bez nazwy Pillow. `manage.py check` przy `ImageField` kończy się błędem `fields.E210`, gdy Pillow nie jest zainstalowane. |
+
+### Weryfikacja
+
+- Uruchomione: `./venv/bin/python manage.py makemigrations catalog` — utworzono `catalog/migrations/0001_initial.py`.
+- Uruchomione: `./venv/bin/python manage.py check` — `System check identified no issues (0 silenced)`.
+- Uruchomione: `./venv/bin/python manage.py makemigrations --check --dry-run` — `No changes detected`.
+- Uruchomione: `./venv/bin/python manage.py sqlmigrate catalog 0001` — tabele `catalog_film_aktorzy`, `catalog_film_rezyserzy`, `catalog_film_gatunki` oraz `UNIQUE` na `catalog_gatunek.nazwa`. Brak `CHECK` dla `czas_trwania_minut`.
+- Uruchomione: `./venv/bin/python manage.py test catalog -v 2` — 15 testów, `OK`. Na bazie `test_kinomania` zastosowano `catalog.0001_initial`, potem baza testowa została usunięta.
+- Pominięte: walidacja JPEG/PNG, limit 5 MB i testy przesyłania plików. Należą do K04.
+- Pominięte: przegląd w przeglądarce. Przyrost nie zmienia ekranu.
+
+### Poza potwierdzonym zakresem kursu
+
+- `django.test.TestCase` — kategoria C w tabeli.
+
+### Niepotwierdzone
+
+- `MinValueValidator` i Pillow — kategoria D w tabeli.
