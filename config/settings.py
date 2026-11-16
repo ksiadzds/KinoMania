@@ -71,6 +71,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "catalog.apps.CatalogConfig",
     "repertoire.apps.RepertoireConfig",
+    "reservations.apps.ReservationsConfig",
 ]
 
 MIDDLEWARE = [
