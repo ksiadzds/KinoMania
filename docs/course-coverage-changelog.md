@@ -211,3 +211,46 @@ Nie dopisuj zagadnień na podstawie planu przyrostu, jeśli nie ma ich w rzeczyw
 ### Niepotwierdzone
 
 - Brak.
+
+## Przyrost K06 — Admin seansów i rezerwacji
+
+**Status:** ukończony
+**Data:** 2026-11-16
+
+| Zmiana w kodzie i lokalizacja | Faktycznie użyty mechanizm | Lekcja i strona | Pokrycie | Uwagi |
+|---|---|---|---|---|
+| `repertoire/admin.py` — `SeansAdmin`: `search_fields`, `list_filter`, metody `koniec`, `zajete_miejsca` i `cena` w `list_display`; `reservations/admin.py` — `RezerwacjaAdmin`: wyszukiwanie, filtry, metody `opis_seansu`, `status_rezerwacji` i `kwota`, adres POST `anuluj` | Django Admin: wyszukiwanie, filtry, `list_display` i inline’y | L23, s. 3–8 i 12–14; wymaganie wspólne L28, s. 8 | A | Personel z uprawnieniami seansu dodaje i zmienia seans. Rezerwację można obejrzeć i anulować. Ten diff nie dodaje inline’a. Formularz seansu nie zawiera edytora rezerwacji. |
+| `reservations/templates/admin/reservations/rezerwacja/change_form.html` — `{% extends "admin/change_form.html" %}`, blok `submit_buttons_bottom`, przycisk z `formaction` | Szablony Django, formularze, CSRF i pliki statyczne | L20, s. 10–13; L21, s. 8 | A | Przycisk jest w istniejącym formularzu Admina. Ten szablon nie dokłada własnego `{% csrf_token %}` ani pliku CSS. |
+| `repertoire/models.py`, `reservations/models.py` — polskie `verbose_name`; `repertoire/migrations/0002_admin_labels.py`, `reservations/migrations/0002_admin_labels.py` | Django, modele, relacje ORM i migracje | L19, s. 6 i 10; L20, s. 7 i 15; L22, s. 2–3; projekt L28, s. 10 | A | `sqlmigrate` obu migracji to same operacje `(no-op)`. Ograniczenia, `on_delete` i walidatory bez zmian. |
+| `repertoire/zajetosc.py` — `Sum` z `filter=Q(...)` i `Coalesce`; `reservations/admin.py` — `filter(status=potwierdzona).update(...)`; filtry list Admina | QuerySet, filtrowanie i paginacja stron | L21, s. 3; L20, s. 12–13; projekt L28, s. 10 | A | Zajętość liczy tylko status `potwierdzona`. Anulowanie jest warunkowym `update`. Ten diff nie dodaje własnej paginacji. |
+| `repertoire/zajetosc.py` — `select_for_update()` przed ponownym `Sum`; `repertoire/admin.py` — `SeansAdminForm.clean` | Transakcje i blokowanie rekordów | L18, s. 21–24; `transaction.atomic` w L29, s. 13 | B | Pojęcie transakcji i blokady jest w kursie (A). Django `select_for_update()` jest adaptacją przykładu SQLAlchemy (B). Komentarz w `zajete_miejsca_po_blokadzie` mówi, że zajętość czytamy dopiero po blokadzie. Produkcyjny kod nie woła `transaction.atomic()` sam; POST zmiany w Adminie otacza zapis własną transakcją. |
+| `repertoire/admin.py` — `select_related("film")` i `annotate`; `reservations/admin.py` — `select_related("seans", "seans__film", "uzytkownik")` | Unikanie problemu N+1 | L18, s. 14–15; przykłady ORM w L33, s. 27 i 30 | B | Test listy seansów porównuje liczbę zapytań dla 1 i 3 wierszy. Lista rezerwacji ma `select_related` w kodzie, bez osobnego testu liczby zapytań. |
+| `reservations/admin.py` — `opis_seansu` woła `localize(template_localtime(...))` | Daty i czas seansów | Projekt KinoMania L28, s. 10 | B | Praca z datą i czasem jest w kursie (A). Wyświetlenie w strefie `Europe/Warsaw` jest rozszerzeniem (B). `TIME_ZONE` w ustawieniach bez zmian od K00. |
+| `repertoire/tests.py` — `BlokadaSeansuTests` sprawdza `connection.vendor == "postgresql"` | PostgreSQL z Django | L19, s. 4; także L18 i L32 | A | Blokada wiersza jest sprawdzona na PostgreSQL. Robocza baza `kinomania` nie dostała `migrate`. |
+| `repertoire/tests.py` — `AdminSeansowTests`, `BlokadaSeansuTests`; `reservations/tests.py` — `AdminRezerwacjiTests` | testy podstawowych funkcji | wymaganie wspólne L28, s. 8; przypomnienie L28, s. 15 | A | 24 nowe testy rzeczywistych adresów Admina klientem Django. Po każdym ważnym POST test czyta stan z bazy. |
+| `repertoire/tests.py`, `reservations/tests.py` — `django.test.TestCase` i `django.test.TransactionTestCase` | `TestCase`, `TransactionTestCase`, `APIClient` i test współbieżności | brak potwierdzonego przykładu w lekcjach 1–34 | C | Mapa wprost nie przypisuje tych klas do kursu. `APIClient` nie występuje w tym diffie. |
+| `repertoire/tests.py` — `psycopg.errors.LockNotAvailable` jako `__cause__` błędu `OperationalError` | klasa wyjątku psycopg dla niedostępnej blokady | — | D | Mapa potwierdza PostgreSQL z Django, bez tej klasy. |
+| `repertoire/tests.py` — `threading.Thread` trzyma drugie połączenie | wątek w teście blokady | — | D | Brak wpisu mapy. |
+| `repertoire/tests.py` — `CaptureQueriesContext` | pomiar liczby zapytań SQL | — | D | Mapa omawia unikanie N+1, bez tej klasy Django. |
+
+### Weryfikacja
+
+- Uruchomione: `./venv/bin/python manage.py shell -c "from django.db import connection; connection.ensure_connection(); print(connection.vendor)"` — `postgresql`.
+- Uruchomione: `./venv/bin/python manage.py check` — `System check identified no issues (0 silenced)`.
+- Uruchomione: `./venv/bin/python manage.py makemigrations --check --dry-run` — `No changes detected`.
+- Uruchomione: `./venv/bin/python manage.py sqlmigrate repertoire 0002` i `./venv/bin/python manage.py sqlmigrate reservations 0002` — wszystkie operacje `(no-op)`.
+- Uruchomione: `./venv/bin/python manage.py test repertoire reservations -v 2` — 58 testów, `OK`, w 15,680 s. Baza `test_kinomania`, potem usunięta. Podczas filtra daty seansu Django zgłosiło `RuntimeWarning` o naiwnym `datetime`. Test przeszedł.
+- Uruchomione: `./venv/bin/python manage.py test -v 1` — 102 testy, `OK`, w 25,133 s. Baza `test_kinomania`, potem usunięta. Brak pominiętych testów. To samo ostrzeżenie o naiwnym `datetime`.
+- `git diff --check` nie zgłasza błędów białych znaków.
+- `showmigrations repertoire reservations` — `0001_initial` i `0002_admin_labels` obu aplikacji są niezaaplikowane na roboczej bazie `kinomania`. Stan `0001` był taki przed tym przyrostem.
+- Pominięte: przegląd w przeglądarce. Widoki Admina sprawdził klient testowy Django.
+- Pominięte: `migrate` na roboczej bazie `kinomania`.
+- Pominięte: publiczne widoki, API, `seed_db` i tworzenie rezerwacji przez widza. Wyścig dwóch klientów o ostatnie miejsce należy do K12.
+
+### Poza potwierdzonym zakresem kursu
+
+- `django.test.TestCase` i `django.test.TransactionTestCase` — kategoria C w tabeli.
+
+### Niepotwierdzone
+
+- `psycopg.errors.LockNotAvailable`, `threading.Thread` i `CaptureQueriesContext` — kategoria D w tabeli.

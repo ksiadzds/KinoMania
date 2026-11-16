@@ -410,3 +410,86 @@ Pominięte: przegląd w przeglądarce. Widoki Admina sprawdził klient testowy D
 ### Poprawki po przeglądzie
 
 Test `test_personel_z_wylacznymi_uprawnieniami_katalogu_nie_ma_dostepu_do_seansow_ani_rezerwacji` loguje personel z wyłącznie uprawnieniami aplikacji `catalog`. Dla `/admin/repertoire/seans/` i `/admin/reservations/rezerwacja/` akceptuje status 403 albo 404. Tag `v0.6.0` pozostaje do nadania na scalonym commicie `main`.
+
+## K06 — Admin seansów i rezerwacji
+
+**Data akceptacji:** 2026-11-16
+**Branch:** `feat/K06-screenings-reservations-admin`
+**Wersja:** `v0.7.0`
+
+Tag Git o tym numerze powstanie na scalonym commicie `main`. Linia **Tag:** zostanie dopisana po jego utworzeniu. Tytuł wydania: „v0.7.0 — Admin seansów i rezerwacji”. Opis wydania ma sekcje „Co się zmieniło” i „Weryfikacja”.
+
+### Co działa
+
+- Personel z uprawnieniami seansu, bez superużytkownika, dodaje seans i zmienia jego cenę oraz pojemność.
+- Lista seansów pokazuje film, początek, koniec, pojemność, zajęte miejsca i cenę w groszach. Seans A o pojemności 8, z rezerwacjami 3 i 2 potwierdzonymi oraz 4 anulowaną, a także z potwierdzoną rezerwacją na innym seansie, pokazuje dokładnie 5 zajętych miejsc. Seans z samymi anulowanymi rezerwacjami pokazuje 0.
+- Wyszukiwanie tytułu `Latarnia` zostawia ten seans. Wyszukiwanie `Brak` nie zostawia żadnego. Filtr filmu i filtr daty rozpoczęcia zostawiają tylko pasujący rekord.
+- Formularz dodania i edycji seansu nie zawiera inline’a rezerwacji.
+- POST pojemności 4 przy zajętości 5 wraca do formularza z komunikatem „Nie można ustawić pojemności na 4. Na ten seans zarezerwowano już 5 miejsc.” i zostawia pojemność 8. POST pojemności 5 zapisuje 5. Na pustym seansie pojemność 0 zostaje odrzucona, a 1 zapisana.
+- W odrzuconym POST-cie zapytanie `FOR UPDATE` występuje przed późniejszym `SUM` po `reservations_rezerwacja`. Formularz pokazany przy zajętości 3, po dopisaniu rezerwacji do 6, odrzuca stary POST pojemności 5 i zostawia 8.
+- Personel z `change_rezerwacja` anuluje rezerwację na 3 miejsca. Ten sam klucz główny zostaje, status to `anulowana`, druga potwierdzona rezerwacja bez zmian, zajętość spada z 5 do 2. Drugie anulowanie zostawia 2. Formularz seansu przyjmuje wtedy pojemność 2.
+- Lista rezerwacji pokazuje seans, użytkownika, liczbę miejsc, status i kwotę z aktualnej ceny seansu. Po zmianie ceny z 2499 na 1000 gr kwota rezerwacji na 2 miejsca zmienia się z 4998 gr na 2000 gr. Filtr statusu, filtr daty seansu oraz wyszukiwanie loginu i tytułu zostawiają tylko pasujący rekord.
+- GET adresu anulowania zwraca 405 i nie zmienia statusu. Personel z samym `view_rezerwacja` widzi szczegóły, nie widzi przycisku „Anuluj”, a POST anulowania zwraca 403.
+- Personel katalogu nadal widzi katalog. Na indeksie Admina nie ma ścieżek seansów ani rezerwacji. Bezpośrednie listy, formularze, zapis i anulowanie zwracają 403, a dane zostają.
+- Zwykły użytkownik przy liście, szczegółach i POST anulowania dostaje przekierowanie na `/admin/login/`.
+- Personel z pełnymi uprawnieniami modeli `repertoire` i `reservations` nie dodaje rezerwacji, nie usuwa jej pojedynczo ani zbiorczo, nie zmienia seansu, użytkownika, liczby miejsc ani statusu i nie przywraca potwierdzenia. Zajętość zostaje 3.
+- Usunięcie seansu w Adminie przez personel z `delete_seans`, `change_seans` i `delete_rezerwacja` usuwa seans i jego rezerwacje. Film zostaje. Personel bez `delete_seans` dostaje 403, a rekordy zostają.
+- Test blokady na PostgreSQL trzyma `select_for_update()` w jednej transakcji. Drugie połączenie, z innym PID-em, dostaje `OperationalError` spowodowany przez `psycopg.errors.LockNotAvailable`. Po zakończeniu pierwszej transakcji bierze ten sam wiersz.
+
+### Decyzje i wersje
+
+- Python 3.12.13, Django 6.1.3, PostgreSQL i psycopg 3.3.9 bez zmian względem K05. Nowej zależności nie ma.
+- Zamykana wersja tego przyrostu to `v0.7.0`.
+- Personel zarządza seansami: dodaje je i edytuje. Rezerwację można obejrzeć i anulować. Anulowany rekord zostaje, a status zmienia się na `anulowana`.
+- Zajętość to suma `ilosc_miejsc` rezerwacji o statusie `potwierdzona`. Pusta suma daje 0. Ta sama reguła jest na liście i przy zapisie.
+- Sprawdzenie pojemności jest w `SeansAdminForm.clean`. Woła `zajete_miejsca_po_blokadzie()`, które najpierw blokuje wiersz seansu przez `select_for_update()`, a potem liczy zajętość. Komentarz w `repertoire/zajetosc.py` mówi, że odczyt sprzed blokady mógłby pominąć rezerwację zatwierdzoną wcześniej. POST zmiany w Adminie otacza zapis własną transakcją, więc blokada trwa do zapisu albo odrzucenia. Produkcyjny kod nie woła `transaction.atomic()` sam.
+- Pojemność równa zajętości przechodzi, gdy jest nie mniejsza niż 1. Pojemność 0 odrzuca walidacja modelu.
+- Anulowanie to warunkowy `QuerySet.update` ze statusu `potwierdzona`. Powtórzenie nie zmienia wiersza drugi raz.
+- `has_add_permission` rezerwacji zwraca fałsz. `save_model` nic nie zapisuje. `actions` jest puste. `delete_view`, `delete_model` i `delete_queryset` odmawiają dostępu. `has_delete_permission` zwraca rzeczywiste uprawnienie, żeby usunięcie seansu albo konta mogło kaskadowo zabrać rezerwacje.
+- Formularz seansu nie ma inline’a rezerwacji. Inline’y katalogu z K05 zostają.
+- Polskie `verbose_name` zapisują migracje `repertoire/0002_admin_labels` i `reservations/0002_admin_labels`. `sqlmigrate` obu to same operacje `(no-op)`. Ograniczenia, `on_delete` i walidatory bez zmian.
+- Poza zakresem zostają publiczne widoki, API, `seed_db` i tworzenie rezerwacji przez widza. Wyścig dwóch klientów o ostatnie miejsce należy do K12.
+- `migrate` na roboczej bazie `kinomania` nie był uruchamiany. `showmigrations repertoire reservations` pokazuje `0001_initial` i `0002_admin_labels` obu aplikacji jako niezaaplikowane. Stan `0001` był taki przed K06.
+
+### Pliki
+
+Nowe:
+
+- `repertoire/admin.py`
+- `repertoire/zajetosc.py`
+- `repertoire/migrations/0002_admin_labels.py`
+- `reservations/admin.py`
+- `reservations/migrations/0002_admin_labels.py`
+- `reservations/templates/admin/reservations/rezerwacja/change_form.html`
+
+Zmienione:
+
+- `repertoire/models.py`
+- `repertoire/tests.py`
+- `reservations/models.py`
+- `reservations/tests.py`
+- `README.md`
+- `docs/course-coverage-changelog.md`
+- `docs/implementation-changelog.md`
+
+### Weryfikacja
+
+- `./venv/bin/python manage.py shell -c "from django.db import connection; connection.ensure_connection(); print(connection.vendor)"` — `postgresql`.
+- `./venv/bin/python manage.py check` — `System check identified no issues (0 silenced)`.
+- `./venv/bin/python manage.py makemigrations --check --dry-run` — `No changes detected`.
+- `./venv/bin/python manage.py sqlmigrate repertoire 0002` i `./venv/bin/python manage.py sqlmigrate reservations 0002` — wszystkie operacje `(no-op)`.
+- `./venv/bin/python manage.py test repertoire reservations -v 2` — 58 testów, wynik OK, w 15,680 s. Baza `test_kinomania` została utworzona i usunięta.
+- `./venv/bin/python manage.py test -v 1` — 102 testy, wynik OK, w 25,133 s. Baza `test_kinomania` została utworzona i usunięta. Żaden test nie został pominięty.
+- `git diff --check` bez uwag.
+
+Podczas filtra daty seansu Django zgłosiło `RuntimeWarning` o naiwnym `datetime` na polu `Seans.czas_rozpoczecia`. Test przeszedł. To filtr daty Admina przy `USE_TZ`.
+
+Pominięte: przegląd w przeglądarce. Widoki Admina sprawdził klient testowy Django. `migrate` na roboczej bazie `kinomania` nie był uruchamiany. Publiczne widoki, API, `seed_db` i wyścig ostatniego miejsca z K12 są poza tym przyrostem.
+
+### Pokrycie kursu
+
+`docs/course-coverage-changelog.md`, przyrost K06.
+
+### Poprawki w trakcie implementacji
+
+Pierwszy przebieg 24 nowych testów miał dwie porażki. Test liczby zapytań listy seansów wymagał stałej liczby zapytań przy 1 i 3 wierszach oraz `SUM(` w zapytaniu o rezerwacje. Pułap „co najwyżej dwa zapytania o rezerwacje” odpadł, bo lista wykonuje trzy takie zapytania niezależnie od liczby wierszy. Test kaskady dostał u kasjera także `change_seans`, bo po udanym usunięciu Django odsyła na listę seansów tylko użytkownika z uprawnieniem zmiany. Bez niego udane usunięcie wracało na indeks Admina. Po poprawce oba testy i cały zestaw 102 testów zakończyły się wynikiem OK.

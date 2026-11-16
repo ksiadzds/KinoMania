@@ -88,7 +88,7 @@ python manage.py createsuperuser
 python manage.py runserver
 ~~~
 
-Otwórz [panel administracyjny Django](http://127.0.0.1:8000/admin/) i zaloguj się utworzonym kontem. Personel z uprawnieniami katalogu może tam dodawać i zmieniać filmy, aktorów, reżyserów, gatunki oraz ich obrazy. Przy kolejnych uruchomieniach aktywuj środowisko `.venv`, upewnij się, że PostgreSQL działa, i wykonaj `python manage.py runserver`.
+Otwórz [panel administracyjny Django](http://127.0.0.1:8000/admin/) i zaloguj się utworzonym kontem. Personel z uprawnieniami katalogu może tam dodawać i zmieniać filmy, aktorów, reżyserów, gatunki oraz ich obrazy. Personel z uprawnieniami seansu dodaje i zmienia seanse. Rezerwację można przeglądać i anulować; anulowany rekord zostaje w bazie. Przy kolejnych uruchomieniach aktywuj środowisko `.venv`, upewnij się, że PostgreSQL działa, i wykonaj `python manage.py runserver`.
 
 ## Testy
 
@@ -98,7 +98,7 @@ Testy uruchamiaj w aktywnym środowisku, w katalogu z `manage.py`, przy działaj
 python manage.py test
 ~~~
 
-Obecny zestaw sprawdza modele katalogu, seansu i rezerwacji, walidację obrazów oraz panel katalogu w Django Admin.
+Obecny zestaw sprawdza modele katalogu, seansu i rezerwacji, walidację obrazów oraz panele katalogu, seansów i rezerwacji w Django Admin.
 
 ## Pliki multimedialne
 
