@@ -1,50 +1,94 @@
 # KinoMania
 
-Lokalny monolit Django dla serwisu repertuaru kina. Ta konfiguracja obejmuje środowisko Pythona, projekt Django, połączenie z PostgreSQL i lokalny katalog mediów.
+KinoMania to aplikacja Django do przeglądania repertuaru kina i rezerwowania miejsc na seanse. Obecnie projekt zawiera konfigurację Django z PostgreSQL, działający panel administracyjny i obsługę lokalnych plików multimedialnych.
 
-## Wersje sprawdzone w tym środowisku
+## Wersje użyte w projekcie
 
 | Element | Wersja |
 |---|---|
 | Python | 3.12.13 |
 | Django | 6.1.3 |
-| PostgreSQL | 17.11 (Homebrew) |
-| Adapter | psycopg 3.3.9, pakiet `psycopg[binary]` |
+| PostgreSQL | 17.11 |
+| Adapter PostgreSQL | psycopg 3.3.9 (`psycopg[binary]`) |
 
-Django 6.1 działa z Pythonem 3.12 lub nowszym i z PostgreSQL 15 lub nowszym. Dokumentacja Django zaleca adapter psycopg 3.
+## Uruchomienie lokalne
 
-## Odtworzenie konfiguracji
+Wykonaj poniższe kroki w głównym katalogu repozytorium, obok `manage.py`.
 
-```bash
-python3.12 -m venv .venv
+### 1. Przygotuj środowisko Pythona
+
+Sprawdź wersję interpretera poleceniem `python --version`. Wersję używaną w projekcie wskazuje również plik `.python-version`.
+
+~~~bash
+python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
+~~~
+
+Na Windows w PowerShell środowisko aktywujesz poleceniem `.\.venv\Scripts\Activate.ps1`.
+
+### 2. Przygotuj bazę PostgreSQL
+
+Uruchom PostgreSQL i utwórz bazę dla aplikacji. Jeśli masz już bazę i rolę z uprawnieniami do tworzenia tabel w jej schemacie, przejdź do następnego kroku.
+
+Przykładowe polecenia `psql` dla konta z uprawnieniami do tworzenia ról i baz:
+
+~~~sql
+CREATE ROLE kinomania_user LOGIN;
+\password kinomania_user
+CREATE DATABASE kinomania OWNER kinomania_user;
+~~~
+
+Polecenie `\password` poprosi o hasło. Tego samego hasła użyjesz w konfiguracji połączenia.
+
+### 3. Uzupełnij plik `.env`
+
+Skopiuj `.env.example` do `.env`. Możesz to zrobić w edytorze lub w terminalu:
+
+~~~bash
 cp .env.example .env
+~~~
+
+Wygeneruj klucz Django:
+
+~~~bash
 python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
-```
+~~~
 
-Wpisz wygenerowany klucz jako `SECRET_KEY` w pliku `.env`. Git ignoruje `.env`. W repozytorium zostaje tylko `.env.example` z wartościami przykładowymi.
+Wklej wynik jako wartość `SECRET_KEY` w `.env`. Uzupełnij również dane połączenia z PostgreSQL:
 
-Na tym komputerze PostgreSQL 17 nasłuchuje na gnieździe w `/tmp`, port 5432. Lokalne połączenie używa konta systemu operacyjnego i uwierzytelnienia gniazda. W `.env` hasło, host i port zostają puste:
+| Zmienna | Co wpisać |
+|---|---|
+| `DB_NAME` | Nazwa bazy, np. `kinomania` |
+| `DB_USER` | Nazwa roli PostgreSQL, np. `kinomania_user` |
+| `DB_PASSWORD` | Hasło tej roli |
+| `DB_HOST` | Adres serwera, np. `localhost` |
+| `DB_PORT` | Port PostgreSQL, domyślnie `5432` |
 
-```text
-DB_NAME=kinomania
-DB_USER=<nazwa użytkownika systemu>
-DB_PASSWORD=
-DB_HOST=
-DB_PORT=
-```
+Przy połączeniu przez lokalne gniazdo Unix pozostaw `DB_HOST` pusty. Sposób uwierzytelniania zależy od konfiguracji serwera PostgreSQL.
 
-Utworzenie bazy i uruchomienie projektu:
+Plik `.env` jest ignorowany przez Git. W repozytorium znajduje się `.env.example` z wartościami przykładowymi.
 
-```bash
-createdb kinomania
+### 4. Zastosuj migracje i utwórz administratora
+
+~~~bash
 python manage.py migrate
 python manage.py check
-```
+python manage.py createsuperuser
+~~~
 
-`migrate` zakłada tabele wbudowane Django: konta, sesje i panel administracyjny.
+`migrate` tworzy m.in. tabele użytkowników, uprawnień i sesji. `createsuperuser` wykonaj raz dla danej bazy, jeśli chcesz logować się do panelu administracyjnego.
 
-## Media
+### 5. Uruchom serwer
 
-`MEDIA_URL` ma wartość `media/`, a pliki trafiają do katalogu `media/` w korzeniu repozytorium. Katalog jest wpisany w `.gitignore`. Przy `DEBUG=True` aplikacja serwuje te pliki z `config/urls.py`.
+~~~bash
+python manage.py runserver
+~~~
+
+Otwórz [panel administracyjny Django](http://127.0.0.1:8000/admin/) i zaloguj się utworzonym kontem. Przy kolejnych uruchomieniach aktywuj środowisko `.venv`, upewnij się, że PostgreSQL działa, i wykonaj `python manage.py runserver`.
+
+## Pliki multimedialne
+
+`MEDIA_ROOT` wskazuje katalog `media/` w głównym katalogu projektu. Przy `DEBUG=True` serwer deweloperski Django udostępnia jego zawartość pod adresem `/media/`. Przykładowo plik `media/posters/film.jpg` będzie dostępny pod `/media/posters/film.jpg`.
+
+Git ignoruje zawartość katalogu `media/`.
