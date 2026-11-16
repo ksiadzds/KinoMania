@@ -53,6 +53,7 @@ PDF-y lekcji 1–34 nie są częścią repozytorium. Nie proś o ich dodanie, ni
 Po implementacji i sprawdzeniu diffu raportuj wyłącznie technologie i mechanizmy faktycznie użyte w zmianach. Podaj lokalizację w kodzie, kategorię pokrycia oraz lekcję i stronę z mapy. Nie zgaduj odniesień. Kategoria C oznacza tylko zagadnienie, którego brak w materiałach został potwierdzony w mapie. Jeśli mapa nie zawiera wpisu pozwalającego to ustalić, oznacz pokrycie jako D — niepotwierdzone. Brak wpisu w mapie nie dowodzi, że temat nie występuje w kursie.
 
 Po każdym przyroście dopisz wpis do `docs/course-coverage-changelog.md` zgodnie z szablonem. Nie opisuj tam elementów jedynie zaplanowanych. Nie wczytuj całego changeloga przy każdym zadaniu — dopisuj wpis dla bieżącego przyrostu i zaglądaj do wcześniejszych wpisów tylko wtedy, gdy są potrzebne.
+Dla faktycznie zrealizowanego przyrostu, jeśli pokrycie A lub B ma potwierdzony wpis w mapie, dodaj w changelogu krótką sekcję „Fragment kursu do powtórki”: nazwę sekcji/rozdziału, lekcję i stronę, krótki cytat lub fragment kodu z mapy oraz jednozdaniowe wyjaśnienie „Zapamiętaj” dla juniora. Korzystaj wyłącznie z gotowych kotwic w mapie; nie otwieraj PDF-ów, nie wymyślaj cytatów i nie kopiuj dłuższych fragmentów. Dla C/D nie twórz pozornego cytatu kursowego.
 
 ## Changelog zaakceptowanych przyrostów
 

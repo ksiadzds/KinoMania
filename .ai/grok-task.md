@@ -47,7 +47,7 @@ Po implementacji obejrzyj rzeczywisty `git diff` i wskaż:
 
 Nie raportuj jako użytych mechanizmów, które występują tylko w planie, ale nie w diffie. Nie zgaduj źródeł. Jeśli nie da się potwierdzić pokrycia, oznacz je jako D; jeśli zagadnienie nie występuje w mapie, nie przypisuj mu lekcji ani strony.
 
-Po sprawdzeniu diffu dopisz wpis dla tego przyrostu do `docs/course-coverage-changelog.md`, zgodnie z jego szablonem. Wpis ma opisywać faktyczne zmiany i wyniki weryfikacji, nie plan zadania.
+Po sprawdzeniu diffu dopisz wpis dla tego przyrostu do `docs/course-coverage-changelog.md`, zgodnie z jego szablonem. Wpis ma opisywać faktyczne zmiany i wyniki weryfikacji, nie plan zadania. Dla faktycznie użytych zagadnień z kategorią A lub B, jeśli mapa zawiera gotową kotwicę, dodaj nazwę sekcji/rozdziału, krótką lekcję i stronę, krótki cytat lub fragment kodu z mapy oraz jednozdaniowe wyjaśnienie „Zapamiętaj” dla juniora. Nie analizuj PDF-ów, nie zgaduj cytatów i nie kopiuj dłuższych fragmentów. Dla C/D nie dodawaj pozornego cytatu kursowego.
 
 ## Raport końcowy
 
