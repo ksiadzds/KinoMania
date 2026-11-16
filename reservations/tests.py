@@ -258,10 +258,11 @@ class ModelRezerwacjiTests(TestCase):
             status=Rezerwacja.Status.ANULOWANA,
         )
         obca = zapisz_rezerwacje(zostaje, bartek, ilosc_miejsc=3)
+        seans_id = usuwany.pk
 
         usuwany.delete()
 
-        self.assertFalse(Seans.objects.filter(pk=usuwany.pk).exists())
+        self.assertFalse(Seans.objects.filter(pk=seans_id).exists())
         self.assertFalse(Rezerwacja.objects.filter(pk=potwierdzona.pk).exists())
         self.assertFalse(Rezerwacja.objects.filter(pk=anulowana.pk).exists())
         self.assertTrue(get_user_model().objects.filter(pk=anna.pk).exists())
@@ -284,10 +285,13 @@ class ModelRezerwacjiTests(TestCase):
             status=Rezerwacja.Status.ANULOWANA,
         )
         obca = zapisz_rezerwacje(seans, bartek, ilosc_miejsc=1)
+        uzytkownik_id = anna.pk
 
         anna.delete()
 
-        self.assertFalse(get_user_model().objects.filter(pk=anna.pk).exists())
+        self.assertFalse(
+            get_user_model().objects.filter(pk=uzytkownik_id).exists()
+        )
         self.assertFalse(Rezerwacja.objects.filter(pk=potwierdzona.pk).exists())
         self.assertFalse(Rezerwacja.objects.filter(pk=anulowana.pk).exists())
         zostawiony = Seans.objects.get(pk=seans.pk)
