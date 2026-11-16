@@ -1,10 +1,23 @@
+import struct
+import tempfile
+import zlib
 from datetime import date
+from importlib import reload
+from io import BytesIO
+from pathlib import Path
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import IntegrityError, connection, transaction
-from django.test import TestCase
+from django.forms import modelform_factory
+from django.test import TestCase, override_settings
+from django.urls import clear_url_caches
+from PIL import Image
 
+import config.urls
 from catalog.models import Aktor, Film, Gatunek, Rezyser
+from catalog.validators import MAX_IMAGE_SIZE_BYTES, validate_catalog_image
 
 
 def nowy_film(**nadpisania):
@@ -195,3 +208,469 @@ class ModeleKataloguTests(TestCase):
             list(Gatunek.objects.values_list("nazwa", flat=True)),
             ["Dramat", "dramat"],
         )
+
+
+FilmFormularz = modelform_factory(
+    Film,
+    fields=[
+        "tytul",
+        "opis",
+        "data_premiery",
+        "czas_trwania_minut",
+        "plakat",
+        "zwiastun_url",
+    ],
+)
+
+
+def _przywroc_urlconf():
+    clear_url_caches()
+    reload(config.urls)
+
+
+def _plik(nazwa, dane, content_type):
+    return SimpleUploadedFile(nazwa, dane, content_type=content_type)
+
+
+def _bajty_obrazu(format_pillow, kolor):
+    bufor = BytesIO()
+    Image.new("RGB", (16, 16), kolor).save(bufor, format=format_pillow)
+    return bufor.getvalue()
+
+
+def _bajty_jpeg():
+    return _bajty_obrazu("JPEG", (180, 40, 40))
+
+
+def _bajty_png():
+    return _bajty_obrazu("PNG", (20, 80, 160))
+
+
+def _bajty_gif():
+    bufor = BytesIO()
+    Image.new("P", (4, 4), 1).save(bufor, format="GIF")
+    return bufor.getvalue()
+
+
+def _uciety_jpeg_z_naglowkiem():
+    # verify() takiego pliku przechodzi, a pełne wczytanie już nie.
+    dane = _bajty_jpeg()
+    for dlugosc in range(len(dane) - 1, 3, -1):
+        uciete = dane[:dlugosc]
+        if not uciete.startswith(b"\xff\xd8\xff"):
+            continue
+        try:
+            obraz = Image.open(BytesIO(uciete))
+            if obraz.format != "JPEG":
+                continue
+            obraz.verify()
+        except OSError:
+            continue
+        try:
+            Image.open(BytesIO(uciete)).load()
+        except OSError:
+            return uciete
+    raise AssertionError("Brak uciętego JPEG z rozpoznawalnym nagłówkiem.")
+
+
+def _png_z_bledna_suma_idat():
+    surowe = bytearray(_bajty_png())
+    pozycja = surowe.find(b"IDAT")
+    dlugosc = int.from_bytes(surowe[pozycja - 4 : pozycja], "big")
+    suma = pozycja + 4 + dlugosc
+    surowe[suma] ^= 0xFF
+    return bytes(surowe)
+
+
+def _png_o_dlugosci(docelowa):
+    baza = _bajty_png()
+    znacznik = b"\x00\x00\x00\x00IEND"
+    poczatek = baza.rfind(znacznik)
+    przedrostek = b"Comment\x00"
+    narzut = 12 + len(przedrostek)
+    brakuje = docelowa - len(baza)
+    dane_chunku = przedrostek + (b"a" * (brakuje - narzut))
+    surowe = b"tEXt" + dane_chunku
+    chunk = (
+        struct.pack(">I", len(dane_chunku))
+        + surowe
+        + struct.pack(">I", zlib.crc32(surowe) & 0xFFFFFFFF)
+    )
+    return baza[:poczatek] + chunk + baza[poczatek:]
+
+
+def _obiekt_z_obrazem(model, pole, nazwa, dane, content_type):
+    przeslany = _plik(nazwa, dane, content_type)
+    if model is Film:
+        return nowy_film(tytul=nazwa, **{pole: przeslany})
+    return model(imie_nazwisko=nazwa, **{pole: przeslany})
+
+
+def _dane_filmu(**nadpisania):
+    dane = {
+        "tytul": "Za kurtyną",
+        "opis": "Historia ludzi kina.",
+        "data_premiery": "2026-01-15",
+        "czas_trwania_minut": "118",
+        "zwiastun_url": "",
+    }
+    dane.update(nadpisania)
+    return dane
+
+
+class WalidacjaObrazowTests(TestCase):
+    def setUp(self):
+        self.katalog_mediow = tempfile.TemporaryDirectory()
+        self.addCleanup(self.katalog_mediow.cleanup)
+        self.addCleanup(_przywroc_urlconf)
+        nadpisanie = override_settings(
+            MEDIA_ROOT=self.katalog_mediow.name,
+            DEBUG=True,
+        )
+        nadpisanie.enable()
+        self.addCleanup(nadpisanie.disable)
+
+    def _pliki_mediow(self):
+        korzen = Path(self.katalog_mediow.name)
+        return sorted(
+            sciezka.relative_to(korzen).as_posix()
+            for sciezka in korzen.rglob("*")
+            if sciezka.is_file()
+        )
+
+    def test_wspolna_regula_jest_podpieta_do_trzech_pol(self):
+        pola = (
+            Film._meta.get_field("plakat"),
+            Aktor._meta.get_field("zdjecie"),
+            Rezyser._meta.get_field("zdjecie"),
+        )
+        for pole in pola:
+            self.assertIn(validate_catalog_image, pole.validators)
+
+    def test_jpeg_i_png_przechodza_dla_plakatu_i_zdjec(self):
+        przypadki = (
+            ("JPEG", _bajty_jpeg(), "jpg", "image/jpeg"),
+            ("PNG", _bajty_png(), "png", "image/png"),
+        )
+        pola = (
+            (Film, "plakat", "plakaty"),
+            (Aktor, "zdjecie", "aktorzy"),
+            (Rezyser, "zdjecie", "rezyserzy"),
+        )
+        for format_pillow, dane, rozszerzenie, content_type in przypadki:
+            for model, pole, katalog in pola:
+                nazwa = f"{model._meta.model_name}-{rozszerzenie}.{rozszerzenie}"
+                with self.subTest(format=format_pillow, model=model.__name__):
+                    obiekt = _obiekt_z_obrazem(
+                        model, pole, nazwa, dane, content_type
+                    )
+                    obiekt.full_clean()
+                    obiekt.save()
+                    zapisany = model.objects.get(pk=obiekt.pk)
+                    plik_pola = getattr(zapisany, pole)
+                    self.assertEqual(plik_pola.name, f"{katalog}/{nazwa}")
+                    with plik_pola.open("rb") as uchwyt:
+                        self.assertEqual(uchwyt.read(), dane)
+
+    def test_aktor_i_rezyser_bez_zdjecia_nie_tworza_pliku(self):
+        aktor = Aktor(imie_nazwisko="Bez zdjęcia")
+        aktor.full_clean()
+        aktor.save()
+        rezyser = Rezyser(imie_nazwisko="Bez zdjęcia")
+        rezyser.full_clean()
+        rezyser.save()
+
+        self.assertFalse(Aktor.objects.get(pk=aktor.pk).zdjecie)
+        self.assertFalse(Rezyser.objects.get(pk=rezyser.pk).zdjecie)
+        self.assertEqual(self._pliki_mediow(), [])
+
+    def test_gif_pod_nazwa_jpg_jest_odrzucany_na_kazdym_polu(self):
+        dane = _bajty_gif()
+        self.assertEqual(Image.open(BytesIO(dane)).format, "GIF")
+        pola = (
+            (Film, "plakat"),
+            (Aktor, "zdjecie"),
+            (Rezyser, "zdjecie"),
+        )
+        for model, pole in pola:
+            with self.subTest(model=model.__name__):
+                obiekt = _obiekt_z_obrazem(
+                    model,
+                    pole,
+                    f"{model._meta.model_name}.jpg",
+                    dane,
+                    "image/jpeg",
+                )
+                with self.assertRaises(ValidationError) as ctx:
+                    obiekt.full_clean()
+                blad = ctx.exception.error_dict[pole][0]
+                self.assertEqual(blad.code, "invalid_format")
+                self.assertEqual(
+                    blad.messages[0],
+                    "Dozwolone są tylko pliki JPEG i PNG.",
+                )
+
+    def test_dane_niebedace_obrazem_sa_odrzucane_na_kazdym_polu(self):
+        dane = b"to nie jest obraz"
+        pola = (
+            (Film, "plakat"),
+            (Aktor, "zdjecie"),
+            (Rezyser, "zdjecie"),
+        )
+        for model, pole in pola:
+            with self.subTest(model=model.__name__):
+                obiekt = _obiekt_z_obrazem(
+                    model,
+                    pole,
+                    f"{model._meta.model_name}.jpg",
+                    dane,
+                    "image/jpeg",
+                )
+                with self.assertRaises(ValidationError) as ctx:
+                    obiekt.full_clean()
+                blad = ctx.exception.error_dict[pole][0]
+                self.assertEqual(blad.code, "invalid_catalog_image")
+                self.assertEqual(
+                    blad.messages[0],
+                    "Prześlij poprawny plik JPEG lub PNG.",
+                )
+
+    def test_uciety_jpeg_z_naglowkiem_jest_odrzucany_na_kazdym_polu(self):
+        dane = _uciety_jpeg_z_naglowkiem()
+        self.assertTrue(dane.startswith(b"\xff\xd8\xff"))
+        rozpoznany = Image.open(BytesIO(dane))
+        self.assertEqual(rozpoznany.format, "JPEG")
+        rozpoznany.verify()
+        with self.assertRaises(OSError):
+            Image.open(BytesIO(dane)).load()
+
+        pola = (
+            (Film, "plakat"),
+            (Aktor, "zdjecie"),
+            (Rezyser, "zdjecie"),
+        )
+        for model, pole in pola:
+            with self.subTest(model=model.__name__):
+                obiekt = _obiekt_z_obrazem(
+                    model,
+                    pole,
+                    f"{model._meta.model_name}.jpg",
+                    dane,
+                    "image/jpeg",
+                )
+                with self.assertRaises(ValidationError) as ctx:
+                    obiekt.full_clean()
+                blad = ctx.exception.error_dict[pole][0]
+                self.assertEqual(blad.code, "invalid_catalog_image")
+                self.assertEqual(
+                    blad.messages[0],
+                    "Prześlij poprawny plik JPEG lub PNG.",
+                )
+
+    def test_png_z_bledna_suma_idat_jest_odrzucany(self):
+        dane = _png_z_bledna_suma_idat()
+        rozpoznany = Image.open(BytesIO(dane))
+        self.assertEqual(rozpoznany.format, "PNG")
+        with self.assertRaises(SyntaxError):
+            rozpoznany.verify()
+
+        film = _obiekt_z_obrazem(
+            Film,
+            "plakat",
+            "zla-suma.png",
+            dane,
+            "image/png",
+        )
+        with self.assertRaises(ValidationError) as ctx:
+            film.full_clean()
+        blad = ctx.exception.error_dict["plakat"][0]
+        self.assertEqual(blad.code, "invalid_catalog_image")
+        self.assertEqual(
+            blad.messages[0],
+            "Prześlij poprawny plik JPEG lub PNG.",
+        )
+
+    def test_maly_png_ponad_obnizonym_progiem_pillow_jest_odrzucany(self):
+        dane = _bajty_png()
+        rozpoznany = Image.open(BytesIO(dane))
+        self.assertEqual(rozpoznany.format, "PNG")
+        piksele = rozpoznany.size[0] * rozpoznany.size[1]
+        self.assertLess(piksele, 1000)
+
+        poprzedni_prog = Image.MAX_IMAGE_PIXELS
+        self.addCleanup(setattr, Image, "MAX_IMAGE_PIXELS", poprzedni_prog)
+        Image.MAX_IMAGE_PIXELS = 1
+        self.assertGreater(piksele, 2 * Image.MAX_IMAGE_PIXELS)
+        with self.assertRaises(Image.DecompressionBombError):
+            Image.open(BytesIO(dane))
+
+        film = _obiekt_z_obrazem(
+            Film,
+            "plakat",
+            "ponad-prog.png",
+            dane,
+            "image/png",
+        )
+        with self.assertRaises(ValidationError) as ctx:
+            film.full_clean()
+        blad = ctx.exception.error_dict["plakat"][0]
+        self.assertEqual(blad.code, "invalid_catalog_image")
+        self.assertEqual(
+            blad.messages[0],
+            "Prześlij poprawny plik JPEG lub PNG.",
+        )
+
+    def test_granica_rozmiaru_5_mb(self):
+        self.assertEqual(MAX_IMAGE_SIZE_BYTES, 5_000_000)
+        rowny_limitowi = _png_o_dlugosci(5_000_000)
+        ponad_limit = _png_o_dlugosci(5_000_001)
+        self.assertEqual(len(rowny_limitowi), 5_000_000)
+        self.assertEqual(len(ponad_limit), 5_000_001)
+        for dane in (rowny_limitowi, ponad_limit):
+            obraz = Image.open(BytesIO(dane))
+            obraz.load()
+            self.assertEqual(obraz.format, "PNG")
+
+        film = _obiekt_z_obrazem(
+            Film,
+            "plakat",
+            "granica.png",
+            rowny_limitowi,
+            "image/png",
+        )
+        film.full_clean()
+        film.save()
+        with Film.objects.get(pk=film.pk).plakat.open("rb") as uchwyt:
+            self.assertEqual(uchwyt.read(), rowny_limitowi)
+
+        pola = (
+            (Film, "plakat"),
+            (Aktor, "zdjecie"),
+            (Rezyser, "zdjecie"),
+        )
+        for model, pole in pola:
+            with self.subTest(model=model.__name__):
+                obiekt = _obiekt_z_obrazem(
+                    model,
+                    pole,
+                    f"{model._meta.model_name}-za-duzy.png",
+                    ponad_limit,
+                    "image/png",
+                )
+                with self.assertRaises(ValidationError) as ctx:
+                    obiekt.full_clean()
+                blad = ctx.exception.error_dict[pole][0]
+                self.assertEqual(blad.code, "max_size")
+                self.assertEqual(
+                    blad.messages[0],
+                    "Plik jest za duży. Maksymalny rozmiar to 5 MB.",
+                )
+        self.assertEqual(self._pliki_mediow(), ["plakaty/granica.png"])
+
+    def test_formularz_odrzuca_wadliwy_upload_przed_zapisem(self):
+        formularz = FilmFormularz(
+            data=_dane_filmu(),
+            files={
+                "plakat": _plik("udawany.jpg", _bajty_gif(), "image/jpeg"),
+            },
+        )
+        self.assertFalse(formularz.is_valid())
+        self.assertEqual(
+            formularz.errors.as_data()["plakat"][0].code,
+            "invalid_format",
+        )
+        self.assertEqual(Film.objects.count(), 0)
+        self.assertEqual(self._pliki_mediow(), [])
+
+    def test_formularz_zapisuje_poprawny_plik(self):
+        dane = _bajty_png()
+        formularz = FilmFormularz(
+            data=_dane_filmu(),
+            files={"plakat": _plik("afisz.png", dane, "image/png")},
+        )
+        self.assertTrue(formularz.is_valid(), formularz.errors)
+        film = formularz.save()
+
+        self.assertEqual(film.plakat.name, "plakaty/afisz.png")
+        self.assertEqual(
+            (Path(self.katalog_mediow.name) / film.plakat.name).read_bytes(),
+            dane,
+        )
+
+    def test_edycja_innego_pola_zachowuje_plik(self):
+        dane = _bajty_jpeg()
+        film = _obiekt_z_obrazem(
+            Film, "plakat", "oryginal.jpg", dane, "image/jpeg"
+        )
+        film.full_clean()
+        film.save()
+
+        formularz = FilmFormularz(
+            data=_dane_filmu(tytul="Nowy tytuł"),
+            instance=film,
+        )
+        self.assertTrue(formularz.is_valid(), formularz.errors)
+        zapisany = formularz.save()
+
+        self.assertEqual(zapisany.tytul, "Nowy tytuł")
+        self.assertEqual(zapisany.plakat.name, "plakaty/oryginal.jpg")
+        self.assertEqual(
+            (Path(self.katalog_mediow.name) / zapisany.plakat.name).read_bytes(),
+            dane,
+        )
+
+    def test_formularz_odrzuca_wadliwy_zamiennik(self):
+        dane = _bajty_png()
+        film = _obiekt_z_obrazem(
+            Film, "plakat", "oryginal.png", dane, "image/png"
+        )
+        film.full_clean()
+        film.save()
+
+        formularz = FilmFormularz(
+            data=_dane_filmu(),
+            files={
+                "plakat": _plik(
+                    "uciety.jpg",
+                    _uciety_jpeg_z_naglowkiem(),
+                    "image/jpeg",
+                )
+            },
+            instance=film,
+        )
+        self.assertFalse(formularz.is_valid())
+        blad = formularz.errors.as_data()["plakat"][0]
+        self.assertEqual(blad.code, "invalid_catalog_image")
+        self.assertEqual(blad.messages[0], "Prześlij poprawny plik JPEG lub PNG.")
+        zapisany = Film.objects.get(pk=film.pk)
+        self.assertEqual(zapisany.plakat.name, "plakaty/oryginal.png")
+        self.assertEqual(
+            (Path(self.katalog_mediow.name) / zapisany.plakat.name).read_bytes(),
+            dane,
+        )
+        self.assertEqual(self._pliki_mediow(), ["plakaty/oryginal.png"])
+
+    def test_zapis_do_podkatalogu_i_odczyt_pod_url(self):
+        dane = _bajty_jpeg()
+        film = _obiekt_z_obrazem(
+            Film, "plakat", "przyklad.jpg", dane, "image/jpeg"
+        )
+        film.full_clean()
+        film.save()
+        self.assertEqual(film.plakat.name, "plakaty/przyklad.jpg")
+        self.assertEqual(
+            (Path(settings.MEDIA_ROOT) / film.plakat.name).read_bytes(),
+            dane,
+        )
+
+        clear_url_caches()
+        reload(config.urls)
+        self.assertTrue(settings.DEBUG)
+        odpowiedz = self.client.get("/" + film.plakat.url.lstrip("/"))
+        self.assertEqual(odpowiedz.status_code, 200)
+        tresc = (
+            b"".join(odpowiedz.streaming_content)
+            if odpowiedz.streaming
+            else odpowiedz.content
+        )
+        self.assertEqual(tresc, dane)
