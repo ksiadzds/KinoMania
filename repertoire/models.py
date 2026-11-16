@@ -11,14 +11,23 @@ class Seans(models.Model):
         "catalog.Film",
         on_delete=models.PROTECT,
         related_name="seanse",
+        verbose_name="film",
     )
-    czas_rozpoczecia = models.DateTimeField()
+    czas_rozpoczecia = models.DateTimeField("czas rozpoczęcia")
     # Pojemność sali na ten seans, niezależna od liczby wolnych miejsc.
-    ilosc_miejsc = models.IntegerField(validators=[MinValueValidator(1)])
+    ilosc_miejsc = models.IntegerField(
+        "pojemność",
+        validators=[MinValueValidator(1)],
+    )
     # 0 oznacza bezpłatny pokaz. Kwota jest w groszach, np. 2499 to 24,99 zł.
-    cena_grosze = models.IntegerField(validators=[MinValueValidator(0)])
+    cena_grosze = models.IntegerField(
+        "cena (grosze)",
+        validators=[MinValueValidator(0)],
+    )
 
     class Meta:
+        verbose_name = "seans"
+        verbose_name_plural = "seanse"
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(ilosc_miejsc__gte=1),
