@@ -339,3 +339,74 @@ Review PR #6, bez nowego brancha:
 ### Pokrycie kursu
 
 `docs/course-coverage-changelog.md`, przyrost K04.
+
+## K05 — Admin katalogu
+
+**Data akceptacji:** 2026-11-16
+**Branch:** `feat/K05-catalog-admin`
+**Wersja:** `v0.6.0`
+
+Tag Git o tym numerze powstanie na scalonym commicie `main`. Linia **Tag:** zostanie dopisana po jego utworzeniu. Tytuł wydania: „v0.6.0 — Admin katalogu”. Opis wydania ma sekcje „Co się zmieniło” i „Weryfikacja”.
+
+### Co działa
+
+- Personel z uprawnieniami katalogu otwiera listę filmów i widzi tytuł rekordu.
+- Zwykły użytkownik przy liście i formularzu filmu dostaje przekierowanie na logowanie Admina i nie widzi tytułu filmu.
+- Personel bez uprawnień katalogu dostaje 403 i nie widzi tytułu filmu.
+- Wyszukiwanie `Latarnia` pokazuje ten film i ukrywa film `Most`. Filtr gatunku `Dramat` zostawia `Latarnia` i ukrywa film gatunku `Komedia`.
+- Lista filmów ma kolumnę „Czas trwania”. Film 120-minutowy pokazuje `120 min`, film 95-minutowy pokazuje `95 min`.
+- Wyszukiwanie aktora i reżysera po członie nazwiska `Kowalska` oraz po imieniu `Piotr` zostawia tylko pasującą osobę. Wyszukiwanie gatunku `Dramat` ukrywa `Komedia`.
+- Formularz filmu nie ma pól `aktorzy`, `rezyserzy` ani `gatunki`. Relacje są w inline: `Film_aktorzy-0-aktor`, `Film_rezyserzy-0-rezyser` i `Film_gatunki-0-gatunek`.
+- Zapis filmu przez Admina przypisuje aktora, reżysera i gatunek oraz zapisuje przesłany PNG w `plakaty/` z tymi samymi bajtami.
+- GIF pod nazwą `.jpg` jest odrzucany komunikatem „Dozwolone są tylko pliki JPEG i PNG.”. Film nie powstaje i plik nie zostaje w tymczasowym `MEDIA_ROOT`.
+- Aktor i reżyser zapisani bez zdjęcia mają puste pole i nie tworzą pliku.
+- Zmiana tytułu bez nowego plakatu zostawia nazwę `plakaty/oryginal.jpg` i dotychczasowe bajty.
+- Personel mający wyłącznie uprawnienia katalogu nie wchodzi na `/admin/repertoire/seans/` ani `/admin/reservations/rezerwacja/`. Odpowiedź to 403 albo 404.
+
+### Decyzje i wersje
+
+- Python 3.12.13, Django 6.1.3, PostgreSQL, psycopg 3.3.9 i Pillow 13.0.0 bez zmian względem K04. Nowej zależności nie ma.
+- Zamykana wersja tego przyrostu to `v0.6.0`.
+- Uprawnienia są standardowymi uprawnieniami modeli Django. Testy używają personelu z uprawnieniami aplikacji `catalog`, nie superużytkownika.
+- Relacje M2M są edytowane przez `TabularInline` na automatycznych tabelach łącznikowych. Te same trzy pola są wyłączone z formularza filmu.
+- Lista filmów filtruje po gatunku i dacie premiery. Własna kolumna bierze `czas_trwania_minut` i dopisuje jednostkę `min`.
+- Walidator obrazów z K04 pozostaje bez zmian w kodzie. Formularz Admina korzysta z niego przy nowym pliku.
+- Polskie `verbose_name` modeli i pól zapisuje migracja `catalog/0003_admin_labels`. `sqlmigrate catalog 0003` to same operacje `(no-op)`. Kolumny, relacje i walidatory bez zmian.
+- Poza zakresem zostają Admin seansów i rezerwacji, anulowanie oraz ochrona pojemności (K06), a także seeder, API i publiczne widoki.
+- `migrate` na roboczej bazie `kinomania` nie był uruchamiany. `showmigrations catalog` pokazuje `0001_initial`, `0002_image_validators` i `0003_admin_labels` jako niezaaplikowane. Stan dwóch pierwszych był taki przed K05.
+
+### Pliki
+
+Nowe:
+
+- `catalog/admin.py`
+- `catalog/migrations/0003_admin_labels.py`
+
+Zmienione:
+
+- `catalog/models.py`
+- `catalog/tests.py`
+- `README.md`
+- `docs/course-coverage-changelog.md`
+- `docs/implementation-changelog.md`
+
+### Weryfikacja
+
+- `./venv/bin/python manage.py check` — `System check identified no issues (0 silenced)`.
+- `./venv/bin/python manage.py makemigrations catalog --name admin_labels` — utworzono `catalog/migrations/0003_admin_labels.py`.
+- `./venv/bin/python manage.py sqlmigrate catalog 0003` — wszystkie operacje `(no-op)`.
+- `./venv/bin/python manage.py makemigrations --check --dry-run` — `No changes detected`.
+- `./venv/bin/python manage.py test catalog -v 1` — 44 testy, wynik OK, w 8,825 s. Baza `test_kinomania` została utworzona i usunięta.
+- `./venv/bin/python manage.py test -v 1` — 78 testów, wynik OK, w 11,864 s. Baza `test_kinomania` została utworzona i usunięta. Żaden test nie został pominięty.
+- Po poprawce asercji dostępu personelu katalogu: `./venv/bin/python manage.py test -v 1` — 78 testów, wynik OK, w 11,723 s. Baza `test_kinomania` została utworzona i usunięta. Żaden test nie został pominięty.
+- `git diff --check` bez uwag.
+
+Pominięte: przegląd w przeglądarce. Widoki Admina sprawdził klient testowy Django, na tymczasowym `MEDIA_ROOT`. Testy granicy 5 000 000 B i uszkodzonych bajtów zostają w K04. Admin seansów i rezerwacji należy do K06. Seeder, API i publiczne widoki są poza K05.
+
+### Pokrycie kursu
+
+`docs/course-coverage-changelog.md`, przyrost K05.
+
+### Poprawki po przeglądzie
+
+Test `test_personel_z_wylacznymi_uprawnieniami_katalogu_nie_ma_dostepu_do_seansow_ani_rezerwacji` loguje personel z wyłącznie uprawnieniami aplikacji `catalog`. Dla `/admin/repertoire/seans/` i `/admin/reservations/rezerwacja/` akceptuje status 403 albo 404. Tag `v0.6.0` pozostaje do nadania na scalonym commicie `main`.
