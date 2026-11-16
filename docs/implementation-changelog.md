@@ -4,6 +4,10 @@ Ten plik opisuje końcowy stan przyrostów po wyraźnej akceptacji użytkownika.
 Każdy przyrost ma jeden wpis. Przy kolejnej akceptacji tego samego ID uaktualnij
 istniejący wpis i zachowaj wcześniejsze.
 
+Od K01 pod nagłówkiem przyrostu podawaj numer taga Git nadanego temu przyrostowi,
+w formacie `v0.x.y`. Dopisz go po utworzeniu taga. Nie uzupełniaj numeru wstecz
+przy przyrostach, które taga nie dostały.
+
 Pokrycie kursu jest w `docs/course-coverage-changelog.md`.
 
 ## K00 — Konfiguracja projektu
@@ -69,6 +73,7 @@ Pakiet Django zmieniono z `kinomania/` na `config/`. Zaktualizowane zostały odw
 
 **Data akceptacji:** 2026-11-16
 **Branch:** `feat/K01-catalog-models`
+**Tag:** `v0.2.0`
 
 ### Co działa
 
@@ -108,6 +113,7 @@ Zmienione:
 - `config/settings.py`
 - `requirements.txt`
 - `docs/course-coverage-changelog.md`
+- `README.md`
 
 ### Weryfikacja
 
@@ -121,7 +127,7 @@ Pominięte: walidacja formatu i rozmiaru obrazów oraz testy przesyłania plikó
 
 ### Poprawki po przeglądzie
 
-Brak. Zaakceptowany stan jest stanem przekazanym do przeglądu.
+Po akceptacji dopisano w tym wpisie tag `v0.2.0` oraz uzupełniono `README.md` o Pillow i uruchamianie testów.
 
 ### Pokrycie kursu
 
