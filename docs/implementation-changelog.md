@@ -266,16 +266,17 @@ Test usunięcia seansu zapamiętuje `seans_id = usuwany.pk` przed `usuwany.delet
 **Data akceptacji:** 2026-11-16
 **Branch:** `feat/K04-local-media-validation`
 **Wersja:** `v0.5.0`
-**Tag:** `v0.5.0`
+**Tag:** docelowo `v0.5.0` na commicie scalenia `main`
 
-Tag wskazuje commit tego przyrostu na `feat/K04-local-media-validation`. Został utworzony przed scaleniem, razem z commitem K04.
+Wersja zostaje `v0.5.0`. Docelowy tag ma wskazywać commit scalenia na `main`. Tag obecnie wypchnięty na origin wskazuje `c37aa1e`, sprzed poprawek z review. Przeniesienie tagu, release i merge zostają po ponownym review i akceptacji.
 
 ### Co działa
 
 - Film bez plakatu nie przechodzi `full_clean()`; błąd jest na polu `plakat`.
 - Poprawny JPEG i poprawny PNG przechodzą dla plakatu oraz dla opcjonalnych zdjęć aktora i reżysera. Po zapisie plik leży w `plakaty/`, `aktorzy/` albo `rezyserzy/` i ma te same bajty.
 - Aktor i reżyser bez zdjęcia przechodzą walidację, zapis i ponowny odczyt. Pole zostaje puste i nie powstaje plik zastępczy.
-- GIF zapisany pod nazwą `.jpg` z deklaracją `image/jpeg` jest odrzucany na wszystkich trzech polach. Odrzucane są też dane niebędące obrazem oraz ucięty JPEG z nagłówkiem `FF D8 FF`. Przy tym ucięciu Pillow przechodzi `verify()`, a odpada przy `load()`.
+- GIF zapisany pod nazwą `.jpg` z deklaracją `image/jpeg` jest odrzucany na wszystkich trzech polach po rozpoznaniu formatu, przed dekodowaniem. Odrzucane są też dane niebędące obrazem oraz ucięty JPEG z nagłówkiem `FF D8 FF`. Przy tym ucięciu Pillow przechodzi `verify()`, a odpada przy `load()`.
+- PNG ze złą sumą CRC bloku IDAT jest odrzucany na polu `plakat`. Mały poprawny PNG jest odrzucany na tym samym polu, gdy tymczasowo obniżony próg Pillow jest przekroczony ponad dwukrotność.
 - Poprawny PNG o długości 5 000 000 B przechodzi i daje się zapisać w całości. Poprawny PNG o długości 5 000 001 B jest odrzucany z powodu rozmiaru na plakacie i na obu zdjęciach. Testy sprawdzają rzeczywistą długość obu plików.
 - Standardowy `ModelForm` odrzuca wadliwy upload przed zapisem. Edycja innego pola bez nowego pliku zostawia dotychczasowe bajty. Wadliwy zamiennik jest odrzucany, a stary plik zostaje.
 - W tymczasowym `MEDIA_ROOT`, przy `DEBUG=True`, przykładowy plik jest w podkatalogu `plakaty/` i wraca pod swoim URL-em z tymi samymi bajtami.
@@ -286,7 +287,7 @@ Tag wskazuje commit tego przyrostu na `feat/K04-local-media-validation`. Został
 - Zamykana wersja tego przyrostu to `v0.5.0`.
 - Jedna reguła `validate_catalog_image` obsługuje trzy istniejące `ImageField`. `upload_to`, `blank`, `max_length=255` i lokalny storage bez zmian.
 - Limit to nazwana stała `MAX_IMAGE_SIZE_BYTES = 5_000_000`. Plik równy limitowi jest dozwolony. Większy jest odrzucany.
-- Format wynika z treści obrazu po pełnym wczytaniu przez Pillow. Rozszerzenie, deklarowany `Content-Type` i sama sygnatura nie wystarczają. Dozwolone formaty to `JPEG` i `PNG`.
+- Format jest odczytywany z treści przy `Image.open`, przed dekodowaniem. Rozszerzenie, deklarowany `Content-Type` i sama sygnatura nie wystarczają. Dla `JPEG` i `PNG` walidator woła `verify()`, otwiera te same bajty ponownie i woła `load()`. Inny rozpoznany format, na przykład GIF, kończy kontrolę bez dekodowania.
 - Kod błędu nieczytelnego obrazu to `invalid_catalog_image`. Kod `invalid_image` pokrywa się z `forms.ImageField`, a `ModelForm` podmienia wtedy komunikat.
 - W Django 6.1 walidator modelu nie jest kopiowany na pole formularza. Standardowy `ModelForm` i tak go uruchamia, bo przed zapisem woła `full_clean()`.
 - Sama nazwa zapisanej ścieżki, bez przekazanej treści pliku, nie jest otwierana. Dlatego istniejące `full_clean()` ze ścieżkami tekstowymi w katalogu, repertuarze i rezerwacjach nie wymagały nowych danych.
@@ -318,11 +319,22 @@ Zmienione:
 - `./venv/bin/python manage.py test -v 1` — 61 testów, wynik OK, w 3,432 s. Baza `test_kinomania` została utworzona i usunięta. Żaden test nie został pominięty.
 - `git diff --check` bez uwag. Katalog `media/` projektu nie dostał nowych plików.
 
-Pominięte: przegląd w przeglądarce, bo przyrost nie zmienia ekranu. Odczyt URL zrobił klient testowy Django. Admin, endpoint uploadu, UI, `seed_db` i zewnętrzny storage są poza K04.
+Po poprawkach z review PR #6, nadal na PostgreSQL i bazie `test_kinomania`:
+
+- `./venv/bin/python manage.py check` — `System check identified no issues (0 silenced)`.
+- `./venv/bin/python manage.py makemigrations --check --dry-run` — `No changes detected`.
+- `./venv/bin/python manage.py test catalog -v 1` — 29 testów, wynik OK, w 0,199 s. Baza testowa została utworzona i usunięta.
+- `./venv/bin/python manage.py test -v 1` — 63 testy, wynik OK, w 3,295 s. Baza testowa została utworzona i usunięta. Żaden test nie został pominięty.
+
+Pominięte: przegląd w przeglądarce, bo przyrost nie zmienia ekranu. Odczyt URL zrobił klient testowy Django. Admin, endpoint uploadu, UI, `seed_db` i zewnętrzny storage są poza K04. Tag, release i merge nie były powtarzane.
 
 ### Poprawki po przeglądzie
 
-Brak poprawek kodu. Akceptacja dotyczy zakresu opisanego powyżej.
+Review PR #6, bez nowego brancha:
+
+- `validate_catalog_image` sprawdza rozpoznany format przed dekodowaniem. Dla JPEG i PNG wykonuje `verify()`, ponownie otwiera obraz i wykonuje `load()`. Odczyt uploadu nadal wraca na początek, więc zapis dostaje wszystkie bajty.
+- Identyfikacja, weryfikacja i dekodowanie zamieniają `OSError`, `SyntaxError`, `EOFError`, `zlib.error` i `Image.DecompressionBombError` na `ValidationError` pola `invalid_catalog_image`. Nie ma ogólnego `except Exception`. `SyntaxError` obejmuje złą sumę CRC bloku PNG.
+- Dwa testy `full_clean()`: PNG ze zmienioną sumą CRC bloku IDAT oraz PNG 16×16 przy `Image.MAX_IMAGE_PIXELS = 1`. Błąd jest na polu `plakat`. Test uciętego JPEG oraz granice 5 000 000 B i 5 000 001 B zostają.
 
 ### Pokrycie kursu
 

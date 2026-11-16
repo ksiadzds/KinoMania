@@ -146,12 +146,12 @@ Nie dopisuj zagadnień na podstawie planu przyrostu, jeśli nie ma ich w rzeczyw
 
 | Zmiana w kodzie i lokalizacja | Faktycznie użyty mechanizm | Lekcja i strona | Pokrycie | Uwagi |
 |---|---|---|---|---|
-| `catalog/validators.py` — `validate_catalog_image` i `MAX_IMAGE_SIZE_BYTES`; `catalog/models.py` — ta sama reguła na `Film.plakat`, `Aktor.zdjecie`, `Rezyser.zdjecie`; `catalog/migrations/0002_image_validators.py` — trzy `AlterField` | Walidacja JPEG/PNG i limit 5 MB | brak potwierdzonego przykładu w lekcjach 1–34 | C | Mapa wprost oddziela te ograniczenia od `ImageField`. Format bierze się z treści po `Image.load()`. Plik równy 5 000 000 B przechodzi, 5 000 001 B jest odrzucany. Puste zdjęcie nie tworzy pliku. |
-| `catalog/validators.py` — `PIL.Image.open`, `format` i `load` | biblioteka Pillow | — | D | Mapa nie wymienia Pillow. `requirements.txt` bez zmian; Pillow 13.0.0 jest od K01. |
+| `catalog/validators.py` — `validate_catalog_image` i `MAX_IMAGE_SIZE_BYTES`; `catalog/models.py` — ta sama reguła na `Film.plakat`, `Aktor.zdjecie`, `Rezyser.zdjecie`; `catalog/migrations/0002_image_validators.py` — trzy `AlterField` | Walidacja JPEG/PNG i limit 5 MB | brak potwierdzonego przykładu w lekcjach 1–34 | C | Mapa wprost oddziela te ograniczenia od `ImageField`. Format jest sprawdzany przed dekodowaniem. Dla JPEG i PNG: `verify()`, ponowne otwarcie i `load()`. Plik równy 5 000 000 B przechodzi, 5 000 001 B jest odrzucany. Puste zdjęcie nie tworzy pliku. |
+| `catalog/validators.py` — `PIL.Image.open`, `format`, `verify`, `load` oraz `Image.DecompressionBombError` | biblioteka Pillow | — | D | Mapa nie wymienia Pillow. `requirements.txt` bez zmian; Pillow 13.0.0 jest od K01. |
 | `catalog/tests.py` — `modelform_factory` i standardowy `ModelForm` | formularze Django | L20, s. 10–13; L21, s. 8 | A | W tym diffie brak szablonu, CSRF i widoku. Formularz odrzuca wadliwy upload przed zapisem, zachowuje plik przy edycji innego pola i odrzuca wadliwy zamiennik. |
 | `catalog/migrations/0002_image_validators.py` | Django, modele, relacje ORM i migracje | L19, s. 6 i 10; L20, s. 7 i 15; L22, s. 2–3; projekt L28, s. 10 | A | `sqlmigrate catalog 0002` to trzy operacje `(no-op)`. Kolumny i `upload_to` bez zmian. `0001_initial` zostaje. |
 | `catalog/tests.py` — odczyt zapisanego pliku pod jego URL-em przy `DEBUG=True` i tymczasowym `MEDIA_ROOT` | `ImageField` i lokalna obsługa mediów | L23, s. 7 i 12; wymaganie wspólne L28, s. 9 | A | `config/settings.py` i `config/urls.py` bez zmian. Serwowanie mediów jest od K00. Test przeładowuje URLconf, bo `static()` wiąże `document_root` przy imporcie. |
-| `catalog/tests.py` — `django.test.TestCase` | `TestCase` | brak potwierdzonego przykładu w lekcjach 1–34 | C | Mapa wprost nie przypisuje `TestCase` do kursu. 12 nowych testów walidacji obrazów. |
+| `catalog/tests.py` — `django.test.TestCase` | `TestCase` | brak potwierdzonego przykładu w lekcjach 1–34 | C | Mapa wprost nie przypisuje `TestCase` do kursu. 14 testów walidacji obrazów, w tym zła suma CRC PNG i obniżony próg Pillow. |
 
 ### Weryfikacja
 
@@ -161,6 +161,10 @@ Nie dopisuj zagadnień na podstawie planu przyrostu, jeśli nie ma ich w rzeczyw
 - Uruchomione: `./venv/bin/python manage.py sqlmigrate catalog 0002` — trzy operacje `(no-op)` w transakcji. Brak zmiany kolumn.
 - Uruchomione: `./venv/bin/python manage.py test catalog -v 1` — 27 testów, `OK`, w 0,182 s. Baza `test_kinomania`, potem usunięta.
 - Uruchomione: `./venv/bin/python manage.py test -v 1` — 61 testów, `OK`, w 3,432 s. Baza `test_kinomania`, potem usunięta. Brak pominiętych testów.
+- Po review PR #6: `./venv/bin/python manage.py check` — `System check identified no issues (0 silenced)`.
+- Po review PR #6: `./venv/bin/python manage.py makemigrations --check --dry-run` — `No changes detected`.
+- Po review PR #6: `./venv/bin/python manage.py test catalog -v 1` — 29 testów, `OK`, w 0,199 s. Baza `test_kinomania`, potem usunięta.
+- Po review PR #6: `./venv/bin/python manage.py test -v 1` — 63 testy, `OK`, w 3,295 s. Baza `test_kinomania`, potem usunięta. Brak pominiętych testów.
 - Pominięte: przegląd w przeglądarce. Przyrost nie zmienia ekranu. Odczyt URL zrobił klient testowy Django.
 - Pominięte: Django Admin, endpoint uploadu, UI, `seed_db` i zewnętrzny storage. Należą do późniejszych przyrostów.
 - Pominięte: zmiany `config/settings.py` i `config/urls.py`. Istniejąca konfiguracja mediów wystarczyła.
