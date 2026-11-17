@@ -6,6 +6,11 @@ from django.utils import timezone
 
 
 class Seans(models.Model):
+    class Sala(models.IntegerChoices):
+        PIERWSZA = 1, "Sala 1"
+        DRUGA = 2, "Sala 2"
+        TRZECIA = 3, "Sala 3"
+
     # Seans blokuje usunięcie filmu także po zakończeniu pokazu.
     film = models.ForeignKey(
         "catalog.Film",
@@ -14,6 +19,8 @@ class Seans(models.Model):
         verbose_name="film",
     )
     czas_rozpoczecia = models.DateTimeField("czas rozpoczęcia")
+    # Stałe sale 1–3. Pojemność jest właściwością seansu, nie sali.
+    numer_sali = models.IntegerField("numer sali", choices=Sala.choices)
     # Pojemność sali na ten seans, niezależna od liczby wolnych miejsc.
     ilosc_miejsc = models.IntegerField(
         "pojemność",
@@ -36,6 +43,11 @@ class Seans(models.Model):
             models.CheckConstraint(
                 condition=models.Q(cena_grosze__gte=0),
                 name="repertoire_seans_cena_grosze_gte_0",
+            ),
+            # Te same wartości co Sala. Ograniczenie działa także bez full_clean().
+            models.CheckConstraint(
+                condition=models.Q(numer_sali__in=[1, 2, 3]),
+                name="repertoire_seans_numer_sali_dozwolony",
             ),
         ]
 

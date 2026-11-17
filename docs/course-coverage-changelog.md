@@ -377,8 +377,54 @@ Nie dopisuj mechanizmów na podstawie planu, jeśli nie ma ich w rzeczywistym di
 
 ## K06B — Harmonogram, archiwum i kwoty w Adminie
 
-**Status:** czeka na realizację  
-**Data:** -
+**Status:** etap A zrealizowany, czeka na akceptację
+**Data:** 2026-11-17
+
+Etapy B, C i D nie są w tym diffie. Przyrost nie jest zaakceptowany.
+
+| Zmiana w kodzie i lokalizacja | Faktycznie użyty mechanizm | Lekcja i strona | Pokrycie | Uwagi |
+|---|---|---|---|---|
+| `catalog/models.py` — `Film.czy_archiwum`; `repertoire/models.py` — `Seans.numer_sali`; `catalog/migrations/0005_film_czy_archiwum.py`; `repertoire/migrations/0004_seans_numer_sali.py` | Django, modele, relacje ORM i migracje | L19, s. 6 i 10; L20, s. 7 i 15; L22, s. 2–3; projekt L28, s. 10 | A | Flaga ma domyślnie `False`. Sala jest wymagana, ze stałymi 1, 2 i 3, bez trwałego defaultu. `0004` używa `preserve_default=False`: SQL dodaje kolumnę z `DEFAULT 1` i od razu robi `DROP DEFAULT`. |
+| `catalog/tests.py`, `repertoire/tests.py`, `reservations/tests.py` — flaga, sale, dane istniejących testów | testy podstawowych funkcji | wymaganie wspólne L28, s. 8; przypomnienie L28, s. 15 | A | Pełny zestaw: 118 testów, wynik OK. |
+| `repertoire/tests.py` — `TestCase` i `TransactionTestCase` przy migracji wstecz | `TestCase`, `TransactionTestCase`, `APIClient` i test współbieżności | brak potwierdzonego przykładu w lekcjach 1–34 | C | Mapa wprost nie przypisuje tych klas do kursu. Ten diff nie dodaje `APIClient` ani testu współbieżności harmonogramu. |
+| `repertoire/models.py` i `0004` — `CheckConstraint` `numer_sali IN (1, 2, 3)` | ograniczenie CHECK modelu | — | D | Mapa nie wymienia `CheckConstraint`. Zostają dotychczasowe CHECK pojemności i ceny. |
+| `repertoire/models.py` — `Seans.Sala` jako `IntegerChoices` | `IntegerChoices` | — | D | Mapa obejmuje modele, bez osobnego wpisu o `choices`. |
+| `repertoire/migrations/0003_przerwij_gdy_sa_seanse.py` — `RunPython` | migracja danych `RunPython` | — | D | Mapa potwierdza migracje Django, bez osobnego wpisu o `RunPython`. Przy niepustej tabeli seansów migracja zgłasza `RuntimeError` i nie zapisuje zmian. |
+
+### Baza wiedzy
+
+**Lekcja 22 — Zaawansowana Praca z Bazą Danych w Django, s. 1 (akapit pod tytułem)**
+> „jak projektować strukturę danych w sposób profesjonalny (normalizacja)”
+
+**Powiązanie z przyrostem:** `Film.czy_archiwum` i `Seans.numer_sali` są polami modeli, a nowe migracje zapisują je w schemacie.
+
+**Lekcja 28, s. 1–9**
+> „wspólne wymagania dotyczące testów oraz mediów”
+
+**Powiązanie z przyrostem:** testy sprawdzają domyślną flagę, dozwolone sale i przerwanie migracji przy istniejących seansach.
+
+### Weryfikacja
+
+- Uruchomione: `python manage.py check` — `System check identified no issues (0 silenced)`.
+- Uruchomione: `python manage.py makemigrations --check --dry-run` — `No changes detected`.
+- Uruchomione: `python manage.py showmigrations catalog repertoire reservations` — na roboczej bazie `kinomania_k06b` migracje tych aplikacji są niezaaplikowane, łącznie z `catalog.0005_film_czy_archiwum`, `repertoire.0003_przerwij_gdy_sa_seanse` i `repertoire.0004_seans_numer_sali`.
+- Uruchomione: `python manage.py migrate --plan` — plan zawiera dodanie `czy_archiwum`, strażnik `RunPython` i dodanie `numer_sali` z CHECK. Plan nie został zastosowany.
+- Uruchomione: `python manage.py sqlmigrate catalog 0005` — `ADD COLUMN "czy_archiwum" boolean DEFAULT false NOT NULL`, potem `DROP DEFAULT`.
+- Uruchomione: `python manage.py sqlmigrate repertoire 0003` — operacja `RunPython` nie da się zapisać jako SQL.
+- Uruchomione: `python manage.py sqlmigrate repertoire 0004` — `ADD COLUMN "numer_sali" integer DEFAULT 1 NOT NULL`, `DROP DEFAULT`, potem `CHECK ("numer_sali" IN (1, 2, 3))`.
+- Uruchomione: `python manage.py test catalog.tests.ModeleKataloguTests.test_czy_archiwum_nowego_filmu_jest_false repertoire.tests.SchematSaliTests repertoire.tests.MigracjaNumeruSaliTests -v 2` — 9 testów, `OK`, w 0,343 s, baza `test_kinomania_k06b`.
+- Uruchomione: `python manage.py test -v 1` — 118 testów, `OK`, w 30,768 s. Brak pominiętych testów. Baza testowa z `DB_NAME=kinomania_k06b`.
+- `git diff --check` nie zgłasza błędów białych znaków.
+- Pominięte: `migrate` na roboczej bazie `kinomania_k06b`.
+- Pominięte: kolizje sal, blokada doradcza, reguły archiwizacji w Adminie oraz format kwot. To etapy B, C i D.
+
+### Poza potwierdzonym zakresem kursu
+
+- `django.test.TestCase` i `django.test.TransactionTestCase` — kategoria C w tabeli.
+
+### Niepotwierdzone
+
+- `CheckConstraint`, `IntegerChoices` i `RunPython` — kategoria D w tabeli.
 
 ---
 
