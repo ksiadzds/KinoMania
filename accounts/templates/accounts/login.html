@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Logowanie — KinoMania{% endblock %}
+
+{% block content %}
+  {% if user.is_authenticated %}
+    <h1>Jesteś zalogowany</h1>
+    <p>Zalogowano jako <strong>{{ user.get_username }}</strong>.</p>
+  {% else %}
+    <h1>Logowanie</h1>
+    <form method="post" action="{% url 'accounts:login' %}">
+      {% csrf_token %}
+      {% if next %}
+        <input type="hidden" name="next" value="{{ next }}">
+      {% endif %}
+      {{ form.non_field_errors }}
+      {% for field in form %}
+        <div class="pole">
+          {{ field.label_tag }}
+          {{ field }}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+      <button type="submit">Zaloguj</button>
+    </form>
+    <p><a href="{% url 'accounts:register' %}">Nie masz konta? Zarejestruj się</a></p>
+  {% endif %}
+{% endblock %}
