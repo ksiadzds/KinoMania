@@ -10,6 +10,8 @@ Zakres obejmuje wyłącznie `GET /api/v1/screenings/`. Nie dodawać innych endpo
 
 ## Odpowiedź
 
+Pole room_number jest liczbą całkowitą 1, 2 lub 3 na poziomie seansu, mapowaną z Seans.numer_sali, na liście i w szczegółach. Przy braku plakatu movie.poster_url wskazuje wspólną statyczną grafikę zastępczą. price_in_grosze pozostaje liczbą całkowitą, także 0 dla bezpłatnego pokazu.
+
 Każdy element `results` zawiera dane seansu zgodne z planem API, w tym dane filmu. Pole `movie.genres` jest jawnie obecne jako tablica obiektów `{id, name}`. Pola `ends_at`, `available_seats` i `bookable` są wyliczane zgodnie z zatwierdzonym kontraktem.
 
 `available_seats` oznacza pojemność pomniejszoną o miejsca zajęte przez potwierdzone rezerwacje, z minimum `0`. Anulowane rezerwacje nie zajmują miejsc. `bookable` jest prawdziwe wyłącznie dla seansu, który jeszcze się nie rozpoczął i ma co najmniej jedno wolne miejsce.
@@ -33,7 +35,7 @@ Niedozwolone metody, w tym `HEAD` i `OPTIONS`, zwracają `405`. Błędy używaj�
 
 ## Kolejność implementacji
 
-1. Zbudować queryset przyszłych seansów jako domyślny zbiór wejściowy; dla podanej daty zastosować granice dnia w `Europe/Warsaw`, uwzględniając rozpoczęte seanse tego dnia.
+1. Najpierw wykluczyć seanse zarchiwizowanych filmów, także przy podanej przeszłej dacie. Zbudować queryset przyszłych seansów jako domyślny zbiór wejściowy; dla podanej daty zastosować granice dnia w `Europe/Warsaw`, uwzględniając rozpoczęte seanse tego dnia.
 2. Dodać walidację parametrów i zastosować filtry w sposób kompozycyjny (`AND`). Zachować puste zachowanie dla poprawnego, nieistniejącego `genre`.
 3. Dodać obliczenia `available_seats`, `bookable` i `ends_at`, ograniczając zapytania przez odpowiednie agregacje i pobieranie relacji.
 4. Zaimplementować serializer, jawnie uwzględniając `movie.genres` jako `{id, name}`.
@@ -41,6 +43,10 @@ Niedozwolone metody, w tym `HEAD` i `OPTIONS`, zwracają `405`. Błędy używaj�
 6. Wymusić obsługę wyłącznie `GET`, wspólny format błędów i opis endpointu w OpenAPI.
 
 ## Kryteria akceptacji i weryfikacja
+
+- room_number na poziomie seansu ma typ integer i wartość 1/2/3, brak plakatu daje URL grafiki zastępczej, bezpłatny pokaz ma liczbową cenę 0.
+- Archiwum jest pomijane przed count, filtrami i paginacją, także dla daty przeszłej. Gatunki pochodzą ze stałego słownika.
+
 
 - Brak daty pokazuje przyszłe seanse; podana data w strefie `Europe/Warsaw` obejmuje seanse tego dnia, również już rozpoczęte.
 - Każdy parametr zachowuje opisane reguły wartości domyślnych, walidacji i odpowiedzi; sprawdzone są też ich kombinacje przez `AND`.
@@ -54,4 +60,4 @@ Weryfikację przygotować przez `APIClient`, obejmującą przypadki poprawne, b�
 
 ## Zależności i ryzyka
 
-Plan zakłada zgodność implementacji ze schematem w planie API i modelami zatwierdzonymi w planie bazy danych. Przed implementacją sprawdzić nazwy pól i relacji względem tych dokumentów. Nie zmieniać nazw pól JSON, semantyki filtrów, liczby endpointów ani paginacji. Endpoint odpowiada przyrostowi K15 roadmapy.
+Plan zakłada zgodność implementacji ze schematem w planie API i modelami zatwierdzonymi w planie bazy danych. Przed implementacją sprawdzić nazwy pól i relacji względem tych dokumentów. Nie zmieniać nazw pól JSON, semantyki filtrów, liczby endpointów ani paginacji. Endpoint odpowiada przyrostowi K15 roadmapy i korzysta z rezultatów K06A oraz K06B.

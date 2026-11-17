@@ -15,7 +15,7 @@ Dokument określa technologie potrzebne do realizacji zatwierdzonego MVP oraz kw
 | Interfejs | Django Templates, HTML, CSS i JavaScript w zakresie potrzeb MVP | Strony są renderowane po stronie serwera. Dokładny układ wizualny pozostaje do ustalenia podczas implementacji. |
 | API | Django REST Framework | Realizuje dwa publiczne, tylko do odczytu endpointy repertuaru. |
 | Dokumentacja API | `drf-spectacular` | Generuje OpenAPI i Swagger UI pod ścieżkami określonymi w PRD. |
-| Obrazy | Django `ImageField`, Pillow i lokalne pliki | Plakaty oraz opcjonalne zdjęcia są przechowywane lokalnie w MVP. Walidacja formatów i limitu rozmiaru wynika z PRD. |
+| Plakaty filmowe i zdjęcia | Django `ImageField`, Pillow i lokalne pliki | Plakaty i zdjęcia są opcjonalne i przechowywane lokalnie. Wspólna grafika zastępcza jest plikiem statycznym. Walidacja formatów i limitu rozmiaru wynika z PRD. |
 | Dane testowe | Faker i własna komenda `seed_db` | Tworzy powtarzalne dane wymagane przez MVP. |
 | Testy | Testy Django, `TransactionTestCase` i `APIClient` DRF | Obejmują testy jednostkowe i integracyjne, w tym współbieżność rezerwacji na PostgreSQL. |
 
@@ -77,5 +77,5 @@ Bootstrap lub Tailwind nie są obecnie zatwierdzone jako wymagane technologie. E
 - Stack odpowiada zatwierdzonemu monolitowi Django z PostgreSQL, szablonami serwerowymi i DRF.
 - Uwzględnia OpenAPI/Swagger, lokalne media, Faker i testy wymagane przez PRD.
 - Nie przypisuje niezatwierdzonych wersji ani dodatkowych zależności.
-- Uwzględnia PostgreSQL jako warunek testów współbieżności rezerwacji.
+- Uwzględnia PostgreSQL jako warunek testów współbieżności rezerwacji i zapisów harmonogramu.
 - Nie włącza elementów wyłączonych z MVP.

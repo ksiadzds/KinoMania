@@ -10,6 +10,8 @@ Zakres obejmuje wyłącznie `GET /api/v1/screenings/{id}/`. Nie dodawać innych 
 
 ## Odpowiedź
 
+Pole room_number jest liczbą całkowitą 1, 2 lub 3 na poziomie seansu, mapowaną z Seans.numer_sali, na liście i w szczegółach. Przy braku plakatu movie.poster_url wskazuje wspólną statyczną grafikę zastępczą. price_in_grosze pozostaje liczbą całkowitą, także 0 dla bezpłatnego pokazu.
+
 Odpowiedź zawiera dane seansu zgodne z elementem listy oraz dane filmu: `id`, `title`, `poster_url`, `description`, `release_date`, `genres`, `actors`, `directors`, `trailer_url`. Relacje gatunków, aktorów i reżyserów są tablicami obiektów `{id, name}`; brak zwiastuna jest reprezentowany przez `null`. `movie.genres` pozostaje jawnie częścią odpowiedzi.
 
 Pola `ends_at`, `available_seats`, `bookable` i cena zachowują te same znaczenia co w endpointcie listy. Dostępność liczy wyłącznie potwierdzone rezerwacje; anulowane ich nie zajmują. Seans rozpoczęty lub pełny ma `bookable=false`.
@@ -18,13 +20,17 @@ Pola `ends_at`, `available_seats`, `bookable` i cena zachowują te same znaczeni
 
 1. Pobierać seans wraz z filmem przez `select_related`, a kolekcje gatunków, aktorów, reżyserów i rezerwacji efektywnie przez `prefetch_related` lub odpowiednie agregacje.
 2. Współdzielić serializer i logikę pól pochodnych z endpointem listy, aby odpowiedzi nie rozjechały się semantycznie.
-3. Zwracać `200` dla istniejącego ID i `404` dla braku seansu, używając uzgodnionego formatu błędu.
+3. Pobierać seans tylko dla filmu spoza archiwum. Zwracać `200` dla takiego istniejącego ID oraz standardowy `404` dla braku seansu lub filmu archiwalnego. Współdzielić z listą regułę wykluczenia archiwum, zachowując możliwość odczytu rozpoczętego seansu przez ID.
 4. Dopuścić wyłącznie `GET`; pozostałe metody, w tym `HEAD` i `OPTIONS`, zwracają `405`.
 5. Udokumentować odpowiedź i błędy w OpenAPI.
 
 ## Kryteria akceptacji i weryfikacja
 
-- Istniejący seans zwraca komplet pól zgodnych z planem API, w tym relacje filmu i `movie.genres` jako `{id, name}`.
+- room_number jest liczbą całkowitą 1/2/3, poster_url bez plakatu wskazuje grafikę zastępczą, price_in_grosze dla pokazu bezpłatnego wynosi liczbowo 0.
+- Seans archiwalnego filmu daje standardowy 404. Rozpoczęty seans filmu spoza archiwum daje 200 z bookable=false. OpenAPI opisuje te przypadki.
+
+
+- Istniejący seans filmu spoza archiwum zwraca komplet pól zgodnych z planem API, w tym relacje filmu i `movie.genres` jako `{id, name}`.
 - Brak zwiastuna zwraca `null`; poster URL, cena, `ends_at`, `available_seats` i `bookable` są zgodne z kontraktem.
 - Dostępność liczy potwierdzone rezerwacje, pomija anulowane; pełny lub rozpoczęty seans nie jest możliwy do rezerwacji.
 - Nieistniejący identyfikator zwraca `404` w uzgodnionej strukturze; niedozwolone metody zwracają `405`.

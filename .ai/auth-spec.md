@@ -34,12 +34,16 @@ Dokładne zachowanie bezpośrednio po rejestracji, np. automatyczne zalogowanie 
 
 ## 5. Ochrona stron i danych użytkownika
 
+Administrator korzysta z tego samego konta na stronach kina i w Django Admin. Na stronie rezerwuje dla siebie i widzi tylko własne rezerwacje. W Adminie przegląda i anuluje całe rezerwacje wszystkich użytkowników, zachowując rekord i liczbę miejsc. Panel blokuje tworzenie rezerwacji, edycję danych i liczby miejsc, przywracanie potwierdzenia oraz bezpośrednie usuwanie. Techniczny superuser podlega tym samym ograniczeniom domenowym.
+
+Własna lista zachowuje rezerwacje po archiwizacji filmu. Testy obejmują konto zwykłego użytkownika, administratora i technicznego superusera, samodzielną rezerwację administratora oraz próbę podania cudzego identyfikatora właściciela.
+
 - Formularz rezerwacji i strona „Moje rezerwacje” wymagają uwierzytelnienia (`login_required` lub równoważnej ochrony widoku klasowego).
 - Rezerwacja jest przypisywana do zalogowanego użytkownika po stronie serwera. Formularz nie może decydować, do którego użytkownika należy zapis.
 - Zapytanie strony „Moje rezerwacje” jest zawsze ograniczone do `request.user`. Nie wolno ufać identyfikatorowi użytkownika przekazanemu w URL, formularzu ani query string.
 - Użytkownik może przeglądać wyłącznie swoje rezerwacje.
 - Użytkownik nie może anulować rezerwacji. Uprawniony administrator może zrobić to w Django Admin.
-- Django Admin pozostaje dostępny wyłącznie dla uprawnionego personelu zgodnie z mechanizmami uprawnień Django.
+- Django Admin pozostaje dostępny wyłącznie dla administratora zgodnie z mechanizmami uprawnień Django.
 
 ## 6. CSRF, sesje i komunikaty
 

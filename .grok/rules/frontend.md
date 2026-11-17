@@ -4,6 +4,11 @@
 
 ## Renderowanie i formularze
 
+- Dodatnie ceny i kwoty w widokach kina oraz Admina mają format 24,99 zł z dwiema cyframi po przecinku. Zero jest prezentowane jako Free. Formularz ceny przyjmuje złote, również 0,00, i przelicza je na całkowite grosze przy zapisie. Baza i API używają groszy.
+- Plakat filmowy i zdjęcia aktora/reżysera są opcjonalne. Brak pliku oznacza jedną wspólną grafikę zastępczą dołączoną jako plik statyczny. Każdy przesłany plik musi być poprawnym JPEG lub PNG do 5 000 000 bajtów włącznie. Błąd jest wyświetlany przy polu.
+- Numer sali pokaż przy godzinie seansu, na potwierdzeniu i we własnych rezerwacjach. Filtr gatunku pokazuje stały słownik i wysyła jedno ID.
+
+
 - Interfejs MVP renderuj po stronie serwera przez Django Templates; nie dodawaj SPA ani frameworka JS.
 - Wspólne elementy umieszczaj w bazowym szablonie i używaj dziedziczenia `{% extends %}` / bloków.
 - Formularze POST zawierają `{% csrf_token %}`. Pokaż etykiety, błędy walidacji przy polach i czytelny komunikat wyniku.
@@ -20,5 +25,8 @@
 
 ## Stany ekranów
 
+- Film.czy_archiwum ma domyślnie False. Archiwizacja jest możliwa tylko bez trwających i przyszłych seansów, zachowuje historię i może być cofnięta. Nowy pokaz wymaga przywrócenia filmu. Publiczne listy i wyszukiwanie HTML/API zawsze wykluczają archiwum, także dla administratora i daty przeszłej. Szczegóły filmu oraz API seansu archiwalnego filmu zwracają 404. Właściciel nadal widzi swoją rezerwację z tytułem i terminem.
+
+
 - Uwzględnij puste wyniki, błędne filtry, seans pełny/rozpoczęty, gościa wymagającego logowania i błędy formularza.
-- Treści, etykiety i komunikaty interfejsu KinoManii są po polsku.
+- Treści, etykiety i komunikaty interfejsu KinoManii są po polsku. Zatwierdzony tekst ceny zerowej to Free.
