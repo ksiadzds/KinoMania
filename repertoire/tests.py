@@ -50,12 +50,15 @@ def zapisz_film(tytul="Przykładowy tytuł", czas_trwania_minut=110):
     return film
 
 
-def zapisz_seans(film, czas_rozpoczecia, ilosc_miejsc=80, cena_grosze=2499):
+def zapisz_seans(
+    film, czas_rozpoczecia, ilosc_miejsc=80, cena_grosze=2499, numer_sali=1
+):
     seans = Seans(
         film=film,
         czas_rozpoczecia=czas_rozpoczecia,
         ilosc_miejsc=ilosc_miejsc,
         cena_grosze=cena_grosze,
+        numer_sali=numer_sali,
     )
     seans.full_clean()
     seans.save()
@@ -92,6 +95,7 @@ class ModelSeansuTests(TestCase):
     def test_film_jest_wymagany_przy_full_clean(self):
         seans = Seans(
             czas_rozpoczecia=swiadomy(2026, 11, 16, 18, 0),
+            numer_sali=1,
             ilosc_miejsc=80,
             cena_grosze=2499,
         )
@@ -102,6 +106,7 @@ class ModelSeansuTests(TestCase):
     def test_zapis_bez_filmu_narusza_ograniczenie_bazy(self):
         seans = Seans(
             czas_rozpoczecia=swiadomy(2026, 11, 16, 18, 0),
+            numer_sali=1,
             ilosc_miejsc=80,
             cena_grosze=2499,
         )
@@ -191,6 +196,7 @@ class ModelSeansuTests(TestCase):
         seans = Seans(
             film=zapisz_film(),
             czas_rozpoczecia=swiadomy(2026, 11, 16, 18, 0),
+            numer_sali=1,
             ilosc_miejsc=0,
             cena_grosze=2499,
         )
@@ -202,6 +208,7 @@ class ModelSeansuTests(TestCase):
         seans = Seans(
             film=zapisz_film(),
             czas_rozpoczecia=swiadomy(2026, 11, 16, 18, 0),
+            numer_sali=1,
             ilosc_miejsc=-1,
             cena_grosze=2499,
         )
@@ -218,6 +225,7 @@ class ModelSeansuTests(TestCase):
         seans = Seans(
             film=zapisz_film(),
             czas_rozpoczecia=swiadomy(2026, 11, 16, 18, 0),
+            numer_sali=1,
             ilosc_miejsc=80,
             cena_grosze=-1,
         )
@@ -229,6 +237,7 @@ class ModelSeansuTests(TestCase):
         seans = Seans(
             film=zapisz_film(),
             czas_rozpoczecia=swiadomy(2026, 11, 16, 18, 0),
+            numer_sali=1,
             ilosc_miejsc=0,
             cena_grosze=2499,
         )
@@ -241,6 +250,7 @@ class ModelSeansuTests(TestCase):
         seans = Seans(
             film=zapisz_film(),
             czas_rozpoczecia=swiadomy(2026, 11, 16, 18, 0),
+            numer_sali=1,
             ilosc_miejsc=-1,
             cena_grosze=2499,
         )
@@ -253,6 +263,7 @@ class ModelSeansuTests(TestCase):
         seans = Seans(
             film=zapisz_film(),
             czas_rozpoczecia=swiadomy(2026, 11, 16, 18, 0),
+            numer_sali=1,
             ilosc_miejsc=80,
             cena_grosze=-1,
         )
@@ -340,7 +351,8 @@ def dane_formularza_seansu(seans, **nadpisania):
         "czas_rozpoczecia_0": lokalny.strftime("%d.%m.%Y"),
         "czas_rozpoczecia_1": lokalny.strftime("%H:%M:%S"),
         "ilosc_miejsc": str(seans.ilosc_miejsc),
-        "cena_grosze": str(seans.cena_grosze),
+        "cena_zl": f"{seans.cena_grosze // 100},{seans.cena_grosze % 100:02d}",
+        "numer_sali": str(seans.numer_sali),
         "_save": "Zapisz",
     }
     for klucz, wartosc in nadpisania.items():
@@ -400,7 +412,8 @@ class AdminSeansowTests(TestCase):
                 "czas_rozpoczecia_0": "01.12.2026",
                 "czas_rozpoczecia_1": "16:30:00",
                 "ilosc_miejsc": "40",
-                "cena_grosze": "1500",
+                "cena_zl": "15,00",
+                "numer_sali": "1",
                 "_save": "Zapisz",
             },
         )
@@ -410,6 +423,7 @@ class AdminSeansowTests(TestCase):
         self.assertEqual(seans.film, film)
         self.assertEqual(seans.ilosc_miejsc, 40)
         self.assertEqual(seans.cena_grosze, 1500)
+        self.assertEqual(seans.numer_sali, 1)
         self.assertEqual(
             timezone.localtime(seans.czas_rozpoczecia),
             swiadomy(2026, 12, 1, 16, 30),
@@ -417,7 +431,7 @@ class AdminSeansowTests(TestCase):
 
         edycja = self.client.post(
             reverse("admin:repertoire_seans_change", args=[seans.pk]),
-            dane_formularza_seansu(seans, cena_grosze=1600, ilosc_miejsc=30),
+            dane_formularza_seansu(seans, cena_zl="16,00", ilosc_miejsc=30),
         )
 
         self.assertRedirects(edycja, reverse("admin:repertoire_seans_changelist"))
@@ -475,7 +489,7 @@ class AdminSeansowTests(TestCase):
         self.assertEqual(tekst_komorki(wiersz_a, "koniec"), tekst_daty(seans_a.czas_zakonczenia))
         self.assertEqual(tekst_komorki(wiersz_a, "ilosc_miejsc"), "8")
         self.assertEqual(tekst_komorki(wiersz_a, "zajete_miejsca"), "5")
-        self.assertEqual(tekst_komorki(wiersz_a, "cena"), "2499 gr")
+        self.assertEqual(tekst_komorki(wiersz_a, "cena"), "24,99 zł")
         self.assertEqual(tekst_komorki(wiersz_filmu(odpowiedz, "Most"), "zajete_miejsca"), "1")
         self.assertEqual(tekst_komorki(wiersz_filmu(odpowiedz, "Cisza"), "zajete_miejsca"), "0")
         self.assertEqual(policz_zajete_miejsca(seans_a.pk), 5)
@@ -735,7 +749,8 @@ class AdminSeansowTests(TestCase):
                     "czas_rozpoczecia_0": "01.12.2026",
                     "czas_rozpoczecia_1": "16:30:00",
                     "ilosc_miejsc": "10",
-                    "cena_grosze": "100",
+                    "cena_zl": "1,00",
+                    "numer_sali": "1",
                     "_save": "Zapisz",
                 },
             ).status_code,
@@ -868,3 +883,228 @@ class BlokadaSeansuTests(TransactionTestCase):
         with transaction.atomic():
             odblokowany = Seans.objects.select_for_update(nowait=True).get(pk=seans.pk)
         self.assertEqual(odblokowany.pk, seans.pk)
+
+
+def _kolumny_seansu():
+    with connection.cursor() as cursor:
+        opisy = connection.introspection.get_table_description(
+            cursor, "repertoire_seans"
+        )
+    return {opis.name for opis in opisy}
+
+
+def _wiersze_seansow():
+    with connection.cursor() as cursor:
+        cursor.execute(
+            """
+            SELECT id, film_id, czas_rozpoczecia, ilosc_miejsc, cena_grosze
+            FROM repertoire_seans
+            ORDER BY id
+            """
+        )
+        return cursor.fetchall()
+
+
+class SchematSaliTests(TestCase):
+    def test_pusta_baza_testowa_ma_migracje_sali(self):
+        from django.db.migrations.recorder import MigrationRecorder
+
+        zastosowane = MigrationRecorder(connection).applied_migrations()
+        self.assertIn(("repertoire", "0003_przerwij_gdy_sa_seanse"), zastosowane)
+        self.assertIn(("repertoire", "0004_seans_numer_sali"), zastosowane)
+
+    def test_straznik_nie_miesza_schematu_z_dodaniem_pola(self):
+        from importlib import import_module
+
+        from django.db import migrations
+
+        straznik = import_module(
+            "repertoire.migrations.0003_przerwij_gdy_sa_seanse"
+        )
+        sala = import_module("repertoire.migrations.0004_seans_numer_sali")
+
+        self.assertTrue(
+            all(
+                isinstance(operacja, migrations.RunPython)
+                for operacja in straznik.Migration.operations
+            )
+        )
+        dodanie = next(
+            operacja
+            for operacja in sala.Migration.operations
+            if getattr(operacja, "name", None) == "numer_sali"
+        )
+        self.assertFalse(dodanie.preserve_default)
+        self.assertFalse(Seans._meta.get_field("numer_sali").has_default())
+
+    def test_check_pojemnosci_ceny_i_sali_zostaje_w_bazie(self):
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT column_default, is_nullable
+                FROM information_schema.columns
+                WHERE table_schema = current_schema()
+                  AND table_name = 'repertoire_seans'
+                  AND column_name = 'numer_sali'
+                """
+            )
+            domyslna, czy_null = cursor.fetchone()
+            cursor.execute(
+                """
+                SELECT conname
+                FROM pg_constraint
+                WHERE conname IN (
+                    'repertoire_seans_ilosc_miejsc_gte_1',
+                    'repertoire_seans_cena_grosze_gte_0',
+                    'repertoire_seans_numer_sali_dozwolony'
+                )
+                """
+            )
+            nazwy = {wiersz[0] for wiersz in cursor.fetchall()}
+
+        self.assertIsNone(domyslna)
+        self.assertEqual(czy_null, "NO")
+        self.assertEqual(
+            nazwy,
+            {
+                "repertoire_seans_ilosc_miejsc_gte_1",
+                "repertoire_seans_cena_grosze_gte_0",
+                "repertoire_seans_numer_sali_dozwolony",
+            },
+        )
+
+    def test_sale_1_2_i_3_przechodza_zapis(self):
+        film = zapisz_film()
+        zapisane = [
+            zapisz_seans(film, swiadomy(2026, 11, 16, 18, 0), numer_sali=numer)
+            for numer in (1, 2, 3)
+        ]
+
+        self.assertEqual(
+            [Seans.objects.get(pk=seans.pk).numer_sali for seans in zapisane],
+            [1, 2, 3],
+        )
+
+    def test_brak_sali_nie_przechodzi_full_clean_ani_zapisu(self):
+        seans = Seans(
+            film=zapisz_film(),
+            czas_rozpoczecia=swiadomy(2026, 11, 16, 18, 0),
+            ilosc_miejsc=80,
+            cena_grosze=2499,
+        )
+
+        with self.assertRaises(ValidationError) as ctx:
+            seans.full_clean()
+        self.assertIn("numer_sali", ctx.exception.message_dict)
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                seans.save()
+        self.assertEqual(Seans.objects.count(), 0)
+
+    def test_sala_0_i_4_nie_przechodza_full_clean_ani_zapisu(self):
+        film = zapisz_film()
+        for numer in (0, 4):
+            with self.subTest(numer_sali=numer):
+                seans = Seans(
+                    film=film,
+                    czas_rozpoczecia=swiadomy(2026, 11, 16, 18, 0),
+                    ilosc_miejsc=80,
+                    cena_grosze=2499,
+                    numer_sali=numer,
+                )
+                with self.assertRaises(ValidationError) as ctx:
+                    seans.full_clean()
+                self.assertIn("numer_sali", ctx.exception.message_dict)
+                with self.assertRaises(IntegrityError):
+                    with transaction.atomic():
+                        seans.save()
+                self.assertEqual(Seans.objects.count(), 0)
+
+
+class MigracjaNumeruSaliTests(TransactionTestCase):
+    def test_migracja_przerywa_przy_istniejacych_seansach_i_nie_zmienia_danych(self):
+        from django.db.migrations.executor import MigrationExecutor
+        from django.db.migrations.recorder import MigrationRecorder
+
+        self.assertEqual(connection.vendor, "postgresql")
+        executor = MigrationExecutor(connection)
+        try:
+            executor.migrate([("repertoire", "0002_admin_labels")])
+            executor.loader.build_graph()
+            film = zapisz_film(tytul="Przed salą")
+            stary_model = executor.loader.project_state(
+                ("repertoire", "0002_admin_labels")
+            ).apps.get_model("repertoire", "Seans")
+            utworzony = stary_model.objects.create(
+                film_id=film.pk,
+                czas_rozpoczecia=swiadomy(2026, 11, 16, 18, 0),
+                ilosc_miejsc=40,
+                cena_grosze=2499,
+            )
+            przed = _wiersze_seansow()
+
+            self.assertEqual(len(przed), 1)
+            self.assertNotIn("numer_sali", _kolumny_seansu())
+            with self.assertRaises(RuntimeError) as ctx:
+                executor.loader.build_graph()
+                executor.migrate([("repertoire", "0003_przerwij_gdy_sa_seanse")])
+
+            komunikat = str(ctx.exception)
+            self.assertIn("nie jest pusta", komunikat)
+            self.assertIn("Uzgodnij numery sal", komunikat)
+            self.assertEqual(_wiersze_seansow(), przed)
+            self.assertEqual(przed[0][0], utworzony.pk)
+            self.assertEqual(przed[0][1], film.pk)
+            self.assertEqual(przed[0][3], 40)
+            self.assertEqual(przed[0][4], 2499)
+            self.assertNotIn("numer_sali", _kolumny_seansu())
+            zastosowane = MigrationRecorder(connection).applied_migrations()
+            self.assertNotIn(("repertoire", "0003_przerwij_gdy_sa_seanse"), zastosowane)
+            self.assertNotIn(("repertoire", "0004_seans_numer_sali"), zastosowane)
+        finally:
+            connection.rollback()
+            with connection.cursor() as cursor:
+                cursor.execute("DELETE FROM repertoire_seans")
+            przywroc = MigrationExecutor(connection)
+            przywroc.migrate(przywroc.loader.graph.leaf_nodes())
+
+    def test_istniejacy_film_dostaje_czy_archiwum_false(self):
+        from django.db.migrations.executor import MigrationExecutor
+
+        self.assertEqual(connection.vendor, "postgresql")
+        try:
+            MigrationExecutor(connection).migrate(
+                [("repertoire", "0003_przerwij_gdy_sa_seanse")]
+            )
+            executor = MigrationExecutor(connection)
+            executor.migrate(
+                [("catalog", "0004_optional_poster_and_genre_dictionary")]
+            )
+            historyczny = executor.loader.project_state(
+                ("catalog", "0004_optional_poster_and_genre_dictionary")
+            ).apps.get_model("catalog", "Film")
+            film = historyczny.objects.create(
+                tytul="Przed archiwum",
+                opis="Opis filmu sprzed flagi.",
+                data_premiery=date(2020, 1, 1),
+                czas_trwania_minut=90,
+                plakat="",
+                zwiastun_url="",
+            )
+            film_id = film.pk
+
+            MigrationExecutor(connection).migrate(
+                [("catalog", "0005_film_czy_archiwum")]
+            )
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT czy_archiwum FROM catalog_film WHERE id = %s",
+                    [film_id],
+                )
+                (flaga,) = cursor.fetchone()
+            self.assertIs(flaga, False)
+        finally:
+            connection.rollback()
+            MigrationExecutor(connection).migrate(
+                MigrationExecutor(connection).loader.graph.leaf_nodes()
+            )

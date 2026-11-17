@@ -1,6 +1,17 @@
+from decimal import Decimal
+
 from django import forms
 from django.contrib import admin
+from django.core.exceptions import ValidationError
 
+from catalog.models import Film
+from repertoire.harmonogram import sprawdz_seans, zablokuj_harmonogram
+from repertoire.kwoty import (
+    NAJWIEKSZA_CENA_GROSZE,
+    formatuj_kwote,
+    grosze_na_zlote,
+    zlote_na_grosze,
+)
 from repertoire.zajetosc import wyrazenie_zajetych_miejsc, zajete_miejsca_po_blokadzie
 
 from .models import Seans
@@ -17,16 +28,37 @@ def _forma_miejsc(liczba):
 
 
 class SeansAdminForm(forms.ModelForm):
+    # Administrator wpisuje złote, baza zapisuje grosze (cena_grosze).
+    cena_zl = forms.DecimalField(
+        label="Cena (zł)",
+        min_value=Decimal("0"),
+        max_value=Decimal(NAJWIEKSZA_CENA_GROSZE) / 100,
+        max_digits=10,
+        decimal_places=2,
+        localize=True,
+        help_text="Np. 24,99. Wpisz 0,00 dla pokazu bezpłatnego (Free).",
+    )
+
     class Meta:
         model = Seans
-        fields = "__all__"
+        fields = ("film", "czas_rozpoczecia", "numer_sali", "ilosc_miejsc")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk is not None:
+            self.initial["cena_zl"] = grosze_na_zlote(self.instance.cena_grosze)
 
     def clean(self):
         cleaned = super().clean()
+        if cleaned.get("cena_zl") is not None:
+            self.instance.cena_grosze = zlote_na_grosze(cleaned["cena_zl"])
+        # Blokada harmonogramu jest pierwsza, potem wiersz seansu (K06).
+        # Widok zmiany i dodawania Admina otacza POST transakcją, więc blokady
+        # trwają do zapisu albo odrzucenia. Brak transakcji = błąd programisty.
+        zablokuj_harmonogram()
+        self._sprawdz_harmonogram(cleaned)
         if self.instance.pk is None or "ilosc_miejsc" not in cleaned:
             return cleaned
-        # Widok zmiany Admina otacza POST transakcją. Ta funkcja blokuje
-        # wiersz wewnątrz niej, więc blokada trwa do zapisu albo odrzucenia.
         # Seans mógł zniknąć po pobraniu obiektu, a przed tą blokadą.
         try:
             zajete = zajete_miejsca_po_blokadzie(self.instance.pk)
@@ -44,6 +76,30 @@ class SeansAdminForm(forms.ModelForm):
             )
         return cleaned
 
+    def _sprawdz_harmonogram(self, cleaned):
+        pola = ("film", "czas_rozpoczecia", "numer_sali")
+        if any(cleaned.get(p) is None for p in pola):
+            return
+        if self.instance.pk is not None and not any(
+            p in self.changed_data for p in pola
+        ):
+            return
+        # Film czytamy ponownie, już pod blokadą: wcześniejszy odczyt mógł
+        # dostać starą długość albo flagę archiwum.
+        film = Film.objects.filter(pk=cleaned["film"].pk).first()
+        if film is None:
+            self.add_error("film", "Ten film został już usunięty.")
+            return
+        try:
+            sprawdz_seans(
+                film,
+                cleaned["czas_rozpoczecia"],
+                cleaned["numer_sali"],
+                seans_pk=self.instance.pk,
+            )
+        except ValidationError as blad:
+            self.add_error(None, blad)
+
 
 @admin.register(Seans)
 class SeansAdmin(admin.ModelAdmin):
@@ -51,12 +107,13 @@ class SeansAdmin(admin.ModelAdmin):
     list_display = (
         "film",
         "czas_rozpoczecia",
+        "numer_sali",
         "koniec",
         "ilosc_miejsc",
         "zajete_miejsca",
         "cena",
     )
-    list_filter = ("film", "czas_rozpoczecia")
+    list_filter = ("film", "czas_rozpoczecia", "numer_sali")
     search_fields = ("film__tytul",)
     ordering = ("pk",)
 
@@ -78,4 +135,4 @@ class SeansAdmin(admin.ModelAdmin):
 
     @admin.display(description="Cena", ordering="cena_grosze")
     def cena(self, seans):
-        return f"{seans.cena_grosze} gr"
+        return formatuj_kwote(seans.cena_grosze)

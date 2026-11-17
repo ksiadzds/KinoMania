@@ -87,6 +87,8 @@ class Film(models.Model):
         related_name="filmy",
         verbose_name="gatunki",
     )
+    # Domyślnie film zostaje w repertuarze. Widoczność rekordu w ORM nie zależy od tej flagi.
+    czy_archiwum = models.BooleanField("archiwum", default=False)
 
     class Meta:
         verbose_name = "film"
