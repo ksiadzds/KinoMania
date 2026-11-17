@@ -444,8 +444,50 @@ Etapy B, C i D nie są w tym diffie. Przyrost nie jest zaakceptowany.
 
 ## K09 — Rejestracja, logowanie i wylogowanie
 
-**Status:** czeka na realizację  
-**Data:** -
+**Status:** zaakceptowany
+**Data:** 2026-11-17
+
+| Zmiana w kodzie i lokalizacja | Faktycznie użyty mechanizm | Lekcja i strona | Pokrycie | Uwagi |
+|---|---|---|---|---|
+| `accounts/views.py` — `register` zapisuje `UserCreationForm` i nie woła `login()`; `accounts/urls.py` — `LoginView` z `redirect_authenticated_user=False` oraz `LogoutView`; `config/settings.py` — `LOGIN_URL` i `LOGIN_REDIRECT_URL` wskazują `accounts:login`; `accounts/test_urls.py` — `login_required` | Django Auth, rejestracja, logowanie i ochrona widoków | L24, s. 2–7; kotwica L24, s. 2–8 | A | Formularz ma nazwę użytkownika i dwa hasła, bez e-maila. Po zapisie jest komunikat i przekierowanie do logowania. Bez `next` zostaje jedno przekierowanie i odpowiedź 200 ze stanem sesji. GET wylogowania zwraca 405 i nie kończy sesji. Chroniony cel jest tylko w testowym URLconf. |
+| `templates/base.html` — bloki `title` i `content`, nawigacja i pętla Messages; `accounts/templates/accounts/register.html`, `login.html`, `logged_out.html` — formularze z `{% csrf_token %}` | Szablony Django, formularze, CSRF i pliki statyczne | L20, s. 10–13; L21, s. 8 | A | Szablony kont rozszerzają `base.html`. Każdy POST ma token CSRF. Krótki CSS jest w szablonie, nie w osobnym pliku. Ta sama kotwica wspomina filtrowanie QuerySet i paginację; ten diff ich nie używa. |
+| `accounts/tests.py` — 12 testów klienta Django | testy podstawowych funkcji | wymaganie wspólne L28, s. 8; przypomnienie L28, s. 15 | A | Rejestracja, błędy formularza, trzy role, ogólny błąd logowania, `next`, CSRF, wylogowanie POST i nawigacja. |
+| `accounts/tests.py` — `django.test.TestCase` | `TestCase`, `TransactionTestCase`, `APIClient` i test współbieżności | brak potwierdzonego przykładu w lekcjach 1–34 | C | Mapa wprost nie przypisuje `TestCase` do kursu. Ten diff nie dodaje `TransactionTestCase` ani `APIClient`. |
+| `templates/base.html` — `viewport`, zawijanie nawigacji, `:focus-visible` i etykiety pól | Responsywność i dostępność interfejsu | brak potwierdzonego pokrycia w lekcjach 1–34 | C | Mapa potwierdza brak tego zagadnienia. Układ nie jest zatwierdzonym design systemem. |
+| `accounts/views.py` — `messages.success`; `templates/base.html` — pętla `messages` | Django Messages | — | D | Mapa nie opisuje frameworka komunikatów. |
+| `accounts/views.py` — `sensitive_post_parameters` i `never_cache` | ukrywanie parametrów POST i wyłączenie cache widoku | — | D | Mapa nie opisuje tych dekoratorów. CSRF jest osobno jako A. |
+| `accounts/tests.py` — `Client(enforce_csrf_checks=True)` | wymuszenie CSRF w kliencie testowym | — | D | Mapa omawia CSRF, bez tej flagi klienta. |
+
+### Baza wiedzy
+
+**Lekcja 24 — Uwierzytelnianie i Autoryzacja Użytkowników w Django, s. 1 (akapit pod tytułem)**
+> „systemem logowania, rejestracji i zarządzania sesją użytkownika”
+
+**Powiązanie z przyrostem:** rejestracja, logowanie i wylogowanie korzystają z Django Auth i sesji, bez własnego modelu użytkownika.
+
+**Lekcja 20, s. 10–13, i lekcja 21, s. 8 (kotwica mapy)**
+> „Szablony i formularze Django, `{% csrf_token %}`”
+
+**Powiązanie z przyrostem:** formularze rejestracji, logowania i wylogowania są w szablonach rozszerzających `base.html` i wysyłają token CSRF.
+
+### Weryfikacja
+
+- Uruchomione: `./venv/bin/python manage.py check` — `System check identified no issues (0 silenced)`.
+- Uruchomione: `./venv/bin/python manage.py makemigrations --check --dry-run` — `No changes detected`.
+- Uruchomione: `./venv/bin/python manage.py test accounts -v 2` — 12 testów, `OK`, w 4,935 s. Baza `test_kinomania_k09`, potem usunięta.
+- Uruchomione: `./venv/bin/python manage.py test -v 1` — 121 testów, `OK`, w 36,309 s. Przy `-v 1` runner nie wypisał nazwy bazy; to ta sama konfiguracja `DB_NAME=kinomania_k09`, a przebieg `accounts` w tym samym poleceniu utworzył i usunął `test_kinomania_k09`. Brak pominiętych testów.
+- Pominięte: `migrate`, reset, seed i tworzenie kont na roboczej bazie `kinomania_k09`.
+- Pominięte: przegląd w przeglądarce. Strony sprawdził klient testowy Django.
+- Pominięte: ponowne `grok inspect`. Sesja dostała `Agents.md` oraz reguły backend, frontend, shared i testing.
+
+### Poza potwierdzonym zakresem kursu
+
+- `django.test.TestCase` — kategoria C w tabeli.
+- Responsywność i dostępność interfejsu — kategoria C w tabeli.
+
+### Niepotwierdzone
+
+- Django Messages, `sensitive_post_parameters`, `never_cache` i `Client(enforce_csrf_checks=True)` — kategoria D w tabeli.
 
 ---
 
@@ -465,8 +507,28 @@ Etapy B, C i D nie są w tym diffie. Przyrost nie jest zaakceptowany.
 
 ## K12 — Transakcyjna logika rezerwacji
 
-**Status:** czeka na realizację  
-**Data:** -
+**Status:** zaakceptowany
+**Data:** 2026-11-17
+
+### Weryfikacja
+
+Django 6.1.3. `manage.py check` zakończone bez uwag. Pełny zestaw: 121/121 OK w 32,482 s na PostgreSQL 17.11, baza testowa `test_kinomania_k12rev`. Pierwszy przebieg na `test_kinomania` przerwał się, bo równoległy proces usunął tę bazę w trakcie; nie był to błąd asercji.
+
+Poprzednia weryfikacja współbieżności zostaje ważna: dwa połączenia rywalizowały o ostatnie miejsce oraz o zmianę pojemności, PostgreSQL wskazał blokującą transakcję przez `pg_blocking_pids()`, a osobny test uzyskał `LockNotAvailable` przed odczytem zajętości. Te testy weszły w zestaw 121 i przeszły ponownie. Ta poprawka nie zmienia modeli; `makemigrations` nie było ponawiane.
+
+### Pokrycie
+
+| Mechanizm | Lokalizacja | Kategoria i źródło |
+| --- | --- | --- |
+| Jedna transakcja obejmuje kontrolę i zapis rezerwacji | `reservations/uslugi.py`, `zarezerwuj` | A — L18, s. 21–24, oraz L29, s. 13 |
+| Blokada wiersza przed sumowaniem miejsc | `repertoire/zajetosc.py`, `seans_i_zajetosc_po_blokadzie` | B — adaptacja blokady z SQLAlchemy do ORM Django, L18, s. 21–24 |
+| Odczyt seansu bez `select_for_update` przed odrzuceniem minionego pokazu | `reservations/uslugi.py`, `zarezerwuj` | D — mapa nie ma osobnej kotwicy dla odczytu poprzedzającego blokadę |
+| TestCase, TransactionTestCase i testy równoległych transakcji | `reservations/tests.py` | C — mapa, wiersz „TestCase, TransactionTestCase, APIClient i test współbieżności”: „Brak potwierdzonego przykładu w lekcjach 1–34”; „Nie przypisuj tych konkretnych technik do kursu.” |
+| Kody ValidationError, w tym mapowanie `ValueError` i `TypeError` oraz sprawdzenie `is_active` i zapisanego użytkownika | `reservations/uslugi.py`, `zarezerwuj` | D — brak potwierdzonej kotwicy dla tego kontraktu |
+
+### Baza wiedzy
+
+L18, s. 21–24, i L29, s. 13. Kotwica mapy: „Transakcje, blokowanie rekordu i `transaction.atomic`”. W K12 blokada konkretnego seansu poprzedza odczyt miejsc, a transakcja obejmuje także zapis rezerwacji. Miniony seans jest odrzucany wcześniejszym odczytem, bez tej blokady. Druga transakcja może podjąć decyzję po zwolnieniu wiersza.
 
 ---
 

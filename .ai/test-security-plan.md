@@ -41,6 +41,7 @@ Dodatkowe scenariusze PRD 1.1 przypisać do przyrostów dostarczających funkcje
 | Role i rezerwacje | Administrator rezerwuje dla siebie, na stronie widzi tylko własne rekordy. Superuser podlega regułom Admina. Dwie rezerwacje jednej osoby, anulowanie całej jednej tylko raz, zachowanie liczby miejsc i drugiej rezerwacji, blokada tworzenia, edycji, przywracania i bezpośredniego usuwania w Adminie. |
 | Kwoty | Format 24,99 zł i Free w widokach i Adminie, wejście ceny w złotych i zapis groszy, liczbowy price_in_grosze równy 0 w API. |
 | K12 — blokady | Dwie próby ostatniego miejsca oraz rezerwacja równoległa ze zmniejszeniem pojemności. Ten sam Seans blokowany przed odczytem zajętości do końca transakcji. |
+| K11 — repertuar HTML | Brak daty daje przyszłe seanse jak API. Film z kilkoma seansami to jedna karta z godzinami i salami tylko pasujących seansów, sortowana według najwcześniejszego; film bez pasującego seansu nie pojawia się. |
 | HTML i API | Sala przy godzinie, potwierdzeniu i własnej liście, room_number integer na liście i w szczegółach API, poster_url grafiki zastępczej, archiwum nie zwiększa count. Rozpoczęty pokaz spoza archiwum dostępny przez API ID z bookable=false. |
 | Seeder i reset | Faker, 13 widocznych filmów i 21 seansów w jednym zestawie filtrów, poprawny harmonogram trzech sal, plakaty obecne i brakujące, archiwum tylko po zakończeniu. Reset usuwa ręczne dane, zachowuje konta i pełny słownik. |
 

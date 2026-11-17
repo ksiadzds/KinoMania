@@ -549,3 +549,75 @@ ChatGPT wykonał przegląd diffu, asercji testów, dokumentacji i podglądu PNG.
 ### Pokrycie kursu
 
 [Wpis K06A](course-coverage-changelog.md#przyrost-k06a--katalog-i-pliki-graficzne).
+
+## K12 — Transakcyjna logika rezerwacji
+
+**Data akceptacji:** 2026-11-17
+**Wersja:** `v0.9.0`
+**Branch:** `feat/K12-reservation-service`
+**Status:** zaakceptowany i scalony
+
+PR [#13](https://github.com/ksiadzds/KinoMania/pull/13) scalono do `main` w commicie `79e812188366883509742161db1b5689a5fa85ab`.
+**Tag:** `v0.9.0`
+
+### Co działa
+
+- Funkcja `zarezerwuj(uzytkownik, seans_id, ilosc_miejsc)` tworzy rezerwację ze statusem `potwierdzona` w jednej transakcji. Odrzuca gościa, konto nieaktywne lub niezapisane, liczbę miejsc nie będącą dodatnią liczbą całkowitą, nieistniejący seans, seans już rozpoczęty i przekroczenie dostępności. Błędy to `ValidationError` z kodami (`uzytkownik_niezalogowany`, `nieprawidlowa_liczba`, `seans_nie_istnieje`, `seans_rozpoczety`, `brak_miejsc`).
+- Blokada wiersza seansu (`select_for_update()`) poprzedza odczyt zajętości. Czas rozpoczęcia jest sprawdzany po uzyskaniu blokady, więc seans, który zaczął się podczas oczekiwania, jest odrzucany. Miniony seans jest odrzucany wcześniej, bez czekania na blokadę.
+- Ta sama osoba może mieć kilka rezerwacji na ten sam seans. Konta administratora i superusera rezerwują na tych samych zasadach.
+- Zajętość i blokada są wspólne z walidacją pojemności w Adminie z K06: zmiana pojemności i rezerwacja nie liczą zajętości równocześnie.
+
+### Pliki
+
+- `reservations/uslugi.py` — funkcja `zarezerwuj`.
+- `repertoire/zajetosc.py` — `seans_i_zajetosc_po_blokadzie` (zwraca seans i zajętość); `zajete_miejsca_po_blokadzie` zachowana jako nakładka dla Admina.
+- `reservations/tests.py` — testy usługi (`UslugaRezerwacjiTests`) i współbieżności na PostgreSQL (`WspolbiezneRezerwacjeTests`).
+- `docs/course-coverage-changelog.md` — pokrycie kursu i weryfikacja.
+- `docs/project-guide.md`, `docs/implementation-dependencies.md`, `.ai/implementation-roadmap.md` — przewodnik, graf i roadmapa po K12.
+
+### Weryfikacja
+
+- Review kodu i uruchomienie testów po stronie koordynatora na PostgreSQL 17.11: `python manage.py test` — 121 testów, wynik OK.
+- Testy współbieżności (`TransactionTestCase`): dwie próby o ostatnie miejsce, rezerwacja po zmianie pojemności, odrzucenie przez Admin zbyt małej pojemności po rezerwacji, blokada wiersza przed liczeniem zajętości.
+- Poza zakresem pozostają formularz, strona i potwierdzenie rezerwacji (K13).
+
+### Pokrycie kursu
+
+[Wpis K12](course-coverage-changelog.md#k12--transakcyjna-logika-rezerwacji).
+
+## K09 — Rejestracja, logowanie i wylogowanie
+
+**Data akceptacji:** 2026-11-17
+**Wersja:** `v0.10.0`
+**Tag:** `v0.10.0`
+**Branch:** `feat/K09-accounts-auth`
+**Status:** zaakceptowany i scalony
+
+PR [#12](https://github.com/ksiadzds/KinoMania/pull/12) scalono do `main` w commicie `a0604558c895b2d31fb3915e1b1036a9d4368b18`.
+
+### Co działa
+
+- `/konto/rejestracja/` tworzy konto przez `UserCreationForm` (nazwa użytkownika i dwa hasła, bez e-maila). Błędy są przy polach. Po zapisie jest komunikat i przekierowanie na logowanie; użytkownik nie jest logowany automatycznie.
+- `/konto/logowania/` korzysta z `LoginView`. Użytkownik, administrator i superuser logują się tym samym formularzem. Błędne dane dają ogólny komunikat bez ujawniania, czy login istnieje. Parametr `next` wraca tylko na bezpieczny adres wewnętrzny.
+- `/konto/wylogowanie/` korzysta z `LogoutView` i działa tylko przez POST z tokenem CSRF. GET zwraca 405 i nie kończy sesji.
+- Wspólny `templates/base.html` ma nawigację zależną od `user.is_authenticated`, komunikaty Django Messages i krótki responsywny CSS z widocznym focusem.
+- `LOGIN_URL` wskazuje logowanie. `LOGIN_REDIRECT_URL` wskazuje tymczasowo to samo logowanie, bo strona główna powstanie w K10.
+
+### Pliki
+
+- `accounts/` — aplikacja (`views.py`, `urls.py`, `apps.py`, szablony `register.html`, `login.html`, `logged_out.html`, testy `tests.py` i `test_urls.py`).
+- `templates/base.html` — szablon bazowy.
+- `config/settings.py`, `config/urls.py` — rejestracja aplikacji, szablony, `LOGIN_URL`, `LOGIN_REDIRECT_URL`, prefiks `/konto/`.
+- `README.md`, `docs/course-coverage-changelog.md` — opis i pokrycie kursu.
+- `docs/project-guide.md`, `docs/implementation-dependencies.md`, `.ai/implementation-roadmap.md` — przewodnik, graf i roadmapa po K09.
+- `.grok/prompts/KinoMania-K09-prompt-Grok.md` — prompt przeniesiony z `.grok/rules/`, żeby Grok nie ładował go jako reguły.
+
+### Weryfikacja
+
+- Review kodu i testy po stronie koordynatora na PostgreSQL 17.11: `python manage.py test` — 133 testy (12 nowych), wynik OK, `check` bez uwag.
+- Testy sprawdzają m.in. trzy role, ogólny błąd logowania, bezpieczne i niebezpieczne `next`, wymuszony CSRF oraz brak wylogowania przez GET.
+- Poza zakresem: strona główna, repertuar i ochrona widoków rezerwacji (K10, K11, K13, K14). Chroniony adres istnieje tylko w testowym URLconf.
+
+### Pokrycie kursu
+
+[Wpis K09](course-coverage-changelog.md#k09--rejestracja-logowanie-i-wylogowanie).
