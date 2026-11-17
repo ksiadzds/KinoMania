@@ -419,7 +419,7 @@ Nie dopisuj mechanizmów na podstawie planu, jeśli nie ma ich w rzeczywistym di
 
 ## K12 — Transakcyjna logika rezerwacji
 
-**Status:** zaimplementowane, do przeglądu
+**Status:** zaakceptowany
 **Data:** 2026-11-17
 
 ### Weryfikacja
