@@ -8,6 +8,8 @@ Każde zadanie realizuje się osobno. Grok Build przed zmianą sprawdza aktualny
 
 Kolumna zależności wskazuje wymagane rezultaty poprzedników. Kolejność pomocna do demonstracji jest oznaczona osobno. Jeśli zadanie ujawni sprzeczność z PRD lub zatwierdzonymi dokumentami, implementację należy zatrzymać i opisać rozbieżność do rozstrzygnięcia.
 
+Graf Mermaid i macierz zależności znajdują się w [docs/implementation-dependencies.md](../docs/implementation-dependencies.md). Przy zmianie zakresu, zależności, identyfikatorów lub statusu przyrostu aktualizować oba przedstawienia, uzasadnienia i gotowość zadań w tym samym PR. Ukończenie przyrostu potwierdza akceptacja i scalenie zapisane w changelogu.
+
 ## 2. Przyrosty
 
 K00–K06 ukończono i zaakceptowano według wymagań obowiązujących przy ich odbiorze, zapisanych w `docs/implementation-changelog.md`. Ich wiersze zachowują historyczny zakres. K06A, K06B i K07–K17 są nierozpoczęte. K06A i K06B dostosowują dostarczony kod do PRD 1.1.
