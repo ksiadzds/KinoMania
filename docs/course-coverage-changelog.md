@@ -377,7 +377,7 @@ Nie dopisuj mechanizmów na podstawie planu, jeśli nie ma ich w rzeczywistym di
 
 ## K06B — Harmonogram, archiwum i kwoty w Adminie
 
-**Status:** etapy A–D zrealizowane, czeka na akceptację
+**Status:** zaakceptowany
 **Data:** 2026-11-17
 
 Etap A zaakceptowano wcześniej (commit d860e8c). Etapy B–D (harmonogram, archiwum, kwoty) są w tym diffie. Przyrost nie jest zaakceptowany.
