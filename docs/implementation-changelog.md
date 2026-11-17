@@ -553,10 +553,12 @@ ChatGPT wykonał przegląd diffu, asercji testów, dokumentacji i podglądu PNG.
 ## K12 — Transakcyjna logika rezerwacji
 
 **Data akceptacji:** 2026-11-17
+**Wersja:** `v0.9.0`
 **Branch:** `feat/K12-reservation-service`
 **Status:** zaakceptowany i scalony
 
-PR [#13](https://github.com/ksiadzds/KinoMania/pull/13). Commit scalenia i tag zostaną dopisane po scaleniu.
+PR [#13](https://github.com/ksiadzds/KinoMania/pull/13) scalono do `main` w commicie `79e812188366883509742161db1b5689a5fa85ab`.
+**Tag:** `v0.9.0`
 
 ### Co działa
 
