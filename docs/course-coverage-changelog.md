@@ -398,7 +398,7 @@ Nie dopisuj mechanizmów na podstawie planu, jeśli nie ma ich w rzeczywistym di
 
 ## K09 — Rejestracja, logowanie i wylogowanie
 
-**Status:** zrealizowany, czeka na przegląd
+**Status:** zaakceptowany
 **Data:** 2026-11-17
 
 | Zmiana w kodzie i lokalizacja | Faktycznie użyty mechanizm | Lekcja i strona | Pokrycie | Uwagi |
