@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Aktor, Film, Gatunek, Rezyser
+from .models import Aktor, Film, Rezyser
 
 
 class _RelacjaFilmuInline(admin.TabularInline):
@@ -49,9 +49,3 @@ class AktorAdmin(admin.ModelAdmin):
 class RezyserAdmin(admin.ModelAdmin):
     list_display = ("imie_nazwisko",)
     search_fields = ("imie_nazwisko",)
-
-
-@admin.register(Gatunek)
-class GatunekAdmin(admin.ModelAdmin):
-    list_display = ("nazwa",)
-    search_fields = ("nazwa",)
