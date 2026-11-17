@@ -19,6 +19,8 @@ Nazwy parametrów zapytań i pól JSON są angielskie, zapisane w `snake_case`.
 
 ## 3. Lista seansów i parametry
 
+Lista zawsze wyklucza seanse zarchiwizowanych filmów przed filtrami, count i paginacją, również dla daty przeszłej. Użytkownik nie może włączyć archiwum.
+
 | Parametr | Zatwierdzone zachowanie |
 |---|---|
 | `date` | Filtruje seanse według dnia kalendarzowego w strefie `Europe/Warsaw`, na podstawie lokalnej daty rozpoczęcia seansu. Format: `YYYY-MM-DD`. Pusta lub niepoprawna podana wartość zwraca `400`. Brak parametru oznacza domyślne wyszukiwanie przyszłych seansów. Wyniki dla podanej daty mogą zawierać seanse, które już się rozpoczęły; nie są one możliwe do rezerwacji. |
@@ -27,7 +29,7 @@ Nazwy parametrów zapytań i pól JSON są angielskie, zapisane w `snake_case`.
 | `available_only` | Przyjmuje wyłącznie `true` albo `false`. `true` zwraca wyłącznie seanse możliwe do rezerwacji (`bookable=true`). `false` i brak parametru nie ograniczają wyników. Inne lub puste wartości zwracają `400`. |
 | `min_duration_minutes` | Przyjmuje nieujemną liczbę całkowitą. Niepoprawny format lub wartość ujemna zwraca `400`. |
 | `max_duration_minutes` | Przyjmuje nieujemną liczbę całkowitą. Niepoprawny format lub wartość ujemna zwraca `400`. |
-| `page` | Domyślnie ma wartość `1); przyjmuje wyłącznie dodatnią liczbę całkowitą. Wartość pusta, niepoprawna, niedodatnia lub numer strony poza zakresem zwraca `400`. Implementacja musi jawnie wymusić `400`, niezależnie od domyślnego zachowania DRF. |
+| `page` | Domyślnie ma wartość `1`; przyjmuje wyłącznie dodatnią liczbę całkowitą. Wartość pusta, niepoprawna, niedodatnia lub numer strony poza zakresem zwraca `400`. Implementacja musi jawnie wymusić `400`, niezależnie od domyślnego zachowania DRF. |
 
 Gdy `min_duration_minutes` jest większe od `max_duration_minutes`, API zwraca `400` z błędem dotyczącym obu parametrów. Wszystkie aktywne filtry łączą się przez `AND`.
 
@@ -35,11 +37,14 @@ Wyniki są domyślnie sortowane od najwcześniejszego seansu. Jeśli `date` nie 
 
 ## 4. Odpowiedź listy
 
+Pole room_number jest liczbą całkowitą 1, 2 lub 3 na poziomie seansu, mapowaną z Seans.numer_sali, na liście i w szczegółach. Przy braku plakatu movie.poster_url wskazuje wspólną statyczną grafikę zastępczą. price_in_grosze pozostaje liczbą całkowitą, także 0 dla bezpłatnego pokazu. Gatunki pochodzą ze stałego słownika PRD §5.
+
 Każdy element `results` zawiera dane seansu oraz obiekt `movie`. Pole `movie.genres` jest listą obiektów `{id, name}`, aby klient mógł odczytać identyfikatory i nazwy gatunków bez osobnego endpointu.
 
 ```json
 {
   "id": 13,
+  "room_number": 2,
   "movie": {
     "id": 7,
     "title": "Przykładowy film",
@@ -66,7 +71,7 @@ Każdy element `results` zawiera dane seansu oraz obiekt `movie`. Pole `movie.ge
 
 `GET /api/v1/screenings/{id}/` zwraca te same pola seansu co element listy. Obiekt `movie` jest rozszerzony o `description`, `release_date`, `actors`, `directors` i `trailer_url`.
 
-`genres`, `actors` i `directors` są listami obiektów `{id, name}`. Jeśli zwiastun nie jest ustawiony, `trailer_url` ma wartość `null`. Nieistniejący seans zwraca `404`.
+`genres`, `actors` i `directors` są listami obiektów `{id, name}`. Jeśli zwiastun nie jest ustawiony, `trailer_url` ma wartość `null`. Nieistniejący seans i seans zarchiwizowanego filmu zwracają standardowy `404`. Szczegół rozpoczętego seansu filmu spoza archiwum daje `200` i `bookable=false`, niezależnie od domyślnego filtra przyszłych seansów na liście.
 
 ## 6. Format błędów
 
@@ -87,7 +92,7 @@ Błędy używają wspólnej struktury JSON:
 | Status | Kod | Zastosowanie |
 |---|---|---|
 | `400` | `invalid_query` | Nieprawidłowe parametry zapytania, w tym numer strony poza zakresem. |
-| `404` | `not_found` | Nieistniejący seans. |
+| `404` | `not_found` | Nieistniejący seans lub seans archiwalnego filmu. |
 | `405` | `method_not_allowed` | Niedozwolona metoda HTTP. |
 | `500` | `internal_error` | Błąd serwera; odpowiedź nie ujawnia szczegółów technicznych. |
 
@@ -101,6 +106,8 @@ Dla błędu `min_duration_minutes > max_duration_minutes` szczegóły błędu ws
 - Zapytania listy powinny pobierać potrzebne relacje seansu, filmu i gatunków bez problemu N+1.
 
 ## 8. Plan testów kontraktu
+
+Sprawdzić room_number i jego typ w obu odpowiedziach, poster_url bez plakatu, liczbową cenę 0, brak archiwum w count i wynikach także dla daty przeszłej oraz standardowy 404 szczegółu archiwalnego pokazu. Te przypadki opisać również w OpenAPI.
 
 Testy API z użyciem `APIClient` DRF powinny obejmować:
 
@@ -123,7 +130,7 @@ Testy API z użyciem `APIClient` DRF powinny obejmować:
 - Lista ma zatwierdzone filtry, sortowanie i paginację po 20 elementów.
 - Każdy element listy zawiera `movie.genres` jako listę `{id, name}`.
 - Walidacja i zachowanie parametrów odpowiadają sekcji 3.
-- Data filtra jest interpretowana jako lokalny dzień kalendarzowy w `Europe/Warsaw).
+- Data filtra jest interpretowana jako lokalny dzień kalendarzowy w `Europe/Warsaw`.
 - Numer strony poza zakresem zwraca `400`.
 - Metody inne niż `GET`, w tym `HEAD` i `OPTIONS`, zwracają `405`.
 - Błędy używają kodów `invalid_query`, `not_found`, `method_not_allowed` lub `internal_error`.

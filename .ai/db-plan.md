@@ -10,7 +10,7 @@ Dokument opisuje modele, relacje, ograniczenia, indeksy oraz zasady transakcyjne
 
 ### `catalog`
 
-- **`Film`** — tytuł, opis, data premiery, czas trwania w minutach, wymagany plakat i opcjonalny URL zwiastuna.
+- **`Film`** — tytuł, opis, data premiery, czas trwania w minutach, opcjonalny plakat, opcjonalny URL zwiastuna i czy_archiwum (domyślnie False).
 - **`Aktor`** — imię i nazwisko oraz opcjonalne zdjęcie.
 - **`Rezyser`** — imię i nazwisko oraz opcjonalne zdjęcie.
 - **`Gatunek`** — nazwa gatunku.
@@ -19,7 +19,7 @@ Relacje `Film–Aktor`, `Film–Rezyser` i `Film–Gatunek` są typu ManyToMany.
 
 ### `repertoire`
 
-- **`Seans`** — film, czas rozpoczęcia, pojemność w miejscach i cena w całkowitej liczbie groszy.
+- **`Seans`** — film, czas rozpoczęcia, numer sali 1/2/3, pojemność w miejscach i cena w całkowitej liczbie groszy.
 - Seans należy do jednego filmu; film może mieć wiele seansów.
 - Godzina zakończenia jest wyliczana z czasu rozpoczęcia i czasu trwania filmu. Nie jest przechowywana jako osobne pole.
 
@@ -40,18 +40,26 @@ PRD określa poniższe wymagania:
 | Model i pole | Wymaganie |
 |---|---|
 | `Film.czas_trwania_minut` | Dodatnia liczba całkowita. |
-| `Film.plakat` | Wymagany obraz; JPEG lub PNG; maksymalnie 5 MB. |
+| `Film.plakat` | Opcjonalny plik JPEG/PNG do 5 000 000 bajtów włącznie. |
 | `Film.zwiastun_url` | Opcjonalny. |
-| `Aktor.zdjecie`, `Rezyser.zdjecie` | Opcjonalne obrazy; jeśli podano obraz, obowiązuje limit JPEG/PNG i 5 MB. |
+| `Aktor.zdjecie`, `Rezyser.zdjecie` | Opcjonalne zdjęcia JPEG/PNG do 5 000 000 bajtów włącznie. |
 | `Seans.cena_grosze` | Liczba całkowita wyrażająca cenę w groszach. |
 | `Rezerwacja.ilosc_miejsc` | Dodatnia liczba całkowita. |
 | `Rezerwacja.status` | Jedna z wartości: `potwierdzona`, `anulowana`. |
 
-Pozostałe typy pól, długości tekstów, dopuszczalność pustego opisu i ograniczenia unikalności nie są szczegółowo określone w PRD. Należy dobrać je podczas implementacji i nie przedstawiać jako zatwierdzonych decyzji.
+Film.opis jest wymagany. Seans.ilosc_miejsc wynosi co najmniej 1, cena_grosze co najmniej 0. Pozostałe długości tekstów dobrać podczas implementacji.
 
 ## 4. Ograniczenia i spójność danych
 
 ### Wymagania zatwierdzone
+
+- Plakat filmowy i zdjęcia aktora/reżysera są opcjonalne. Brak pliku oznacza jedną wspólną grafikę zastępczą dołączoną jako plik statyczny. Każdy przesłany plik musi być poprawnym JPEG lub PNG do 5 000 000 bajtów włącznie. Błąd jest wyświetlany przy polu.
+- Zamknięty słownik 13 gatunków o dokładnej, unikalnej pisowni obejmuje Akcja, Animacja, Dokumentalny, Dramat, Familijny, Fantasy, Horror, Komedia, Kryminał, Przygodowy, Romans, Science fiction i Thriller. Jest dostępny po migracjach na pustej bazie przed seedem. Admin i superuser zmieniają tylko przypisania filmu przez inline.
+- Film z dowolnym seansem, także zakończonym, jest chroniony przez PROTECT. Usunięcie seansu lub konta usuwa powiązane rezerwacje przez CASCADE, dla obu statusów i także przyszłych pokazów.
+- Seans.numer_sali przyjmuje 1, 2 lub 3. W jednej sali pokazy nie mogą się nakładać, wspólny moment końca i początku jest dozwolony. Różne sale mogą grać równolegle. Kontrola obejmuje dodanie seansu, zmianę jego filmu, godziny lub sali oraz zmianę czasu trwania filmu dla wszystkich jego pokazów. Zapis powodujący kolizję jest odrzucany ze wskazaniem pokazów. Reguła obowiązuje także przy równoczesnych zapisach. Mechanizm synchronizacji należy dobrać w planie K06B i sprawdzić przez TransactionTestCase na PostgreSQL, także dla dwóch nowych seansów w początkowo pustej sali.
+- Film.czy_archiwum ma domyślnie False. Archiwizacja jest możliwa tylko bez trwających i przyszłych seansów, zachowuje historię i może być cofnięta. Nowy pokaz wymaga przywrócenia filmu. Publiczne listy i wyszukiwanie HTML/API zawsze wykluczają archiwum, także dla administratora i daty przeszłej. Szczegóły filmu oraz API seansu archiwalnego filmu zwracają 404. Właściciel nadal widzi swoją rezerwację z tytułem i terminem.
+- Administrator korzysta z tego samego konta na stronach kina i w Django Admin. Na stronie rezerwuje dla siebie i widzi tylko własne rezerwacje. W Adminie przegląda i anuluje całe rezerwacje wszystkich użytkowników, zachowując rekord i liczbę miejsc. Panel blokuje tworzenie rezerwacji, edycję danych i liczby miejsc, przywracanie potwierdzenia oraz bezpośrednie usuwanie. Techniczny superuser podlega tym samym ograniczeniom domenowym.
+- Jedna osoba może mieć kilka odrębnych rezerwacji na seans. Anulowanie całej wybranej rezerwacji zwalnia jej miejsca tylko raz i nie zmienia pozostałych.
 
 - Rezerwacja może obejmować wyłącznie dodatnią liczbę miejsc.
 - Zajętość seansu stanowi suma miejsc z rezerwacji o statusie `potwierdzona`.
@@ -65,8 +73,6 @@ Pozostałe typy pól, długości tekstów, dopuszczalność pustego opisu i ogra
 ### Rekomendacje do rozważenia podczas implementacji
 
 - Zastosować walidację serwerową i ograniczenia bazy tam, gdzie można bezpośrednio wyrazić niezmiennik, np. dodatniość liczby miejsc w rezerwacji.
-- Rozstrzygnąć zachowanie przy usuwaniu filmu, seansu lub użytkownika powiązanego z rezerwacjami. **Rekomendacja:** chronić przed przypadkowym usunięciem filmu z seansami i seansu z rezerwacjami; konkretne `on_delete` dobrać do zaakceptowanej obsługi Admina.
-- Ustalić, czy nazwy gatunków mają być unikalne. PRD nie narzuca unikalności nazw filmów, aktorów ani reżyserów.
 - Nie dodawać pól audytowych ani kopii danych, których PRD nie wymaga.
 
 ## 5. Indeksy
@@ -95,7 +101,7 @@ Proces utworzenia rezerwacji musi działać na PostgreSQL w transakcji:
 
 Blokada rekordu seansu serializuje równoczesne próby rezerwacji tego samego seansu i zapobiega przekroczeniu pojemności.
 
-Zmiana statusu rezerwacji na `anulowana` przez administratora zwalnia miejsca. Aktualizacja pojemności w Adminie musi ponownie sprawdzić liczbę zajętych miejsc przed zapisem. **Rekomendacja techniczna:** wykonać sprawdzenie i zmianę pojemności w transakcji oraz blokować ten sam rekord seansu, aby aktualizacja nie ścigała się z nową rezerwacją.
+Zmiana pojemności musi działać w jednej transakcji PostgreSQL. Najpierw blokuje ten sam rekord Seans przez SELECT FOR UPDATE, następnie liczy miejsca potwierdzonych rezerwacji. Pojemność wynosi co najmniej 1 i co najmniej tę sumę. Blokada trwa do końca transakcji. Tworzenie rezerwacji korzysta z istniejącej logiki blokady i zajętości z K06.
 
 ### Wymagania PRD dla `seed_db`
 
@@ -103,7 +109,8 @@ Zmiana statusu rezerwacji na `anulowana` przez administratora zwalnia miejsca. A
 - `python manage.py seed_db --reset --yes` usuwa dane domenowe KinoManii, w tym rekordy dodane ręcznie w Adminie, a następnie tworzy zestaw od nowa.
 - Tryb resetowania zachowuje konta Django Auth, w tym konto administratora. Jest przeznaczony wyłącznie do lokalnego środowiska developerskiego.
 - Zestaw danych pozwala sprawdzić relacje, filtry, paginację — w tym przejście na drugą stronę — oraz seanse pełne i z dostępnymi miejscami.
-- Wymagane plakaty seeder dostarcza jako lokalne pliki JPEG lub PNG.
+- Seeder używa Fakera i stałego słownika, wszystkich trzech sal, poprawnego harmonogramu z pokazami równoległymi w różnych salach, filmów z plakatem i bez oraz archiwum wyłącznie z zakończonymi seansami. Plakaty są lokalnymi JPEG/PNG. Po resecie pełny słownik pozostaje dostępny.
+- Jeden sprawdzany zestaw filtrów obejmuje co najmniej 13 widocznych filmów dla HTML i 21 seansów dla API. Lokalną bazę można wyczyścić przy wdrażaniu poprawek, bez scalania dawnych wariantów gatunków.
 
 ## 7. Testy bazy danych
 
@@ -111,7 +118,9 @@ Plan testów powinien obejmować:
 
 - relacje FK i ManyToMany oraz tabele łącznikowe;
 - walidację dodatniego czasu trwania i liczby miejsc w rezerwacji;
-- wymagany plakat, formaty JPEG/PNG i limit 5 MB;
+- opcjonalne pliki, grafikę zastępczą oraz granice 5 000 000 i 5 000 001 bajtów;
+- słownik po migracjach i resecie, archiwizację, reguły usuwania, harmonogram i równoczesne zapisy;
+- wyścig rezerwacji ze zmniejszeniem pojemności oraz dwie rezerwacje tej samej osoby;
 - wartości statusów rezerwacji;
 - obliczanie zajętości wyłącznie z rezerwacji potwierdzonych;
 - zwalnianie miejsc po anulowaniu przez administratora;

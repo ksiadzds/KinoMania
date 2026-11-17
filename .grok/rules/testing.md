@@ -15,7 +15,14 @@
 
 ## Obowiązkowe obszary
 
-- Modele, relacje M2M, ograniczenia i walidacja obrazów.
+- Scenariusze PRD 1.1 z test-security-plan, tworzone przy dostarczającym je przyroście. Słownik 13 gatunków po migracjach przed seedem i po resecie, wymagany opis, opcjonalne pliki i wspólna grafika, granice 5 000 000 / 5 000 001 bajtów.
+- Sale, kolizje przy zapisie seansu i czasu trwania filmu, archiwizacja i przywracanie, publiczne 404 oraz własna historia po archiwizacji. Zachowanie PROTECT/CASCADE obu statusów i przyszłych rezerwacji.
+- Na PostgreSQL sprawdzaj równoczesne zapisy harmonogramu oraz rezerwację równoległą ze zmianą pojemności, niezależnie od testu nadrezerwacji.
+- Administrator rezerwuje dla siebie, widzi własną listę, anuluje całą rezerwację w Adminie. Sprawdź ograniczenia także dla superusera i kilka rezerwacji jednej osoby.
+- Format kwot 24,99 zł / Free, złote w formularzu, grosze w bazie i API, room_number w obu odpowiedziach i poster_url grafiki zastępczej.
+
+
+- Modele, relacje M2M, ograniczenia i walidacja plików graficznych.
 - Admin: wyszukiwanie, filtry, własne kolumny, inline’y, anulowanie i ochrona pojemności.
 - Repertuar HTML i API: filtry, sortowanie, paginacja, dostępność, seanse rozpoczęte, brak N+1.
 - Kontrakt obu endpointów, walidacja parametrów, błędy 400/404/405 i dokumentacja.
