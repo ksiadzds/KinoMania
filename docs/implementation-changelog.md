@@ -549,3 +549,36 @@ ChatGPT wykonał przegląd diffu, asercji testów, dokumentacji i podglądu PNG.
 ### Pokrycie kursu
 
 [Wpis K06A](course-coverage-changelog.md#przyrost-k06a--katalog-i-pliki-graficzne).
+
+## K12 — Transakcyjna logika rezerwacji
+
+**Data akceptacji:** 2026-11-17
+**Branch:** `feat/K12-reservation-service`
+**Status:** zaakceptowany i scalony
+
+PR [#13](https://github.com/ksiadzds/KinoMania/pull/13). Commit scalenia i tag zostaną dopisane po scaleniu.
+
+### Co działa
+
+- Funkcja `zarezerwuj(uzytkownik, seans_id, ilosc_miejsc)` tworzy rezerwację ze statusem `potwierdzona` w jednej transakcji. Odrzuca gościa, konto nieaktywne lub niezapisane, liczbę miejsc nie będącą dodatnią liczbą całkowitą, nieistniejący seans, seans już rozpoczęty i przekroczenie dostępności. Błędy to `ValidationError` z kodami (`uzytkownik_niezalogowany`, `nieprawidlowa_liczba`, `seans_nie_istnieje`, `seans_rozpoczety`, `brak_miejsc`).
+- Blokada wiersza seansu (`select_for_update()`) poprzedza odczyt zajętości. Czas rozpoczęcia jest sprawdzany po uzyskaniu blokady, więc seans, który zaczął się podczas oczekiwania, jest odrzucany. Miniony seans jest odrzucany wcześniej, bez czekania na blokadę.
+- Ta sama osoba może mieć kilka rezerwacji na ten sam seans. Konta administratora i superusera rezerwują na tych samych zasadach.
+- Zajętość i blokada są wspólne z walidacją pojemności w Adminie z K06: zmiana pojemności i rezerwacja nie liczą zajętości równocześnie.
+
+### Pliki
+
+- `reservations/uslugi.py` — funkcja `zarezerwuj`.
+- `repertoire/zajetosc.py` — `seans_i_zajetosc_po_blokadzie` (zwraca seans i zajętość); `zajete_miejsca_po_blokadzie` zachowana jako nakładka dla Admina.
+- `reservations/tests.py` — testy usługi (`UslugaRezerwacjiTests`) i współbieżności na PostgreSQL (`WspolbiezneRezerwacjeTests`).
+- `docs/course-coverage-changelog.md` — pokrycie kursu i weryfikacja.
+- `docs/project-guide.md`, `docs/implementation-dependencies.md`, `.ai/implementation-roadmap.md` — przewodnik, graf i roadmapa po K12.
+
+### Weryfikacja
+
+- Review kodu i uruchomienie testów po stronie koordynatora na PostgreSQL 17.11: `python manage.py test` — 121 testów, wynik OK.
+- Testy współbieżności (`TransactionTestCase`): dwie próby o ostatnie miejsce, rezerwacja po zmianie pojemności, odrzucenie przez Admin zbyt małej pojemności po rezerwacji, blokada wiersza przed liczeniem zajętości.
+- Poza zakresem pozostają formularz, strona i potwierdzenie rezerwacji (K13).
+
+### Pokrycie kursu
+
+[Wpis K12](course-coverage-changelog.md#k12--transakcyjna-logika-rezerwacji).
