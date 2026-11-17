@@ -31,12 +31,15 @@ def zapisz_film(tytul="Przykładowy tytuł"):
     return film
 
 
-def zapisz_seans(film, czas_rozpoczecia, ilosc_miejsc=80, cena_grosze=2499):
+def zapisz_seans(
+    film, czas_rozpoczecia, ilosc_miejsc=80, cena_grosze=2499, numer_sali=1
+):
     seans = Seans(
         film=film,
         czas_rozpoczecia=czas_rozpoczecia,
         ilosc_miejsc=ilosc_miejsc,
         cena_grosze=cena_grosze,
+        numer_sali=numer_sali,
     )
     seans.full_clean()
     seans.save()
@@ -350,6 +353,7 @@ def dane_formularza_seansu(seans, **nadpisania):
         "czas_rozpoczecia_1": lokalny.strftime("%H:%M:%S"),
         "ilosc_miejsc": str(seans.ilosc_miejsc),
         "cena_grosze": str(seans.cena_grosze),
+        "numer_sali": str(seans.numer_sali),
         "_save": "Zapisz",
     }
     for klucz, wartosc in nadpisania.items():
