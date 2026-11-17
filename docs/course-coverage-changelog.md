@@ -1,19 +1,30 @@
 # KinoMania — changelog pokrycia materiałami kursu
 
-Ten changelog opisuje mechanizmy i technologie faktycznie dodane lub zmienione
-w kolejnych przyrostach. Nie jest listą planowanych funkcji.
+**Postęp:** 8/20 przyrostów ukończonych — **40%**
+`████████░░░░░░░░░░░░` 40%
 
-Odniesienia do lekcji muszą pochodzić z `.ai/course-coverage-map.md`.
-Nie dopisuj zagadnień na podstawie planu przyrostu, jeśli nie ma ich w rzeczywistym diffie.
+**Legenda pokrycia**
 
-## Przyrost K00 — Konfiguracja projektu
+- **A — bezpośrednio omawiane:** zagadnienie lub technologia występuje w materiałach kursu.
+- **B — praktyczne rozszerzenie:** rozwiązanie wykorzystuje poznane mechanizmy w nowym zastosowaniu.
+- **C — poza potwierdzonym zakresem:** materiały kursu zostały sprawdzone i nie potwierdzają danego zagadnienia.
+- **D — niepotwierdzone:** dostępne materiały nie pozwalają ustalić, czy temat występował w kursie.
+
+Wpisy ukończonych przyrostów opisują zmiany faktycznie zrealizowane i zweryfikowane.
+Nierozpoczęte zadania mają tylko nagłówek, status i datę; ich pozostałe sekcje powstaną po realizacji.
+
+Odniesienia do tematów i krótkie fragmenty w sekcji „Baza wiedzy” pochodzą z `.ai/course-coverage-map.md`.
+Zrzut ekranu stosuj wyłącznie wtedy, gdy materiału nie da się sensownie przedstawić tekstem.
+Nie dopisuj mechanizmów na podstawie planu, jeśli nie ma ich w rzeczywistym diffie.
+
+## K00 — Konfiguracja projektu
 
 **Status:** ukończony
 **Data:** 2026-11-15
 
 | Zmiana w kodzie i lokalizacja | Faktycznie użyty mechanizm | Lekcja i strona | Pokrycie | Uwagi |
 |---|---|---|---|---|
-| `config/settings.py` — `DATABASES` z silnikiem `django.db.backends.postgresql` i parametrami ze środowiska | PostgreSQL z Django | L19, s. 4; także L18 i L32 | A | `connection.vendor` = `postgresql`, kursor Django `SELECT 1` zwrócił `1`. |
+| `config/settings.py` — `DATABASES` z silnikiem `django.db.backends.postgresql` i parametrami ze środowiska | PostgreSQL z Django | L19, s. 4–5 | A | `connection.vendor` = `postgresql`, kursor Django `SELECT 1` zwrócił `1`. |
 | `requirements.txt` — `psycopg[binary]==3.3.9` | adapter psycopg 3 | — | D | Mapa potwierdza PostgreSQL z Django, bez nazwy adaptera. Sterownik użyty przy połączeniu to moduł `psycopg`. |
 | `config/settings.py` — `MEDIA_URL`, `MEDIA_ROOT`; `config/urls.py` — serwowanie przy `DEBUG` | lokalna obsługa mediów | L23, s. 7 i 12 | A | Obejmuje ścieżkę i serwowanie plików. W tym diffie brak `ImageField`. |
 | `config/settings.py` — `TIME_ZONE = Europe/Warsaw` | strefa `Europe/Warsaw` | projekt L28, s. 10 | B | Samo ustawienie strefy. |
@@ -21,11 +32,18 @@ Nie dopisuj zagadnień na podstawie planu przyrostu, jeśli nie ma ich w rzeczyw
 | `config/settings.py` — `LANGUAGE_CODE = pl` | język interfejsu | — | D | Brak wpisu mapy. |
 | `.env.example`, wczytywanie `.env` w `config/settings.py`, reguły w `.gitignore` | sekrety poza Gitem i środowisko wirtualne | — | D | Brak wpisu mapy. `.gitignore` pochodzi z `main` i w K00 pozostał bez zmian. |
 
+### Baza wiedzy
+
+**Lekcja 19 — Wprowadzenie do Django, s. 1 (akapit pod tytułem)**
+> „Skupimy się na strukturze projektu, konfiguracji, zarządzaniu bazą danych i wbudowanym panelu administratora.”
+
+**Powiązanie z przyrostem:** konfiguracja `settings.py`, połączenie Django z PostgreSQL i lokalne ustawienia projektu.
+
 ### Weryfikacja
 
-- Uruchomione: `.venv/bin/python manage.py check` — `System check identified no issues (0 silenced)`.
+- Uruchomione: `python manage.py check` — `System check identified no issues (0 silenced)`.
 - Uruchomione: połączenie przez Django — `connection.vendor` = `postgresql`, `SELECT 1` = `1`, moduł sterownika `psycopg`.
-- Uruchomione: `.venv/bin/python manage.py migrate` — migracje `admin`, `auth`, `contenttypes`, `sessions`.
+- Uruchomione: `python manage.py migrate` — migracje `admin`, `auth`, `contenttypes`, `sessions`.
 - Uruchomione: `git check-ignore` — `.env`, `.venv/` i `media/` są ignorowane, `.env.example` jest widoczny dla Gita. Skan plików poza `.env` nie znalazł lokalnego klucza.
 - Pominięte: ponowne `grok inspect`. Pliki instrukcji są tym samym commitem co wcześniejszy wynik Grok 1.0.77: instrukcja główna oraz reguły backend, frontend, shared i testing, bez plików `.mdc`.
 - Pominięte: testy automatyczne. Odbiór K00 opiera się na `check` i połączeniu z PostgreSQL.
@@ -38,7 +56,9 @@ Nie dopisuj zagadnień na podstawie planu przyrostu, jeśli nie ma ich w rzeczyw
 
 - Adapter psycopg 3, szkielet projektu Django, `LANGUAGE_CODE`, plik `.env` i środowisko wirtualne — kategoria D w tabeli.
 
-## Przyrost K01 — Modele katalogu
+---
+
+## K01 — Modele katalogu
 
 **Status:** ukończony
 **Data:** 2026-11-16
@@ -50,15 +70,22 @@ Nie dopisuj zagadnień na podstawie planu przyrostu, jeśli nie ma ich w rzeczyw
 | `catalog/tests.py` — testy zapisu, relacji i walidacji | testy podstawowych funkcji | wymaganie wspólne L28, s. 8; przypomnienie L28, s. 15 | A | 15 testów aplikacji `catalog`, wynik OK. |
 | `catalog/tests.py` — `django.test.TestCase` | `TestCase` | brak potwierdzonego przykładu w lekcjach 1–34 | C | Mapa wprost nie przypisuje `TestCase` do kursu. |
 | `catalog/models.py` — `MinValueValidator(1)` na `czas_trwania_minut` | walidator pola modelu | — | D | Mapa obejmuje modele, ale nie wymienia `MinValueValidator` ani `full_clean`. |
-| `requirements.txt` — `Pillow==13.0.0` | biblioteka Pillow | — | D | Mapa potwierdza `ImageField`, bez nazwy Pillow. `manage.py check` przy `ImageField` kończy się błędem `fields.E210`, gdy Pillow nie jest zainstalowane. |
+| `requirements.txt` — `Pillow==13.0.0` | Pillow jako zależność obsługi obrazów | L29, s. 13 | B | Kurs używa Pillow do pracy z obrazem; w KinoManii biblioteka jest zależnością `ImageField`, bez kursowego przetwarzania obrazu. `python manage.py check` przy `ImageField` kończy się błędem `fields.E210`, gdy Pillow nie jest zainstalowane. |
+
+### Baza wiedzy
+
+**Lekcja 22 — Zaawansowana Praca z Bazą Danych w Django, s. 1 (akapit pod tytułem)**
+> „jak projektować strukturę danych w sposób profesjonalny (normalizacja)”
+
+**Powiązanie z przyrostem:** modele katalogu i ich relacje ORM są zapisane jako struktura danych Django.
 
 ### Weryfikacja
 
-- Uruchomione: `./venv/bin/python manage.py makemigrations catalog` — utworzono `catalog/migrations/0001_initial.py`.
-- Uruchomione: `./venv/bin/python manage.py check` — `System check identified no issues (0 silenced)`.
-- Uruchomione: `./venv/bin/python manage.py makemigrations --check --dry-run` — `No changes detected`.
-- Uruchomione: `./venv/bin/python manage.py sqlmigrate catalog 0001` — tabele `catalog_film_aktorzy`, `catalog_film_rezyserzy`, `catalog_film_gatunki` oraz `UNIQUE` na `catalog_gatunek.nazwa`. Brak `CHECK` dla `czas_trwania_minut`.
-- Uruchomione: `./venv/bin/python manage.py test catalog -v 2` — 15 testów, `OK`. Na bazie `test_kinomania` zastosowano `catalog.0001_initial`, potem baza testowa została usunięta.
+- Uruchomione: `python manage.py makemigrations catalog` — utworzono `catalog/migrations/0001_initial.py`.
+- Uruchomione: `python manage.py check` — `System check identified no issues (0 silenced)`.
+- Uruchomione: `python manage.py makemigrations --check --dry-run` — `No changes detected`.
+- Uruchomione: `python manage.py sqlmigrate catalog 0001` — tabele `catalog_film_aktorzy`, `catalog_film_rezyserzy`, `catalog_film_gatunki` oraz `UNIQUE` na `catalog_gatunek.nazwa`. Brak `CHECK` dla `czas_trwania_minut`.
+- Uruchomione: `python manage.py test catalog -v 2` — 15 testów, `OK`. Na bazie `test_kinomania` zastosowano `catalog.0001_initial`, potem baza testowa została usunięta.
 - Pominięte: walidacja JPEG/PNG, limit 5 MB i testy przesyłania plików. Należą do K04.
 - Pominięte: przegląd w przeglądarce. Przyrost nie zmienia ekranu.
 
@@ -68,9 +95,11 @@ Nie dopisuj zagadnień na podstawie planu przyrostu, jeśli nie ma ich w rzeczyw
 
 ### Niepotwierdzone
 
-- `MinValueValidator` i Pillow — kategoria D w tabeli.
+- `MinValueValidator` — kategoria D w tabeli.
 
-## Przyrost K02 — Model seansu
+---
+
+## K02 — Model seansu
 
 **Status:** ukończony
 **Data:** 2026-11-16
@@ -84,13 +113,20 @@ Nie dopisuj zagadnień na podstawie planu przyrostu, jeśli nie ma ich w rzeczyw
 | `repertoire/models.py` — `MinValueValidator` na `ilosc_miejsc` i `cena_grosze` | walidator pola modelu | — | D | Mapa obejmuje modele, ale nie wymienia `MinValueValidator` ani `full_clean`. |
 | `repertoire/models.py` i migracja — `CheckConstraint` dla pojemności i ceny | ograniczenie CHECK modelu | — | D | Mapa nie wymienia `CheckConstraint`. W SQL jest po jednym `CHECK`, bez dubla z `PositiveIntegerField`. |
 
+### Baza wiedzy
+
+**Lekcja 20 — Django - Widoki, Modele i Szablony, s. 1 (akapit pod tytułem)**
+> „jak Django obsługuje zapytania od użytkowników, jak komunikuje się z bazą danych”
+
+**Powiązanie z przyrostem:** model `Seans` zapisuje dane domenowe powiązane z filmem; wymagania projektu określają jego datę i czas.
+
 ### Weryfikacja
 
-- Uruchomione: `./venv/bin/python manage.py makemigrations repertoire` — utworzono `repertoire/migrations/0001_initial.py`.
-- Uruchomione: `./venv/bin/python manage.py check` — `System check identified no issues (0 silenced)`.
-- Uruchomione: `./venv/bin/python manage.py makemigrations --check --dry-run` — `No changes detected`. Ponowione po poprawce `czas_zakonczenia`: nadal `No changes detected`, bez nowej migracji.
-- Uruchomione: `./venv/bin/python manage.py sqlmigrate repertoire 0001` — FK `film_id` do `catalog_film`, `CHECK ("ilosc_miejsc" >= 1)`, `CHECK ("cena_grosze" >= 0)`. Brak kolumny `czas_zakonczenia`.
-- Uruchomione: `./venv/bin/python manage.py test repertoire catalog -v 2` — po poprawce zmian czasu 33 testy, `OK`, w 0,170 s. Na bazie `test_kinomania` zastosowano `repertoire.0001_initial`, potem baza testowa została usunięta.
+- Uruchomione: `python manage.py makemigrations repertoire` — utworzono `repertoire/migrations/0001_initial.py`.
+- Uruchomione: `python manage.py check` — `System check identified no issues (0 silenced)`.
+- Uruchomione: `python manage.py makemigrations --check --dry-run` — `No changes detected`. Ponowione po poprawce `czas_zakonczenia`: nadal `No changes detected`, bez nowej migracji.
+- Uruchomione: `python manage.py sqlmigrate repertoire 0001` — FK `film_id` do `catalog_film`, `CHECK ("ilosc_miejsc" >= 1)`, `CHECK ("cena_grosze" >= 0)`. Brak kolumny `czas_zakonczenia`.
+- Uruchomione: `python manage.py test repertoire catalog -v 2` — po poprawce zmian czasu 33 testy, `OK`, w 0,170 s. Na bazie `test_kinomania` zastosowano `repertoire.0001_initial`, potem baza testowa została usunięta.
 - Pominięte: przegląd w przeglądarce. Przyrost nie zmienia ekranu.
 - Pominięte: rezerwacje, wolne miejsca, Admin, seed, HTML i API. Należą do kolejnych przyrostów.
 
@@ -102,7 +138,9 @@ Nie dopisuj zagadnień na podstawie planu przyrostu, jeśli nie ma ich w rzeczyw
 
 - `MinValueValidator` i `CheckConstraint` — kategoria D w tabeli.
 
-## Przyrost K03 — Model rezerwacji
+---
+
+## K03 — Model rezerwacji
 
 **Status:** ukończony
 **Data:** 2026-11-16
@@ -117,13 +155,20 @@ Nie dopisuj zagadnień na podstawie planu przyrostu, jeśli nie ma ich w rzeczyw
 | `reservations/models.py` — `MinValueValidator(1)` na `ilosc_miejsc` | walidator pola modelu | — | D | Mapa obejmuje modele, ale nie wymienia `MinValueValidator` ani `full_clean`. |
 | `reservations/models.py` i migracja — `CheckConstraint` dla liczby miejsc i statusu | ograniczenie CHECK modelu | — | D | Mapa nie wymienia `CheckConstraint`. W SQL: `CHECK ("ilosc_miejsc" >= 1)` i `CHECK ("status" IN ('potwierdzona', 'anulowana'))`. |
 
+### Baza wiedzy
+
+**Lekcja 24 — Uwierzytelnianie i Autoryzacja Użytkowników w Django, s. 1 (akapit pod tytułem)**
+> „systemem logowania, rejestracji i zarządzania sesją użytkownika”
+
+**Powiązanie z przyrostem:** model rezerwacji jest powiązany z domyślnym użytkownikiem Django Auth.
+
 ### Weryfikacja
 
-- Uruchomione: `./venv/bin/python manage.py makemigrations reservations` — utworzono `reservations/migrations/0001_initial.py`.
-- Uruchomione: `./venv/bin/python manage.py check` — `System check identified no issues (0 silenced)`.
-- Uruchomione: `./venv/bin/python manage.py makemigrations --check --dry-run` — `No changes detected`.
-- Uruchomione: `./venv/bin/python manage.py sqlmigrate reservations 0001` — FK `seans_id` do `repertoire_seans`, FK `uzytkownik_id` do `auth_user`, oba `DEFERRABLE INITIALLY DEFERRED`. `CHECK ("ilosc_miejsc" >= 1)` i `CHECK ("status" IN ('potwierdzona', 'anulowana'))`. Kolumny: `id`, `ilosc_miejsc`, `status`, `seans_id`, `uzytkownik_id`. Brak kolumn ceny i kwoty oraz brak `ON DELETE CASCADE` w SQL.
-- Uruchomione: `./venv/bin/python manage.py test -v 2` — 49 testów, `OK`, w 3,147 s. Na bazie `test_kinomania` zastosowano `reservations.0001_initial`, potem baza testowa została usunięta.
+- Uruchomione: `python manage.py makemigrations reservations` — utworzono `reservations/migrations/0001_initial.py`.
+- Uruchomione: `python manage.py check` — `System check identified no issues (0 silenced)`.
+- Uruchomione: `python manage.py makemigrations --check --dry-run` — `No changes detected`.
+- Uruchomione: `python manage.py sqlmigrate reservations 0001` — FK `seans_id` do `repertoire_seans`, FK `uzytkownik_id` do `auth_user`, oba `DEFERRABLE INITIALLY DEFERRED`. `CHECK ("ilosc_miejsc" >= 1)` i `CHECK ("status" IN ('potwierdzona', 'anulowana'))`. Kolumny: `id`, `ilosc_miejsc`, `status`, `seans_id`, `uzytkownik_id`. Brak kolumn ceny i kwoty oraz brak `ON DELETE CASCADE` w SQL.
+- Uruchomione: `python manage.py test -v 2` — 49 testów, `OK`, w 3,147 s. Na bazie `test_kinomania` zastosowano `reservations.0001_initial`, potem baza testowa została usunięta.
 - Pominięte: przegląd w przeglądarce. Przyrost nie zmienia ekranu.
 - Pominięte: transakcja rezerwacji, `select_for_update()`, czas rozpoczęcia, dostępność i test współbieżności. Należą do K12.
 - Pominięte: anulowanie w Adminie i ochrona pojemności. Należą do K06.
@@ -139,7 +184,9 @@ Nie dopisuj zagadnień na podstawie planu przyrostu, jeśli nie ma ich w rzeczyw
 
 - `TextChoices`, właściwość `kwota_grosze`, `MinValueValidator` i `CheckConstraint` — kategoria D w tabeli.
 
-## Przyrost K04 — Lokalne media i walidacja obrazów
+---
+
+## K04 — Lokalne media i walidacja obrazów
 
 **Status:** ukończony
 **Data:** 2026-11-16
@@ -147,24 +194,31 @@ Nie dopisuj zagadnień na podstawie planu przyrostu, jeśli nie ma ich w rzeczyw
 | Zmiana w kodzie i lokalizacja | Faktycznie użyty mechanizm | Lekcja i strona | Pokrycie | Uwagi |
 |---|---|---|---|---|
 | `catalog/validators.py` — `validate_catalog_image` i `MAX_IMAGE_SIZE_BYTES`; `catalog/models.py` — ta sama reguła na `Film.plakat`, `Aktor.zdjecie`, `Rezyser.zdjecie`; `catalog/migrations/0002_image_validators.py` — trzy `AlterField` | Walidacja JPEG/PNG i limit 5 MB | brak potwierdzonego przykładu w lekcjach 1–34 | C | Mapa wprost oddziela te ograniczenia od `ImageField`. Format jest sprawdzany przed dekodowaniem. Dla JPEG i PNG: `verify()`, ponowne otwarcie i `load()`. Plik równy 5 000 000 B przechodzi, 5 000 001 B jest odrzucany. Puste zdjęcie nie tworzy pliku. |
-| `catalog/validators.py` — `PIL.Image.open`, `format`, `verify`, `load` oraz `Image.DecompressionBombError` | biblioteka Pillow | — | D | Mapa nie wymienia Pillow. `requirements.txt` bez zmian; Pillow 13.0.0 jest od K01. |
+| `catalog/validators.py` — `PIL.Image.open`, `format`, `verify`, `load` oraz `Image.DecompressionBombError` | Pillow w walidacji pliku obrazu | L29, s. 13 | B | Kurs używa Pillow do pracy z obrazem; walidacja formatu i integralności uploadu w KinoManii jest praktycznym rozszerzeniem. `requirements.txt` bez zmian; Pillow 13.0.0 jest od K01. |
 | `catalog/tests.py` — `modelform_factory` i standardowy `ModelForm` | formularze Django | L20, s. 10–13; L21, s. 8 | A | W tym diffie brak szablonu, CSRF i widoku. Formularz odrzuca wadliwy upload przed zapisem, zachowuje plik przy edycji innego pola i odrzuca wadliwy zamiennik. |
 | `catalog/migrations/0002_image_validators.py` | Django, modele, relacje ORM i migracje | L19, s. 6 i 10; L20, s. 7 i 15; L22, s. 2–3; projekt L28, s. 10 | A | `sqlmigrate catalog 0002` to trzy operacje `(no-op)`. Kolumny i `upload_to` bez zmian. `0001_initial` zostaje. |
 | `catalog/tests.py` — odczyt zapisanego pliku pod jego URL-em przy `DEBUG=True` i tymczasowym `MEDIA_ROOT` | `ImageField` i lokalna obsługa mediów | L23, s. 7 i 12; wymaganie wspólne L28, s. 9 | A | `config/settings.py` i `config/urls.py` bez zmian. Serwowanie mediów jest od K00. Test przeładowuje URLconf, bo `static()` wiąże `document_root` przy imporcie. |
 | `catalog/tests.py` — `django.test.TestCase` | `TestCase` | brak potwierdzonego przykładu w lekcjach 1–34 | C | Mapa wprost nie przypisuje `TestCase` do kursu. 14 testów walidacji obrazów, w tym zła suma CRC PNG i obniżony próg Pillow. |
 
+### Baza wiedzy
+
+**Lekcja 20 — Django - Widoki, Modele i Szablony, s. 1 (akapit pod tytułem)**
+> „jak Django obsługuje zapytania od użytkowników”
+
+**Powiązanie z przyrostem:** walidacja formularza modelowego sprawdza upload przed zapisem; ograniczenia JPEG/PNG i 5 MB są rozszerzeniem projektu, nie treścią kursowego wstępu.
+
 ### Weryfikacja
 
-- Uruchomione: `./venv/bin/python manage.py makemigrations catalog --name image_validators` — utworzono `catalog/migrations/0002_image_validators.py` z trzema `AlterField`.
-- Uruchomione: `./venv/bin/python manage.py check` — `System check identified no issues (0 silenced)`.
-- Uruchomione: `./venv/bin/python manage.py makemigrations --check --dry-run` — `No changes detected`.
-- Uruchomione: `./venv/bin/python manage.py sqlmigrate catalog 0002` — trzy operacje `(no-op)` w transakcji. Brak zmiany kolumn.
-- Uruchomione: `./venv/bin/python manage.py test catalog -v 1` — 27 testów, `OK`, w 0,182 s. Baza `test_kinomania`, potem usunięta.
-- Uruchomione: `./venv/bin/python manage.py test -v 1` — 61 testów, `OK`, w 3,432 s. Baza `test_kinomania`, potem usunięta. Brak pominiętych testów.
-- Po review PR #6: `./venv/bin/python manage.py check` — `System check identified no issues (0 silenced)`.
-- Po review PR #6: `./venv/bin/python manage.py makemigrations --check --dry-run` — `No changes detected`.
-- Po review PR #6: `./venv/bin/python manage.py test catalog -v 1` — 29 testów, `OK`, w 0,199 s. Baza `test_kinomania`, potem usunięta.
-- Po review PR #6: `./venv/bin/python manage.py test -v 1` — 63 testy, `OK`, w 3,295 s. Baza `test_kinomania`, potem usunięta. Brak pominiętych testów.
+- Uruchomione: `python manage.py makemigrations catalog --name image_validators` — utworzono `catalog/migrations/0002_image_validators.py` z trzema `AlterField`.
+- Uruchomione: `python manage.py check` — `System check identified no issues (0 silenced)`.
+- Uruchomione: `python manage.py makemigrations --check --dry-run` — `No changes detected`.
+- Uruchomione: `python manage.py sqlmigrate catalog 0002` — trzy operacje `(no-op)` w transakcji. Brak zmiany kolumn.
+- Uruchomione: `python manage.py test catalog -v 1` — 27 testów, `OK`, w 0,182 s. Baza `test_kinomania`, potem usunięta.
+- Uruchomione: `python manage.py test -v 1` — 61 testów, `OK`, w 3,432 s. Baza `test_kinomania`, potem usunięta. Brak pominiętych testów.
+- Po review PR #6: `python manage.py check` — `System check identified no issues (0 silenced)`.
+- Po review PR #6: `python manage.py makemigrations --check --dry-run` — `No changes detected`.
+- Po review PR #6: `python manage.py test catalog -v 1` — 29 testów, `OK`, w 0,199 s. Baza `test_kinomania`, potem usunięta.
+- Po review PR #6: `python manage.py test -v 1` — 63 testy, `OK`, w 3,295 s. Baza `test_kinomania`, potem usunięta. Brak pominiętych testów.
 - Pominięte: przegląd w przeglądarce. Przyrost nie zmienia ekranu. Odczyt URL zrobił klient testowy Django.
 - Pominięte: Django Admin, endpoint uploadu, UI, `seed_db` i zewnętrzny storage. Należą do późniejszych przyrostów.
 - Pominięte: zmiany `config/settings.py` i `config/urls.py`. Istniejąca konfiguracja mediów wystarczyła.
@@ -176,9 +230,11 @@ Nie dopisuj zagadnień na podstawie planu przyrostu, jeśli nie ma ich w rzeczyw
 
 ### Niepotwierdzone
 
-- Biblioteka Pillow — kategoria D w tabeli.
+- 
 
-## Przyrost K05 — Admin katalogu
+---
+
+## K05 — Admin katalogu
 
 **Status:** ukończony
 **Data:** 2026-11-16
@@ -190,14 +246,21 @@ Nie dopisuj zagadnień na podstawie planu przyrostu, jeśli nie ma ich w rzeczyw
 | `catalog/tests.py` — `AdminKataloguTests` | testy podstawowych funkcji | wymaganie wspólne L28, s. 8; przypomnienie L28, s. 15 | A | 15 testów rzeczywistych widoków Admina klientem Django. `MEDIA_ROOT` wskazuje katalog tymczasowy. |
 | `catalog/tests.py` — `django.test.TestCase` | `TestCase` | brak potwierdzonego przykładu w lekcjach 1–34 | C | Mapa wprost nie przypisuje `TestCase` do kursu. |
 
+### Baza wiedzy
+
+**Lekcja 23 — Konfiguracja panelu administracyjnego Django, s. 1 (akapit pod tytułem)**
+> „w możliwościach dostosowania go do własnych potrzeb”
+
+**Powiązanie z przyrostem:** Django Admin udostępnia personelowi zarządzanie katalogiem przez wyszukiwanie, filtry, `list_display` i inline’y.
+
 ### Weryfikacja
 
-- Uruchomione: `./venv/bin/python manage.py check` — `System check identified no issues (0 silenced)`.
-- Uruchomione: `./venv/bin/python manage.py makemigrations catalog --name admin_labels` — utworzono `catalog/migrations/0003_admin_labels.py`.
-- Uruchomione: `./venv/bin/python manage.py sqlmigrate catalog 0003` — wszystkie operacje `(no-op)`.
-- Uruchomione: `./venv/bin/python manage.py makemigrations --check --dry-run` — `No changes detected`.
-- Uruchomione: `./venv/bin/python manage.py test catalog -v 1` — 44 testy, `OK`, w 8,825 s. Baza `test_kinomania`, potem usunięta.
-- Uruchomione: `./venv/bin/python manage.py test -v 1` — 78 testów, `OK`, w 11,864 s. Baza `test_kinomania`, potem usunięta. Brak pominiętych testów.
+- Uruchomione: `python manage.py check` — `System check identified no issues (0 silenced)`.
+- Uruchomione: `python manage.py makemigrations catalog --name admin_labels` — utworzono `catalog/migrations/0003_admin_labels.py`.
+- Uruchomione: `python manage.py sqlmigrate catalog 0003` — wszystkie operacje `(no-op)`.
+- Uruchomione: `python manage.py makemigrations --check --dry-run` — `No changes detected`.
+- Uruchomione: `python manage.py test catalog -v 1` — 44 testy, `OK`, w 8,825 s. Baza `test_kinomania`, potem usunięta.
+- Uruchomione: `python manage.py test -v 1` — 78 testów, `OK`, w 11,864 s. Baza `test_kinomania`, potem usunięta. Brak pominiętych testów.
 - `git diff --check` nie zgłasza błędów białych znaków.
 - Pominięte: przegląd w przeglądarce. Widoki Admina sprawdził klient testowy Django.
 - Pominięte: `migrate` na roboczej bazie `kinomania`. `showmigrations catalog` pokazuje `0001_initial`, `0002_image_validators` i `0003_admin_labels` jako niezaaplikowane. Stan `0001` i `0002` był taki przed tym przyrostem.
@@ -212,7 +275,9 @@ Nie dopisuj zagadnień na podstawie planu przyrostu, jeśli nie ma ich w rzeczyw
 
 - Brak.
 
-## Przyrost K06 — Admin seansów i rezerwacji
+---
+
+## K06 — Admin seansów i rezerwacji
 
 **Status:** ukończony
 **Data:** 2026-11-16
@@ -222,11 +287,11 @@ Nie dopisuj zagadnień na podstawie planu przyrostu, jeśli nie ma ich w rzeczyw
 | `repertoire/admin.py` — `SeansAdmin`: `search_fields`, `list_filter`, metody `koniec`, `zajete_miejsca` i `cena` w `list_display`; `reservations/admin.py` — `RezerwacjaAdmin`: wyszukiwanie, filtry, metody `opis_seansu`, `status_rezerwacji` i `kwota`, adres POST `anuluj`, odmowa zwykłego POST w `change_view` | Django Admin: wyszukiwanie, filtry, `list_display` i inline’y | L23, s. 3–8 i 12–14; wymaganie wspólne L28, s. 8 | A | Personel z uprawnieniami seansu dodaje i zmienia seans. Rezerwację można obejrzeć i anulować. Zwykły POST szczegółów odpada przed zapisem Admina: bez uprawnienia 403, z uprawnieniem 405. Metody `save_model` nie ma. Ten diff nie dodaje inline’a. |
 | `reservations/templates/admin/reservations/rezerwacja/change_form.html` — `{% extends "admin/change_form.html" %}`, blok `submit_buttons_bottom`, przycisk z `formaction` | Szablony Django, formularze, CSRF i pliki statyczne | L20, s. 10–13; L21, s. 8 | A | Przycisk jest w istniejącym formularzu Admina. Ten szablon nie dokłada własnego `{% csrf_token %}` ani pliku CSS. |
 | `repertoire/models.py`, `reservations/models.py` — polskie `verbose_name`; `repertoire/migrations/0002_admin_labels.py`, `reservations/migrations/0002_admin_labels.py` | Django, modele, relacje ORM i migracje | L19, s. 6 i 10; L20, s. 7 i 15; L22, s. 2–3; projekt L28, s. 10 | A | `sqlmigrate` obu migracji to same operacje `(no-op)`. Ograniczenia, `on_delete` i walidatory bez zmian. |
-| `repertoire/zajetosc.py` — `Sum` z `filter=Q(...)` i `Coalesce`; `reservations/admin.py` — `filter(status=potwierdzona).update(...)`; filtry list Admina | QuerySet, filtrowanie i paginacja stron | L21, s. 3; L20, s. 12–13; projekt L28, s. 10 | A | Zajętość liczy tylko status `potwierdzona`. Anulowanie jest warunkowym `update`. Ten diff nie dodaje własnej paginacji. |
+| `repertoire/zajetosc.py` — `Sum` z `filter=Q(...)` i `Coalesce`; `reservations/admin.py` — `filter(status=potwierdzona).update(...)`; filtry list Admina | QuerySet, filtrowanie i paginacja stron | L20, s. 12–13; L21, s. 3; projekt L28, s. 10 | A | Zajętość liczy tylko status `potwierdzona`. Anulowanie jest warunkowym `update`. Ten diff nie dodaje własnej paginacji. |
 | `repertoire/zajetosc.py` — `select_for_update()` przed ponownym `Sum`; `repertoire/admin.py` — `SeansAdminForm.clean` łapie `Seans.DoesNotExist` | Transakcje i blokowanie rekordów | L18, s. 21–24; `transaction.atomic` w L29, s. 13 | B | Pojęcie transakcji i blokady jest w kursie (A). Django `select_for_update()` jest adaptacją przykładu SQLAlchemy (B). Komentarz w `zajete_miejsca_po_blokadzie` mówi, że zajętość czytamy dopiero po blokadzie. Brak wiersza daje komunikat „Ten seans został już usunięty.” i nie tworzy rekordu ponownie. Produkcyjny kod nie woła `transaction.atomic()` sam; POST zmiany w Adminie otacza zapis własną transakcją. |
 | `repertoire/admin.py` — `select_related("film")` i `annotate`; `reservations/admin.py` — `select_related("seans", "seans__film", "uzytkownik")` | Unikanie problemu N+1 | L18, s. 14–15; przykłady ORM w L33, s. 27 i 30 | B | Test listy seansów porównuje liczbę zapytań dla 1 i 3 wierszy. Lista rezerwacji ma `select_related` w kodzie, bez osobnego testu liczby zapytań. |
 | `reservations/admin.py` — `opis_seansu` woła `localize(template_localtime(...))`; `repertoire/tests.py` i `reservations/tests.py` — filtry daty z granicami `Europe/Warsaw` | Daty i czas seansów | Projekt KinoMania L28, s. 10 | B | Praca z datą i czasem jest w kursie (A). Strefa `Europe/Warsaw` jest rozszerzeniem (B). Testy podają świadome północne granice przez `isoformat()`. Dla 20 listopada 2026 przesunięcie wynosi +01:00. `TIME_ZONE` w ustawieniach bez zmian od K00. |
-| `repertoire/tests.py` — `BlokadaSeansuTests` sprawdza `connection.vendor == "postgresql"` | PostgreSQL z Django | L19, s. 4; także L18 i L32 | A | Blokada wiersza jest sprawdzona na PostgreSQL. Robocza baza `kinomania` nie dostała `migrate`. |
+| `repertoire/tests.py` — `BlokadaSeansuTests` sprawdza `connection.vendor == "postgresql"` | PostgreSQL z Django | L19, s. 4–5 | A | Blokada wiersza jest sprawdzona na PostgreSQL. Robocza baza `kinomania` nie dostała `migrate`. |
 | `repertoire/tests.py` — `AdminSeansowTests`, `BlokadaSeansuTests`; `reservations/tests.py` — `AdminRezerwacjiTests` | testy podstawowych funkcji | wymaganie wspólne L28, s. 8; przypomnienie L28, s. 15 | A | 25 testów rzeczywistych adresów Admina klientem Django, w tym usunięcie seansu przed blokadą i odmowa POST szczegółów rezerwacji. Po odrzuconym POST test sprawdza brak nowego `LogEntry`. |
 | `repertoire/tests.py`, `reservations/tests.py` — `django.test.TestCase` i `django.test.TransactionTestCase` | `TestCase`, `TransactionTestCase`, `APIClient` i test współbieżności | brak potwierdzonego przykładu w lekcjach 1–34 | C | Mapa wprost nie przypisuje tych klas do kursu. `APIClient` nie występuje w tym diffie. |
 | `repertoire/tests.py` — `psycopg.errors.LockNotAvailable` jako `__cause__` błędu `OperationalError` | klasa wyjątku psycopg dla niedostępnej blokady | — | D | Mapa potwierdza PostgreSQL z Django, bez tej klasy. |
@@ -234,16 +299,23 @@ Nie dopisuj zagadnień na podstawie planu przyrostu, jeśli nie ma ich w rzeczyw
 | `repertoire/tests.py` — `CaptureQueriesContext` | pomiar liczby zapytań SQL | — | D | Mapa omawia unikanie N+1, bez tej klasy Django. |
 | `repertoire/tests.py` — `unittest.mock.patch` przy `SeansAdmin.get_object` | podstawienie metody w teście | — | D | Brak wpisu mapy. Test usuwa seans po pobraniu obiektu, a przed blokadą wiersza. |
 
+### Baza wiedzy
+
+**Lekcja 23 — Konfiguracja panelu administracyjnego Django, s. 1 (akapit pod tytułem)**
+> „modyfikować wygląd i działanie panelu admina”
+
+**Powiązanie z przyrostem:** konfiguracja Admina obsługuje seanse i rezerwacje, w tym bezpieczne anulowanie oraz kontrolę pojemności.
+
 ### Weryfikacja
 
-- Uruchomione: `./venv/bin/python manage.py shell -c "from django.db import connection; connection.ensure_connection(); print(connection.vendor)"` — `postgresql`.
-- Uruchomione: `./venv/bin/python manage.py check` — `System check identified no issues (0 silenced)`.
-- Uruchomione: `./venv/bin/python manage.py makemigrations --check --dry-run` — `No changes detected`.
-- Uruchomione: `./venv/bin/python manage.py sqlmigrate repertoire 0002` i `./venv/bin/python manage.py sqlmigrate reservations 0002` — wszystkie operacje `(no-op)`.
-- Po review PR #8: `./venv/bin/python manage.py check` — `System check identified no issues (0 silenced)`.
-- Po review PR #8: `./venv/bin/python manage.py makemigrations --check --dry-run` — `No changes detected`.
-- Po review PR #8: `./venv/bin/python -W error::RuntimeWarning manage.py test repertoire reservations -v 2` — 59 testów, `OK`, w 16,464 s. Baza `test_kinomania`, potem usunięta. Brak `RuntimeWarning`.
-- Po review PR #8: `./venv/bin/python manage.py test -v 1` — 103 testy, `OK`, w 25,331 s. Baza `test_kinomania`, potem usunięta. Brak pominiętych testów.
+- Uruchomione: `python manage.py shell -c "from django.db import connection; connection.ensure_connection(); print(connection.vendor)"` — `postgresql`.
+- Uruchomione: `python manage.py check` — `System check identified no issues (0 silenced)`.
+- Uruchomione: `python manage.py makemigrations --check --dry-run` — `No changes detected`.
+- Uruchomione: `python manage.py sqlmigrate repertoire 0002` i `python manage.py sqlmigrate reservations 0002` — wszystkie operacje `(no-op)`.
+- Po review PR #8: `python manage.py check` — `System check identified no issues (0 silenced)`.
+- Po review PR #8: `python manage.py makemigrations --check --dry-run` — `No changes detected`.
+- Po review PR #8: `python -W error::RuntimeWarning manage.py test repertoire reservations -v 2` — 59 testów, `OK`, w 16,464 s. Baza `test_kinomania`, potem usunięta. Brak `RuntimeWarning`.
+- Po review PR #8: `python manage.py test -v 1` — 103 testy, `OK`, w 25,331 s. Baza `test_kinomania`, potem usunięta. Brak pominiętych testów.
 - Po review PR #8: `git diff --check` nie zgłasza błędów białych znaków.
 - `showmigrations repertoire reservations` — `0001_initial` i `0002_admin_labels` obu aplikacji są niezaaplikowane na roboczej bazie `kinomania`. Stan `0001` był taki przed tym przyrostem.
 - Pominięte: przegląd w przeglądarce. Widoki Admina sprawdził klient testowy Django.
@@ -257,3 +329,130 @@ Nie dopisuj zagadnień na podstawie planu przyrostu, jeśli nie ma ich w rzeczyw
 ### Niepotwierdzone
 
 - `psycopg.errors.LockNotAvailable`, `threading.Thread`, `CaptureQueriesContext` i `unittest.mock.patch` — kategoria D w tabeli.
+
+---
+
+## K06A — Katalog i pliki graficzne
+
+**Status:** ukończony
+**Data:** 2026-11-17
+
+| Zmiana w kodzie i lokalizacja | Faktycznie użyty mechanizm | Lekcja i strona | Pokrycie | Uwagi |
+|---|---|---|---|---|
+| `catalog/models.py` — `Film.plakat` z `blank=True`; `catalog/migrations/0004_optional_poster_and_genre_dictionary.py` — `AlterField` | `ImageField` i lokalna obsługa mediów | L23, s. 7 i 12; wymaganie wspólne L28, s. 9 | A | Pole może być puste. `null` bez zmian. `sqlmigrate catalog 0004` pokazuje dla tej operacji `(no-op)`. Walidator JPEG/PNG z K04 bez zmian w tym diffie. |
+| `catalog/migrations/0004_optional_poster_and_genre_dictionary.py` — `RunPython` `utworz_slownik` i `usun_slownik` | migracja danych `RunPython` | — | D | Mapa potwierdza migracje Django, bez osobnego wpisu o `RunPython`. Po migracjach test widzi dokładnie 13 nazw z PRD i nie uruchamia seeda. Cofnięcie zgłasza `RuntimeError` przed `delete()`, gdy gatunek jest przypisany do filmu. |
+| `catalog/admin.py` — usunięty `GatunekAdmin`; zostają `GatunkiInline`, `list_filter` gatunku i `exclude` relacji | Django Admin: wyszukiwanie, filtry, `list_display` i inline’y | L23, s. 3–8 i 12–14; wymaganie wspólne L28, s. 8 | A | Personel i superuser przypisują co najmniej dwa gatunki przez inline i nie mają adresów listy, dodawania, zmiany ani usuwania gatunku. Jeden przepływ usuwa samo przypisanie. |
+| `catalog/static/catalog/grafika-zastepcza.png`; `catalog/tests.py` — `finders.find("catalog/grafika-zastepcza.png")` | Szablony Django, formularze, CSRF i pliki statyczne | L20, s. 10–13; L21, s. 8 | A | Jeden plik PNG 600×900 w static aplikacji, wspólny później dla plakatu i zdjęcia. Ten diff nie dodaje szablonu ani CSS. |
+| `catalog/tests.py` — słownik, opcjonalny plakat, inline i brak listy gatunków | testy podstawowych funkcji | wymaganie wspólne L28, s. 8; przypomnienie L28, s. 15 | A | Moduł `catalog` ma 50 testów. Pełny zestaw ma 109. |
+| `catalog/tests.py` — `django.test.TestCase` | `TestCase`, `TransactionTestCase`, `APIClient` i test współbieżności | brak potwierdzonego przykładu w lekcjach 1–34 | C | Mapa wprost nie przypisuje `TestCase` do kursu. Ten diff nie dodaje `TransactionTestCase` ani `APIClient`. |
+
+### Baza wiedzy
+
+**Lekcja 22 — Zaawansowana Praca z Bazą Danych w Django, s. 1 (akapit pod tytułem)**
+> „strukturę danych w sposób profesjonalny”
+
+**Powiązanie z przyrostem:** Admin przypisuje gatunki przez inline, a słownik pozostaje poza osobnym widokiem edycji.
+
+### Weryfikacja
+
+- Uruchomione: `python manage.py check` — `System check identified no issues (0 silenced)`.
+- Uruchomione: `python manage.py makemigrations --check --dry-run` — `No changes detected`.
+- Uruchomione: `python manage.py sqlmigrate catalog 0004` — `Alter field plakat on film` to `(no-op)`; `RunPython` jest opisany jako operacja, której nie da się zapisać jako SQL.
+- Uruchomione: `python manage.py test catalog -v 1` — 50 testów, `OK`, w 13,771 s. Baza `test_kinomania`, potem usunięta. Test grafiki sprawdza PNG 600×900.
+- Uruchomione: `python manage.py test -v 1` — 109 testów, `OK`, w 29,907 s. Baza `test_kinomania`, potem usunięta. Brak pominiętych testów.
+- `git diff --check` nie zgłasza błędów białych znaków.
+- Pominięte: `migrate` na roboczej bazie `kinomania`. Zostaje na osobną zgodę.
+- Pominięte: przegląd w przeglądarce. Publiczne szablony bez zmian. Admin sprawdził klient testowy Django.
+- Pominięte: `seed_db`, HTML i API. Grafika zastępcza nie jest jeszcze podpięta do stron ani do `poster_url`.
+
+### Poza potwierdzonym zakresem kursu
+
+- `django.test.TestCase` — kategoria C w tabeli.
+
+### Niepotwierdzone
+
+- `RunPython` — kategoria D w tabeli.
+
+---
+
+## K06B — Harmonogram, archiwum i kwoty w Adminie
+
+**Status:** czeka na realizację  
+**Data:** -
+
+---
+
+## K07 — Zwykły `seed_db`
+
+**Status:** czeka na realizację  
+**Data:** -
+
+---
+
+## K08 — Tryb resetu seedera
+
+**Status:** czeka na realizację  
+**Data:** -
+
+---
+
+## K09 — Rejestracja, logowanie i wylogowanie
+
+**Status:** czeka na realizację  
+**Data:** -
+
+---
+
+## K10 — Strona główna, film i nawigacja
+
+**Status:** czeka na realizację  
+**Data:** -
+
+---
+
+## K11 — HTML-owy repertuar
+
+**Status:** czeka na realizację  
+**Data:** -
+
+---
+
+## K12 — Transakcyjna logika rezerwacji
+
+**Status:** czeka na realizację  
+**Data:** -
+
+---
+
+## K13 — Formularz i potwierdzenie rezerwacji
+
+**Status:** czeka na realizację  
+**Data:** -
+
+---
+
+## K14 — Moje rezerwacje
+
+**Status:** czeka na realizację  
+**Data:** -
+
+---
+
+## K15 — API — konfiguracja i lista
+
+**Status:** czeka na realizację  
+**Data:** -
+
+---
+
+## K16 — API — szczegóły i dokumentacja
+
+**Status:** czeka na realizację  
+**Data:** -
+
+---
+
+## K17 — Odbiór MVP
+
+**Status:** czeka na realizację  
+**Data:** -
