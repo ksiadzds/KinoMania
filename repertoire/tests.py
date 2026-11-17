@@ -351,7 +351,7 @@ def dane_formularza_seansu(seans, **nadpisania):
         "czas_rozpoczecia_0": lokalny.strftime("%d.%m.%Y"),
         "czas_rozpoczecia_1": lokalny.strftime("%H:%M:%S"),
         "ilosc_miejsc": str(seans.ilosc_miejsc),
-        "cena_grosze": str(seans.cena_grosze),
+        "cena_zl": f"{seans.cena_grosze // 100},{seans.cena_grosze % 100:02d}",
         "numer_sali": str(seans.numer_sali),
         "_save": "Zapisz",
     }
@@ -412,7 +412,7 @@ class AdminSeansowTests(TestCase):
                 "czas_rozpoczecia_0": "01.12.2026",
                 "czas_rozpoczecia_1": "16:30:00",
                 "ilosc_miejsc": "40",
-                "cena_grosze": "1500",
+                "cena_zl": "15,00",
                 "numer_sali": "1",
                 "_save": "Zapisz",
             },
@@ -431,7 +431,7 @@ class AdminSeansowTests(TestCase):
 
         edycja = self.client.post(
             reverse("admin:repertoire_seans_change", args=[seans.pk]),
-            dane_formularza_seansu(seans, cena_grosze=1600, ilosc_miejsc=30),
+            dane_formularza_seansu(seans, cena_zl="16,00", ilosc_miejsc=30),
         )
 
         self.assertRedirects(edycja, reverse("admin:repertoire_seans_changelist"))
@@ -489,7 +489,7 @@ class AdminSeansowTests(TestCase):
         self.assertEqual(tekst_komorki(wiersz_a, "koniec"), tekst_daty(seans_a.czas_zakonczenia))
         self.assertEqual(tekst_komorki(wiersz_a, "ilosc_miejsc"), "8")
         self.assertEqual(tekst_komorki(wiersz_a, "zajete_miejsca"), "5")
-        self.assertEqual(tekst_komorki(wiersz_a, "cena"), "2499 gr")
+        self.assertEqual(tekst_komorki(wiersz_a, "cena"), "24,99 zł")
         self.assertEqual(tekst_komorki(wiersz_filmu(odpowiedz, "Most"), "zajete_miejsca"), "1")
         self.assertEqual(tekst_komorki(wiersz_filmu(odpowiedz, "Cisza"), "zajete_miejsca"), "0")
         self.assertEqual(policz_zajete_miejsca(seans_a.pk), 5)
@@ -749,7 +749,7 @@ class AdminSeansowTests(TestCase):
                     "czas_rozpoczecia_0": "01.12.2026",
                     "czas_rozpoczecia_1": "16:30:00",
                     "ilosc_miejsc": "10",
-                    "cena_grosze": "100",
+                    "cena_zl": "1,00",
                     "numer_sali": "1",
                     "_save": "Zapisz",
                 },

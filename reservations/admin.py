@@ -6,6 +6,8 @@ from django.urls import path, reverse
 from django.utils.formats import localize
 from django.utils.timezone import template_localtime
 
+from repertoire.kwoty import formatuj_kwote
+
 from .models import Rezerwacja
 
 
@@ -127,4 +129,4 @@ class RezerwacjaAdmin(admin.ModelAdmin):
 
     @admin.display(description="Kwota")
     def kwota(self, rezerwacja):
-        return f"{rezerwacja.kwota_grosze} gr"
+        return formatuj_kwote(rezerwacja.kwota_grosze)
