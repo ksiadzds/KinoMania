@@ -257,3 +257,37 @@ Nie dopisuj zagadnień na podstawie planu przyrostu, jeśli nie ma ich w rzeczyw
 ### Niepotwierdzone
 
 - `psycopg.errors.LockNotAvailable`, `threading.Thread`, `CaptureQueriesContext` i `unittest.mock.patch` — kategoria D w tabeli.
+
+## Przyrost K06A — Katalog i pliki graficzne
+
+**Status:** ukończony
+**Data:** 2026-11-17
+
+| Zmiana w kodzie i lokalizacja | Faktycznie użyty mechanizm | Lekcja i strona | Pokrycie | Uwagi |
+|---|---|---|---|---|
+| `catalog/models.py` — `Film.plakat` z `blank=True`; `catalog/migrations/0004_optional_poster_and_genre_dictionary.py` — `AlterField` | `ImageField` i lokalna obsługa mediów | L23, s. 7 i 12; wymaganie wspólne L28, s. 9 | A | Pole może być puste. `null` bez zmian. `sqlmigrate catalog 0004` pokazuje dla tej operacji `(no-op)`. Walidator JPEG/PNG z K04 bez zmian w tym diffie. |
+| `catalog/migrations/0004_optional_poster_and_genre_dictionary.py` — `RunPython` `utworz_slownik` i `usun_slownik` | migracja danych `RunPython` | — | D | Mapa potwierdza migracje Django, bez osobnego wpisu o `RunPython`. Po migracjach test widzi dokładnie 13 nazw z PRD i nie uruchamia seeda. Cofnięcie zgłasza `RuntimeError` przed `delete()`, gdy gatunek jest przypisany do filmu. |
+| `catalog/admin.py` — usunięty `GatunekAdmin`; zostają `GatunkiInline`, `list_filter` gatunku i `exclude` relacji | Django Admin: wyszukiwanie, filtry, `list_display` i inline’y | L23, s. 3–8 i 12–14; wymaganie wspólne L28, s. 8 | A | Personel i superuser przypisują co najmniej dwa gatunki przez inline i nie mają adresów listy, dodawania, zmiany ani usuwania gatunku. Jeden przepływ usuwa samo przypisanie. |
+| `catalog/static/catalog/grafika-zastepcza.png`; `catalog/tests.py` — `finders.find("catalog/grafika-zastepcza.png")` | Szablony Django, formularze, CSRF i pliki statyczne | L20, s. 10–13; L21, s. 8 | A | Jeden plik PNG 600×900 w static aplikacji, wspólny później dla plakatu i zdjęcia. Ten diff nie dodaje szablonu ani CSS. |
+| `catalog/tests.py` — słownik, opcjonalny plakat, inline i brak listy gatunków | testy podstawowych funkcji | wymaganie wspólne L28, s. 8; przypomnienie L28, s. 15 | A | Moduł `catalog` ma 50 testów. Pełny zestaw ma 109. |
+| `catalog/tests.py` — `django.test.TestCase` | `TestCase`, `TransactionTestCase`, `APIClient` i test współbieżności | brak potwierdzonego przykładu w lekcjach 1–34 | C | Mapa wprost nie przypisuje `TestCase` do kursu. Ten diff nie dodaje `TransactionTestCase` ani `APIClient`. |
+
+### Weryfikacja
+
+- Uruchomione: `./venv/bin/python manage.py check` — `System check identified no issues (0 silenced)`.
+- Uruchomione: `./venv/bin/python manage.py makemigrations --check --dry-run` — `No changes detected`.
+- Uruchomione: `./venv/bin/python manage.py sqlmigrate catalog 0004` — `Alter field plakat on film` to `(no-op)`; `RunPython` jest opisany jako operacja, której nie da się zapisać jako SQL.
+- Uruchomione: `./venv/bin/python manage.py test catalog -v 1` — 50 testów, `OK`, w 13,771 s. Baza `test_kinomania`, potem usunięta. Test grafiki sprawdza PNG 600×900.
+- Uruchomione: `./venv/bin/python manage.py test -v 1` — 109 testów, `OK`, w 29,907 s. Baza `test_kinomania`, potem usunięta. Brak pominiętych testów.
+- `git diff --check` nie zgłasza błędów białych znaków.
+- Pominięte: `migrate` na roboczej bazie `kinomania`. Zostaje na osobną zgodę.
+- Pominięte: przegląd w przeglądarce. Publiczne szablony bez zmian. Admin sprawdził klient testowy Django.
+- Pominięte: `seed_db`, HTML i API. Grafika zastępcza nie jest jeszcze podpięta do stron ani do `poster_url`.
+
+### Poza potwierdzonym zakresem kursu
+
+- `django.test.TestCase` — kategoria C w tabeli.
+
+### Niepotwierdzone
+
+- `RunPython` — kategoria D w tabeli.

@@ -41,7 +41,6 @@ class Rezyser(models.Model):
 
 
 class Gatunek(models.Model):
-    # Unikalność rozróżnia wielkość liter: „Dramat” i „dramat” mogą współistnieć.
     nazwa = models.CharField("nazwa", max_length=100, unique=True)
 
     class Meta:
@@ -65,6 +64,7 @@ class Film(models.Model):
     plakat = models.ImageField(
         "plakat",
         upload_to="plakaty/",
+        blank=True,
         max_length=255,
         validators=[validate_catalog_image],
     )

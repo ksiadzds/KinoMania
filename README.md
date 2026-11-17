@@ -80,7 +80,7 @@ python manage.py check
 python manage.py createsuperuser
 ~~~
 
-`migrate` tworzy m.in. tabele użytkowników, uprawnień i sesji. `createsuperuser` wykonaj raz dla danej bazy, jeśli chcesz logować się do panelu administracyjnego.
+`migrate` tworzy m.in. tabele użytkowników, uprawnień i sesji. Migracje katalogu wstawiają stały słownik 13 gatunków, dostępny przed uruchomieniem generatora danych testowych. Plakat filmu może pozostać pusty. `createsuperuser` wykonaj raz dla danej bazy, jeśli chcesz logować się do panelu administracyjnego.
 
 ### 5. Uruchom serwer
 
@@ -88,7 +88,7 @@ python manage.py createsuperuser
 python manage.py runserver
 ~~~
 
-Otwórz [panel administracyjny Django](http://127.0.0.1:8000/admin/) i zaloguj się utworzonym kontem. Personel z uprawnieniami katalogu może tam dodawać i zmieniać filmy, aktorów, reżyserów, gatunki oraz ich obrazy. Personel z uprawnieniami seansu dodaje i zmienia seanse. Rezerwację można przeglądać i anulować; anulowany rekord zostaje w bazie. Przy kolejnych uruchomieniach aktywuj środowisko `.venv`, upewnij się, że PostgreSQL działa, i wykonaj `python manage.py runserver`.
+Otwórz [panel administracyjny Django](http://127.0.0.1:8000/admin/) i zaloguj się utworzonym kontem. Administrator z uprawnieniami katalogu oraz superuser dodają i zmieniają filmy, aktorów, reżyserów, plakaty filmowe i zdjęcia. Gatunki pochodzą ze stałego słownika i są tylko przypisywane filmowi; panel nie dodaje, nie edytuje ani nie usuwa pozycji słownika. Administrator z uprawnieniami seansu dodaje i zmienia seanse. Rezerwację można przeglądać i anulować; anulowany rekord zostaje w bazie. Przy kolejnych uruchomieniach aktywuj środowisko `.venv`, upewnij się, że PostgreSQL działa, i wykonaj `python manage.py runserver`.
 
 ## Testy
 
