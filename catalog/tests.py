@@ -2,24 +2,41 @@ import struct
 import tempfile
 import zlib
 from datetime import date
-from importlib import reload
+from importlib import import_module, reload
 from io import BytesIO
 from pathlib import Path
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
+from django.contrib.staticfiles import finders
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import IntegrityError, connection, transaction
 from django.forms import modelform_factory
 from django.test import TestCase, override_settings
-from django.urls import clear_url_caches, reverse
+from django.urls import NoReverseMatch, clear_url_caches, reverse
 from PIL import Image
 
 import config.urls
 from catalog.models import Aktor, Film, Gatunek, Rezyser
 from catalog.validators import MAX_IMAGE_SIZE_BYTES, validate_catalog_image
+
+SLOWNIK_GATUNKOW = (
+    "Akcja",
+    "Animacja",
+    "Dokumentalny",
+    "Dramat",
+    "Familijny",
+    "Fantasy",
+    "Horror",
+    "Komedia",
+    "Kryminał",
+    "Przygodowy",
+    "Romans",
+    "Science fiction",
+    "Thriller",
+)
 
 
 def nowy_film(**nadpisania):
@@ -41,6 +58,23 @@ def zapisz_film(tytul):
     return film
 
 
+def _usun_slownik(apps):
+    migracja = import_module(
+        "catalog.migrations.0004_optional_poster_and_genre_dictionary"
+    )
+    migracja.usun_slownik(apps, None)
+
+
+def _apps_po_migracji_slownika():
+    from django.db import connection
+    from django.db.migrations.executor import MigrationExecutor
+
+    executor = MigrationExecutor(connection)
+    return executor.loader.project_state(
+        ("catalog", "0004_optional_poster_and_genre_dictionary")
+    ).apps
+
+
 class ModeleKataloguTests(TestCase):
     def test_zapis_i_odczyt_czterech_modeli(self):
         aktor = Aktor(imie_nazwisko="Anna Aktor", zdjecie="aktorzy/anna.jpg")
@@ -49,9 +83,7 @@ class ModeleKataloguTests(TestCase):
         rezyser = Rezyser(imie_nazwisko="Jan Reżyser", zdjecie="rezyserzy/jan.jpg")
         rezyser.full_clean()
         rezyser.save()
-        gatunek = Gatunek(nazwa="Dramat")
-        gatunek.full_clean()
-        gatunek.save()
+        gatunek = Gatunek.objects.get(nazwa="Dramat")
         film = nowy_film(
             tytul="Za kurtyną",
             opis="Historia ludzi kina.",
@@ -111,8 +143,8 @@ class ModeleKataloguTests(TestCase):
     def test_relacja_film_gatunek_dziala_w_obu_kierunkach(self):
         film_a = zapisz_film("film-a")
         film_b = zapisz_film("film-b")
-        dramat = Gatunek.objects.create(nazwa="Dramat")
-        komedia = Gatunek.objects.create(nazwa="Komedia")
+        dramat = Gatunek.objects.get(nazwa="Dramat")
+        komedia = Gatunek.objects.get(nazwa="Komedia")
 
         film_a.gatunki.add(dramat, komedia)
         film_b.gatunki.add(dramat)
@@ -159,16 +191,16 @@ class ModeleKataloguTests(TestCase):
             film.full_clean()
         self.assertIn("opis", ctx.exception.message_dict)
 
-    def test_brak_plakatu_nie_przechodzi_full_clean(self):
+    def test_film_bez_plakatu_przechodzi_full_clean(self):
         film = Film(
             tytul="Bez plakatu",
             opis="Opis jest uzupełniony.",
             data_premiery=date(2026, 1, 15),
             czas_trwania_minut=90,
         )
-        with self.assertRaises(ValidationError) as ctx:
-            film.full_clean()
-        self.assertIn("plakat", ctx.exception.message_dict)
+        film.full_clean()
+        film.save()
+        self.assertFalse(Film.objects.get(pk=film.pk).plakat)
 
     def test_film_bez_zwiastuna_przechodzi_full_clean(self):
         film = nowy_film(tytul="Bez zwiastuna", zwiastun_url="")
@@ -189,7 +221,7 @@ class ModeleKataloguTests(TestCase):
         self.assertFalse(Rezyser.objects.get(pk=rezyser.pk).zdjecie)
 
     def test_zapis_drugiego_gatunku_dramat_narusza_ograniczenie_bazy(self):
-        Gatunek.objects.create(nazwa="Dramat")
+        self.assertTrue(Gatunek.objects.filter(nazwa="Dramat").exists())
         duplikat = Gatunek(nazwa="Dramat")
 
         with self.assertRaises(ValidationError) as ctx:
@@ -200,16 +232,45 @@ class ModeleKataloguTests(TestCase):
             with transaction.atomic():
                 duplikat.save()
 
-    def test_gatunek_dramat_i_dramat_mala_litera_wspolistnieja(self):
-        Gatunek.objects.create(nazwa="Dramat")
-        malymi = Gatunek(nazwa="dramat")
-        malymi.full_clean()
-        malymi.save()
-
+    def test_migracje_tworza_dokladnie_slownik_przed_seedem(self):
         self.assertCountEqual(
             list(Gatunek.objects.values_list("nazwa", flat=True)),
-            ["Dramat", "dramat"],
+            SLOWNIK_GATUNKOW,
         )
+
+    def test_cofniecie_migracji_przerywa_przed_usunieciem_przypisanego_gatunku(self):
+        dramat = Gatunek.objects.get(nazwa="Dramat")
+        film = zapisz_film("Z przypisaniem")
+        film.gatunki.add(dramat)
+
+        with self.assertRaises(RuntimeError) as ctx:
+            _usun_slownik(_apps_po_migracji_slownika())
+
+        self.assertIn("przypisane do filmów", str(ctx.exception))
+        self.assertCountEqual(
+            list(Gatunek.objects.values_list("nazwa", flat=True)),
+            SLOWNIK_GATUNKOW,
+        )
+        self.assertTrue(film.gatunki.filter(pk=dramat.pk).exists())
+
+    def test_cofniecie_migracji_usuwa_slownik_bez_przypisan(self):
+        self.assertFalse(Film.objects.exists())
+
+        _usun_slownik(_apps_po_migracji_slownika())
+
+        self.assertEqual(Gatunek.objects.count(), 0)
+
+
+class GrafikaZastepczaTests(TestCase):
+    def test_wspolna_grafika_jest_dostepna_przez_staticfiles(self):
+        sciezka = finders.find("catalog/grafika-zastepcza.png")
+
+        self.assertIsNotNone(sciezka)
+        dane = Path(sciezka).read_bytes()
+        self.assertTrue(dane.startswith(b"\x89PNG\r\n\x1a\n"))
+        with Image.open(sciezka) as obraz:
+            self.assertEqual(obraz.format, "PNG")
+            self.assertEqual(obraz.size, (600, 900))
 
 
 FilmFormularz = modelform_factory(
@@ -721,6 +782,11 @@ class AdminKataloguTests(TestCase):
             personel=True,
             katalog=False,
         )
+        self.superuser = get_user_model().objects.create_superuser(
+            "szef",
+            "szef@example.com",
+            "haslo-testowe-k06a",
+        )
 
     def _pliki_mediow(self):
         korzen = Path(self.katalog_mediow.name)
@@ -773,8 +839,8 @@ class AdminKataloguTests(TestCase):
         self.assertNotContains(odpowiedz, "Most")
 
     def test_filtr_gatunku_zostawia_tylko_pasujacy_film(self):
-        dramat = Gatunek.objects.create(nazwa="Dramat")
-        komedia = Gatunek.objects.create(nazwa="Komedia")
+        dramat = Gatunek.objects.get(nazwa="Dramat")
+        komedia = Gatunek.objects.get(nazwa="Komedia")
         latarnia = zapisz_film("Latarnia")
         latarnia.gatunki.add(dramat)
         most = zapisz_film("Most")
@@ -830,19 +896,6 @@ class AdminKataloguTests(TestCase):
         self.assertContains(po_imieniu, "Piotr Nowak")
         self.assertNotContains(po_imieniu, "Anna Kowalska")
 
-    def test_wyszukiwanie_gatunku_po_nazwie(self):
-        Gatunek.objects.create(nazwa="Dramat")
-        Gatunek.objects.create(nazwa="Komedia")
-        self.client.force_login(self.personel)
-
-        odpowiedz = self.client.get(
-            reverse("admin:catalog_gatunek_changelist"),
-            {"q": "Dramat"},
-        )
-
-        self.assertContains(odpowiedz, "Dramat")
-        self.assertNotContains(odpowiedz, "Komedia")
-
     def test_formularz_filmu_edytuje_relacje_tylko_przez_inline(self):
         self.client.force_login(self.personel)
 
@@ -859,7 +912,7 @@ class AdminKataloguTests(TestCase):
     def test_zapis_filmu_przez_admin_przypisuje_relacje_i_plakat(self):
         aktor = Aktor.objects.create(imie_nazwisko="Anna Kowalska")
         rezyser = Rezyser.objects.create(imie_nazwisko="Adam Lis")
-        gatunek = Gatunek.objects.create(nazwa="Dramat")
+        gatunek = Gatunek.objects.get(nazwa="Dramat")
         dane_obrazu = _bajty_png()
         self.client.force_login(self.personel)
         dane = {
@@ -927,6 +980,151 @@ class AdminKataloguTests(TestCase):
         self.assertFalse(Aktor.objects.get(imie_nazwisko="Ewa Maj").zdjecie)
         self.assertFalse(Rezyser.objects.get(imie_nazwisko="Adam Lis").zdjecie)
         self.assertEqual(self._pliki_mediow(), [])
+
+    def test_admin_zapisuje_film_bez_plakatu(self):
+        self.client.force_login(self.personel)
+        dane = {
+            "tytul": "Bez afisza",
+            "opis": "Opis filmu.",
+            "data_premiery": "2026-01-15",
+            "czas_trwania_minut": "90",
+            "zwiastun_url": "",
+            "_save": "Zapisz",
+        }
+        dane.update(_formset("Film_aktorzy", []))
+        dane.update(_formset("Film_rezyserzy", []))
+        dane.update(_formset("Film_gatunki", []))
+
+        odpowiedz = self.client.post(reverse("admin:catalog_film_add"), dane)
+
+        self.assertRedirects(odpowiedz, reverse("admin:catalog_film_changelist"))
+        film = Film.objects.get(tytul="Bez afisza")
+        self.assertFalse(film.plakat)
+        self.assertEqual(self._pliki_mediow(), [])
+
+    def test_personel_przypisuje_dwa_gatunki_i_usuwa_jedno(self):
+        dramat = Gatunek.objects.get(nazwa="Dramat")
+        komedia = Gatunek.objects.get(nazwa="Komedia")
+        self.client.force_login(self.personel)
+        dane = {
+            "tytul": "Dwa gatunki",
+            "opis": "Opis filmu.",
+            "data_premiery": "2026-01-15",
+            "czas_trwania_minut": "100",
+            "zwiastun_url": "",
+            "_save": "Zapisz",
+        }
+        dane.update(_formset("Film_aktorzy", []))
+        dane.update(_formset("Film_rezyserzy", []))
+        dane.update(
+            _formset(
+                "Film_gatunki",
+                [
+                    {"gatunek": str(dramat.pk)},
+                    {"gatunek": str(komedia.pk)},
+                ],
+            )
+        )
+
+        odpowiedz = self.client.post(reverse("admin:catalog_film_add"), dane)
+
+        self.assertRedirects(odpowiedz, reverse("admin:catalog_film_changelist"))
+        film = Film.objects.get(tytul="Dwa gatunki")
+        self.assertCountEqual(list(film.gatunki.all()), [dramat, komedia])
+        self.assertEqual(Gatunek.objects.count(), len(SLOWNIK_GATUNKOW))
+
+        wiersze = list(film.gatunki.through.objects.filter(film=film).order_by("pk"))
+        usuwany, zostaje = wiersze
+        edycja = {
+            "tytul": film.tytul,
+            "opis": film.opis,
+            "data_premiery": "2026-01-15",
+            "czas_trwania_minut": film.czas_trwania_minut,
+            "zwiastun_url": "",
+            "_save": "Zapisz",
+            "Film_gatunki-TOTAL_FORMS": "2",
+            "Film_gatunki-INITIAL_FORMS": "2",
+            "Film_gatunki-MIN_NUM_FORMS": "0",
+            "Film_gatunki-MAX_NUM_FORMS": "1000",
+            "Film_gatunki-0-id": str(usuwany.pk),
+            "Film_gatunki-0-gatunek": str(usuwany.gatunek_id),
+            "Film_gatunki-0-DELETE": "on",
+            "Film_gatunki-1-id": str(zostaje.pk),
+            "Film_gatunki-1-gatunek": str(zostaje.gatunek_id),
+        }
+        edycja.update(_formset("Film_aktorzy", []))
+        edycja.update(_formset("Film_rezyserzy", []))
+
+        odpowiedz = self.client.post(
+            reverse("admin:catalog_film_change", args=[film.pk]),
+            edycja,
+        )
+
+        self.assertRedirects(odpowiedz, reverse("admin:catalog_film_changelist"))
+        self.assertEqual(
+            list(Film.objects.get(pk=film.pk).gatunki.all()),
+            [Gatunek.objects.get(pk=zostaje.gatunek_id)],
+        )
+        self.assertEqual(Gatunek.objects.count(), len(SLOWNIK_GATUNKOW))
+
+    def test_superuser_przypisuje_dwa_gatunki_przez_inline(self):
+        dramat = Gatunek.objects.get(nazwa="Dramat")
+        horror = Gatunek.objects.get(nazwa="Horror")
+        self.client.force_login(self.superuser)
+        dane = {
+            "tytul": "Seans superusera",
+            "opis": "Opis filmu.",
+            "data_premiery": "2026-02-01",
+            "czas_trwania_minut": "110",
+            "zwiastun_url": "",
+            "_save": "Zapisz",
+        }
+        dane.update(_formset("Film_aktorzy", []))
+        dane.update(_formset("Film_rezyserzy", []))
+        dane.update(
+            _formset(
+                "Film_gatunki",
+                [
+                    {"gatunek": str(dramat.pk)},
+                    {"gatunek": str(horror.pk)},
+                ],
+            )
+        )
+
+        odpowiedz = self.client.post(reverse("admin:catalog_film_add"), dane)
+
+        self.assertRedirects(odpowiedz, reverse("admin:catalog_film_changelist"))
+        film = Film.objects.get(tytul="Seans superusera")
+        self.assertCountEqual(list(film.gatunki.all()), [dramat, horror])
+        self.assertEqual(Gatunek.objects.count(), len(SLOWNIK_GATUNKOW))
+
+    def test_admin_i_superuser_nie_moga_zmieniac_slownika(self):
+        dramat = Gatunek.objects.get(nazwa="Dramat")
+        with self.assertRaises(NoReverseMatch):
+            reverse("admin:catalog_gatunek_changelist")
+        adresy = (
+            "/admin/catalog/gatunek/",
+            "/admin/catalog/gatunek/add/",
+            f"/admin/catalog/gatunek/{dramat.pk}/change/",
+            f"/admin/catalog/gatunek/{dramat.pk}/delete/",
+        )
+        for uzytkownik in (self.personel, self.superuser):
+            self.client.force_login(uzytkownik)
+            for adres in adresy:
+                with self.subTest(uzytkownik=uzytkownik.username, adres=adres):
+                    self.assertEqual(self.client.get(adres).status_code, 404)
+            dopisanie = self.client.post(
+                "/admin/catalog/gatunek/add/",
+                {"nazwa": "Western", "_save": "Zapisz"},
+            )
+            self.assertEqual(dopisanie.status_code, 404)
+            indeks = self.client.get("/admin/")
+            self.assertEqual(indeks.status_code, 200)
+            self.assertNotContains(indeks, "/admin/catalog/gatunek/")
+        self.assertCountEqual(
+            list(Gatunek.objects.values_list("nazwa", flat=True)),
+            SLOWNIK_GATUNKOW,
+        )
 
     def test_admin_edycja_bez_nowego_pliku_zachowuje_obraz(self):
         dane_obrazu = _bajty_jpeg()
