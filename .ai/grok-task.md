@@ -47,8 +47,11 @@ Po implementacji obejrzyj rzeczywisty `git diff` i wskaż:
 
 Nie raportuj jako użytych mechanizmów, które występują tylko w planie, ale nie w diffie. Nie zgaduj źródeł. Jeśli nie da się potwierdzić pokrycia, oznacz je jako D; jeśli zagadnienie nie występuje w mapie, nie przypisuj mu lekcji ani strony.
 
-Po sprawdzeniu diffu dopisz wpis dla tego przyrostu do `docs/course-coverage-changelog.md`, zgodnie z jego szablonem. Wpis ma opisywać faktyczne zmiany i wyniki weryfikacji, nie plan zadania.
+Po sprawdzeniu diffu zaktualizuj istniejący placeholder tego przyrostu w `docs/course-coverage-changelog.md`: zmień status i datę, a następnie uzupełnij sekcje faktycznych zmian, weryfikacji i pokrycia. Jeśli wpisu o tym ID nie ma, dodaj go zgodnie z szablonem. Nie twórz duplikatów. Wpis ma opisywać faktyczne zmiany i wyniki weryfikacji, nie plan zadania.
 
+Dla faktycznie użytych zagadnień A/B, jeśli mapa zawiera pasujący wpis, dodaj sekcję „Baza wiedzy”: tytuł lekcji, stronę, nazwę sekcji/rozdziału, jeśli da się ją ustalić, krótki powiązany fragment tekstu lub kodu z mapy oraz jedno zdanie łączące go ze zmianą. Użyj wstępu ze strony 1 bezpośrednio pod tytułem, jeśli jest trafny; w przeciwnym razie wybierz techniczną kotwicę z mapy. Nie dodawaj dodatkowej etykiety dydaktycznej.
+
+Zrzut ekranu stosuj tylko wtedy, gdy znaczenie materiału zależy od grafiki lub układu i nie da się go sensownie oddać tekstem. Nie analizuj PDF-ów, nie zgaduj cytatów ani stron, nie kopiuj dłuższych fragmentów. Dla C/D nie dodawaj pozornego cytatu kursowego.
 ## Raport końcowy
 
 Podaj krótko: co działa, które pliki zmieniono, wykonane komendy i ich wyniki, istotne elementy diff oraz pozostałe kwestie. Nie commituj, nie publikuj i nie wykonuj operacji destrukcyjnych, chyba że zadanie wyraźnie je obejmuje.
