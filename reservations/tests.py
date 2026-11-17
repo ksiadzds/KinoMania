@@ -13,6 +13,7 @@ from django.contrib.auth.models import AnonymousUser, Permission
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, OperationalError, close_old_connections, connection, transaction
 from django.test import TestCase, TransactionTestCase
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import localize
@@ -890,6 +891,45 @@ class UslugaRezerwacjiTests(TestCase):
         with self.assertRaises(ValidationError) as blad:
             zarezerwuj(self.osoba, -1, 1)
         self.assertEqual(blad.exception.code, "seans_nie_istnieje")
+        self.assertFalse(Rezerwacja.objects.exists())
+
+    def test_nieprawidlowe_seans_id_daje_kod_braku_seansu(self):
+        for seans_id in ("abc", None):
+            with self.subTest(seans_id=seans_id), self.assertRaises(ValidationError) as blad:
+                zarezerwuj(self.osoba, seans_id, 1)
+            self.assertEqual(blad.exception.code, "seans_nie_istnieje")
+            self.assertFalse(hasattr(blad.exception, "error_dict"))
+        self.assertFalse(Rezerwacja.objects.exists())
+
+    def test_nieaktywny_i_niezapisany_uzytkownik_sa_odrzucani(self):
+        nieaktywny = zapisz_uzytkownika("nieaktywny")
+        nieaktywny.is_active = False
+        nieaktywny.save(update_fields=["is_active"])
+        niezapisany = get_user_model()(username="niezapisany", is_active=True)
+        self.assertIsNone(niezapisany.pk)
+        for osoba in (nieaktywny, niezapisany):
+            with self.subTest(osoba=osoba), self.assertRaises(ValidationError) as blad:
+                zarezerwuj(osoba, self.seans.pk, 1)
+            self.assertEqual(blad.exception.code, "uzytkownik_niezalogowany")
+            self.assertFalse(hasattr(blad.exception, "error_dict"))
+        self.assertFalse(Rezerwacja.objects.exists())
+
+    def test_miniony_seans_konczy_sie_bez_blokady(self):
+        for opoznienie in (timedelta(), timedelta(seconds=1)):
+            teraz = self.seans.czas_rozpoczecia + opoznienie
+            with patch("reservations.uslugi.timezone.now", return_value=teraz):
+                with CaptureQueriesContext(connection) as zapytania:
+                    with self.assertRaises(ValidationError) as blad:
+                        zarezerwuj(self.osoba, self.seans.pk, 1)
+            self.assertEqual(blad.exception.code, "seans_rozpoczety")
+            self.assertFalse(hasattr(blad.exception, "error_dict"))
+            self.assertTrue(zapytania.captured_queries)
+            self.assertFalse(
+                any(
+                    "FOR UPDATE" in zapytanie["sql"].upper()
+                    for zapytanie in zapytania.captured_queries
+                )
+            )
         self.assertFalse(Rezerwacja.objects.exists())
 
     def test_w_chwili_startu_i_po_starcie(self):
