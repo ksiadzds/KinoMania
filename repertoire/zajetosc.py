@@ -27,11 +27,15 @@ def policz_zajete_miejsca(seans_id):
     )
 
 
-def zajete_miejsca_po_blokadzie(seans_id):
+def seans_i_zajetosc_po_blokadzie(seans_id):
     from repertoire.models import Seans
 
     # Zajętość czytamy dopiero po select_for_update(). Wcześniejszy odczyt
     # mógłby pominąć rezerwację zatwierdzoną, zanim dostaliśmy wiersz seansu.
-    # Blokada zostaje do końca transakcji widoku Admina, który woła tę funkcję.
-    Seans.objects.select_for_update().get(pk=seans_id)
-    return policz_zajete_miejsca(seans_id)
+    seans = Seans.objects.select_for_update().get(pk=seans_id)
+    return seans, policz_zajete_miejsca(seans.pk)
+
+
+def zajete_miejsca_po_blokadzie(seans_id):
+    _, zajete = seans_i_zajetosc_po_blokadzie(seans_id)
+    return zajete
