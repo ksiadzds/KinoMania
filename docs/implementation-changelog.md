@@ -584,3 +584,38 @@ PR [#13](https://github.com/ksiadzds/KinoMania/pull/13) scalono do `main` w comm
 ### Pokrycie kursu
 
 [Wpis K12](course-coverage-changelog.md#k12--transakcyjna-logika-rezerwacji).
+
+## K09 — Rejestracja, logowanie i wylogowanie
+
+**Data akceptacji:** 2026-11-17
+**Branch:** `feat/K09-accounts-auth`
+**Status:** zaakceptowany i scalony
+
+PR [#12](https://github.com/ksiadzds/KinoMania/pull/12). Commit scalenia i tag zostaną dopisane po scaleniu.
+
+### Co działa
+
+- `/konto/rejestracja/` tworzy konto przez `UserCreationForm` (nazwa użytkownika i dwa hasła, bez e-maila). Błędy są przy polach. Po zapisie jest komunikat i przekierowanie na logowanie; użytkownik nie jest logowany automatycznie.
+- `/konto/logowania/` korzysta z `LoginView`. Użytkownik, administrator i superuser logują się tym samym formularzem. Błędne dane dają ogólny komunikat bez ujawniania, czy login istnieje. Parametr `next` wraca tylko na bezpieczny adres wewnętrzny.
+- `/konto/wylogowanie/` korzysta z `LogoutView` i działa tylko przez POST z tokenem CSRF. GET zwraca 405 i nie kończy sesji.
+- Wspólny `templates/base.html` ma nawigację zależną od `user.is_authenticated`, komunikaty Django Messages i krótki responsywny CSS z widocznym focusem.
+- `LOGIN_URL` wskazuje logowanie. `LOGIN_REDIRECT_URL` wskazuje tymczasowo to samo logowanie, bo strona główna powstanie w K10.
+
+### Pliki
+
+- `accounts/` — aplikacja (`views.py`, `urls.py`, `apps.py`, szablony `register.html`, `login.html`, `logged_out.html`, testy `tests.py` i `test_urls.py`).
+- `templates/base.html` — szablon bazowy.
+- `config/settings.py`, `config/urls.py` — rejestracja aplikacji, szablony, `LOGIN_URL`, `LOGIN_REDIRECT_URL`, prefiks `/konto/`.
+- `README.md`, `docs/course-coverage-changelog.md` — opis i pokrycie kursu.
+- `docs/project-guide.md`, `docs/implementation-dependencies.md`, `.ai/implementation-roadmap.md` — przewodnik, graf i roadmapa po K09.
+- `.grok/prompts/KinoMania-K09-prompt-Grok.md` — prompt przeniesiony z `.grok/rules/`, żeby Grok nie ładował go jako reguły.
+
+### Weryfikacja
+
+- Review kodu i testy po stronie koordynatora na PostgreSQL 17.11: `python manage.py test` — 133 testy (12 nowych), wynik OK, `check` bez uwag.
+- Testy sprawdzają m.in. trzy role, ogólny błąd logowania, bezpieczne i niebezpieczne `next`, wymuszony CSRF oraz brak wylogowania przez GET.
+- Poza zakresem: strona główna, repertuar i ochrona widoków rezerwacji (K10, K11, K13, K14). Chroniony adres istnieje tylko w testowym URLconf.
+
+### Pokrycie kursu
+
+[Wpis K09](course-coverage-changelog.md#k09--rejestracja-logowanie-i-wylogowanie).

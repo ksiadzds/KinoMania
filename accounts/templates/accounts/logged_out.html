@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block title %}Wylogowanie — KinoMania{% endblock %}
+
+{% block content %}
+  <h1>Wylogowano</h1>
+  <p>Sesja została zakończona.</p>
+  <p><a href="{% url 'accounts:login' %}">Zaloguj się ponownie</a></p>
+{% endblock %}
