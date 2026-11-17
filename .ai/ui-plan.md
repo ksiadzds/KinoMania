@@ -38,6 +38,8 @@ Film.czy_archiwum ma domyślnie False. Archiwizacja jest możliwa tylko bez trwa
 
 Numer sali jest widoczny przy godzinie seansu, na potwierdzeniu i we własnych rezerwacjach. Filtr gatunku wybiera jedną pozycję ze stałego słownika, pokazuje nazwę i wysyła ID. Kilka pokazów filmu tworzy jedną kartę filmu w paginacji.
 
+Bez wybranej daty repertuar pokazuje przyszłe seanse, tak samo jak API; po wybraniu daty pokazuje dzień kalendarzowy w `Europe/Warsaw`, także z rozpoczętymi seansami. Karta filmu pokazuje godziny i sale wyłącznie seansów spełniających aktywne filtry; karty są sortowane według najwcześniejszego takiego seansu, a film bez pasującego seansu nie jest wyświetlany (PRD §7).
+
 Repertuar udostępnia filtry określone w PRD: datę, wyszukiwanie tytułu, gatunek, dostępność oraz minimalny i maksymalny czas trwania. HTML-owa strona repertuaru pokazuje 12 kart na stronę. Zmiana strony zachowuje wybrane filtry.
 
 Interfejs powinien pokazać:

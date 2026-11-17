@@ -45,6 +45,10 @@ Własna lista zachowuje rezerwacje po archiwizacji filmu. Testy obejmują konto 
 - Użytkownik nie może anulować rezerwacji. Uprawniony administrator może zrobić to w Django Admin.
 - Django Admin pozostaje dostępny wyłącznie dla administratora zgodnie z mechanizmami uprawnień Django.
 
+### Uprawnienia personelu w Django Admin
+
+„Administrator” z PRD to konto z `is_staff`. Dostęp do poszczególnych sekcji Django Admin (katalog, seanse, rezerwacje) wynika z uprawnień Django do modeli przyznanych temu kontu; personel bez uprawnień do danej sekcji nie widzi jej na indeksie, a bezpośrednie adresy zwracają `403`. Superuser ma pełny dostęp, ale na danych KinoManii podlega tym samym ograniczeniom domenowym (m.in. brak tworzenia i edycji rezerwacji, stały słownik gatunków). Tak działają zaakceptowane K05 i K06. Zwykły użytkownik bez `is_staff` nie wchodzi do Admina.
+
 ## 6. CSRF, sesje i komunikaty
 
 - Każdy formularz HTML wysyłający `POST` zawiera `{% csrf_token %}`.
