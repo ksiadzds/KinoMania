@@ -2,7 +2,7 @@
 
 Dokument dla osoby, która szybko poznaje projekt: co działa i jak to sprawdzić ręcznie oraz gdzie w kodzie to leży. Aktualizowany przy każdym zaakceptowanym przyroście. Wymagania produktu są w `.ai/KinoMania_PRD_MVP.md`, a historia przyrostów w [implementation-changelog.md](implementation-changelog.md).
 
-**Stan:** po K09 i K12 (17 listopada 2026). Gotowe: konfiguracja, modele (katalog, seans, rezerwacja), Django Admin dla katalogu, seansów i rezerwacji, słownik gatunków, opcjonalne plakaty, usługa rezerwacji oraz rejestracja, logowanie i wylogowanie. Jeszcze brak: strona główna, repertuar, formularz rezerwacji i „Moje rezerwacje”, API, `seed_db`, numer sali, archiwum i format kwot w Adminie. Zobacz [graf zależności](implementation-dependencies.md).
+**Stan:** po K06B, K09 i K12 (17 listopada 2026). Gotowe: konfiguracja, modele (katalog, seans, rezerwacja), Django Admin dla katalogu, seansów i rezerwacji, słownik gatunków, opcjonalne plakaty, usługa rezerwacji oraz rejestracja, logowanie i wylogowanie. Gotowe są też numery sal 1–3 z kontrolą kolizji, archiwizacja filmów i kwoty w złotych w Adminie. Jeszcze brak: strona główna, repertuar, formularz rezerwacji i „Moje rezerwacje”, API oraz `seed_db`. Zobacz [graf zależności](implementation-dependencies.md).
 
 ## 1. Uruchomienie
 
@@ -18,6 +18,9 @@ Na razie całość działa w Django Admin pod `http://127.0.0.1:8000/admin/` (ko
 | Film bez plakatu | Dodaj film, plakat zostaw pusty. Zapis przechodzi. Plik JPEG/PNG do 5 000 000 bajtów jest przyjęty, inny odrzucony błędem przy polu. |
 | Seans | Dodaj seans: film, czas rozpoczęcia, pojemność (min. 1), cena w groszach. Lista pokazuje koniec, zajęte miejsca i cenę. |
 | Ochrona pojemności | Gdy seans ma potwierdzone rezerwacje, próba ustawienia pojemności poniżej zajętości jest odrzucona komunikatem. |
+| Sale i kolizje (K06B) | W Adminie wybierz salę 1–3. Dodanie seansu nachodzącego na inny w tej samej sali jest odrzucone komunikatem ze wskazaniem kolidujących pokazów; ta sama godzina w innej sali albo start dokładnie w chwili końca poprzedniego jest dozwolony. Zmiana czasu trwania filmu, która spowodowałaby kolizję, też jest odrzucana. |
+| Archiwum (K06B) | W formularzu filmu zaznacz „czy archiwum”. Film z trwającym lub przyszłym seansem odrzuca archiwizację. |
+| Kwoty (K06B) | Cenę seansu wpisujesz w złotych (np. `24,99`, także `0,00`); listy Admina pokazują `24,99 zł` albo `Free`, także kwotę rezerwacji. |
 | Rezerwacje | Lista rezerwacji z filtrami. Rezerwację można obejrzeć i anulować w całości przyciskiem „Anuluj”. Nie da się jej dodać, edytować ani usunąć. |
 | Rejestracja i logowanie (K09) | `/konto/rejestracja/` tworzy konto (nazwa użytkownika i dwa hasła, bez e-maila) i przekierowuje do `/konto/logowania/` z komunikatem. Po zalogowaniu nawigacja pokazuje przycisk „Wyloguj” (POST z CSRF). Adres `/konto/wylogowanie/` otwarty z przeglądarki (GET) zwraca 405. Strony głównej jeszcze nie ma, więc po logowaniu wracasz na stronę logowania. |
 | Usługa rezerwacji (K12) | Nie ma jeszcze strony. W `python manage.py shell`: `from reservations.uslugi import zarezerwuj`, potem `zarezerwuj(uzytkownik, seans.pk, 2)`. Wynik to nowa rezerwacja ze statusem `potwierdzona` albo `ValidationError` z kodem (np. `brak_miejsc`, `seans_rozpoczety`). |
@@ -30,7 +33,7 @@ Aplikacje Django (nazwy domenowe po polsku, kod ogólny po angielsku):
 |---|---|---|
 | `config/` | Ustawienia projektu, adresy URL, baza z `.env`, media | `settings.py`, `urls.py` |
 | `catalog/` | Katalog: `Film`, `Aktor`, `Rezyser`, `Gatunek`; walidacja obrazów; grafika zastępcza | `models.py`, `admin.py` (inline'y obsady, reżyserów i gatunków), `validators.py`, `static/catalog/grafika-zastepcza.png` |
-| `repertoire/` | `Seans` i wyliczanie zajętości miejsc | `models.py` (`Seans.czas_zakonczenia` wylicza koniec z czasu trwania filmu), `admin.py` (`SeansAdminForm.clean` pilnuje pojemności), `zajetosc.py` |
+| `repertoire/` | `Seans` i wyliczanie zajętości miejsc | `models.py` (`Seans.czas_zakonczenia` wylicza koniec z czasu trwania filmu), `admin.py` (`SeansAdminForm.clean` pilnuje pojemności i wywołuje kontrolę harmonogramu), `harmonogram.py` (blokada `pg_advisory_xact_lock`, kolizje w salach, reguły archiwum, `zapisz_seans_w_harmonogramie` dla zapisów spoza Admina), `kwoty.py` (złote ↔ grosze, format `24,99 zł` / `Free`), `zajetosc.py` |
 | `accounts/` | Strony kont: rejestracja (`views.register`), logowanie i wylogowanie (wbudowane `LoginView` i `LogoutView`), szablony kont | `views.py`, `urls.py` (prefiks `/konto/`), `templates/accounts/`, testy w `tests.py` i `test_urls.py` |
 | `templates/` | Wspólny `base.html`: nawigacja zależna od `user.is_authenticated`, komunikaty Django Messages, krótki CSS | `base.html` |
 | `reservations/` | `Rezerwacja`, panel anulowania, usługa rezerwacji | `models.py` (`kwota_grosze` liczy z aktualnej ceny seansu), `admin.py` (tylko podgląd i anulowanie), `uslugi.py` (`zarezerwuj`) |
@@ -40,7 +43,8 @@ Brak jeszcze: widoków publicznych (K10, K11, K13, K14) i API (K15, K16). Po zal
 ## 4. Model danych w skrócie
 
 - `Film` ma relacje wiele-do-wielu z `Aktor`, `Rezyser` i `Gatunek`. Tabele łącznikowe tworzy Django.
-- `Seans` należy do jednego filmu. Koniec seansu jest wyliczany, a nie zapisywany. Cena jest w groszach.
+- `Seans` należy do jednego filmu i ma numer sali 1, 2 lub 3 (`numer_sali`). Koniec seansu jest wyliczany, a nie zapisywany. Cena jest w groszach. W jednej sali pokazy nie mogą się nakładać (koniec jednego może być początkiem następnego), a różne sale grają równolegle.
+- `Film.czy_archiwum` (domyślnie `False`): archiwizować można tylko film bez trwających i przyszłych seansów. Nowy seans archiwalnego filmu wymaga najpierw przywrócenia filmu.
 - `Rezerwacja` należy do seansu i do użytkownika Django (`settings.AUTH_USER_MODEL`). Status: `potwierdzona` albo `anulowana`. Nie ma zapisanej kopii ceny. Usunięcie seansu lub konta usuwa jej rezerwacje (`CASCADE`).
 - Zajęte miejsca seansu to suma miejsc z rezerwacji `potwierdzona`.
 
@@ -62,11 +66,11 @@ Tej samej blokady używa walidacja pojemności w Adminie, więc zmiana pojemnoś
 |---|---|
 | `catalog/tests.py` | Modele katalogu, słownik gatunków, walidacja obrazów, Admin katalogu |
 | `accounts/tests.py`, `accounts/test_urls.py` | Rejestracja i błędy formularza, logowanie trzech ról, ogólny błąd logowania, bezpieczne `next`, CSRF, wylogowanie POST, nawigacja |
-| `repertoire/tests.py` | Seans i obliczanie końca |
+| `repertoire/tests.py`, `repertoire/test_harmonogram.py` | Seans i obliczanie końca; sale, kolizje, archiwum, kwoty i współbieżność zapisów harmonogramu na PostgreSQL |
 | `reservations/tests.py` | Model rezerwacji, Admin rezerwacji, usługa `zarezerwuj` (`UslugaRezerwacjiTests`) oraz współbieżność na PostgreSQL (`WspolbiezneRezerwacjeTests`, `TransactionTestCase`) |
 
-Stan po K09 i K12: 133 testy, wszystkie zaliczone.
+Stan po K06B, K09 i K12: 177 testów, wszystkie zaliczone.
 
 ## 7. Co dalej
 
-Kolejność i gotowość przyrostów: [implementation-dependencies.md](implementation-dependencies.md). Najbliższe: K06B (sale, archiwum, kwoty), potem K07–K08 (dane testowe), K10–K11 (strony), K13–K14 (formularz i „Moje rezerwacje”), K15–K16 (API), K17 (odbiór).
+Kolejność i gotowość przyrostów: [implementation-dependencies.md](implementation-dependencies.md). Gotowe do startu: K07 (dane testowe), K10 (strona główna i film), K15 (API). Dalej K08, K11, K13–K14 (formularz i „Moje rezerwacje”), K16 i K17 (odbiór).

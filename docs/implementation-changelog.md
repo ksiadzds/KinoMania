@@ -550,6 +550,57 @@ ChatGPT wykonał przegląd diffu, asercji testów, dokumentacji i podglądu PNG.
 
 [Wpis K06A](course-coverage-changelog.md#przyrost-k06a--katalog-i-pliki-graficzne).
 
+## K06B — Harmonogram, archiwum i kwoty w Adminie
+
+**Data akceptacji:** 2026-11-17
+**Wersja:** `v0.11.0`
+**Tag:** `v0.11.0`
+**Branch:** `feat/K06B-schedule-archive-prices`
+**Status:** zaakceptowany i scalony
+
+PR [#11](https://github.com/ksiadzds/KinoMania/pull/11) scalono do `main` w commicie `54ecf5839ba9d2db823b132b9493588f07b2f6d9`. Zmiany etapu B to commit `53b5160`.
+
+### Co działa
+
+- `Seans.numer_sali` (sale 1, 2, 3) i `Film.czy_archiwum` istnieją jako pola z migracjami (`repertoire/0004`, `catalog/0005`). Migracja sali przerywa się, gdy w bazie są już seanse.
+- Zapis seansu w Adminie (dodanie i zmiana filmu, godziny lub sali) oraz zmiana czasu trwania lub archiwum filmu biorą wspólną blokadę `pg_advisory_xact_lock`, a film jest czytany ponownie już pod blokadą.
+- Kolizja to nakładanie się pokazów w tej samej sali na przedziale `[start, koniec)`. Koniec jednego pokazu może być początkiem następnego, a różne sale mogą grać równolegle. Błąd wskazuje kolidujące pokazy. Koniec liczony jest w rzeczywistych minutach (UTC), więc zmiana czasu nie przesuwa go.
+- Zmiana czasu trwania filmu jest odrzucana, gdy powoduje kolizję pokazów. Kolizje liczone są jednym zapytaniem, żeby nie przedłużać globalnej blokady.
+- Film można zarchiwizować tylko bez trwających i przyszłych pokazów. Nowy pokaz archiwalnego filmu wymaga najpierw jego przywrócenia.
+- `zapisz_seans_w_harmonogramie` daje tę samą ochronę zapisom spoza Admina (np. generator K07). Brak filmu zgłasza jako `ValidationError`.
+- Cena seansu jest wpisywana w Adminie w złotych (`cena_zl`, np. `24,99`) i zapisywana w groszach. Listy Admina pokazują kwoty jako `24,99 zł` lub `Free`, także kwotę rezerwacji.
+- Ochrona pojemności seansu z K06 działa po zmianie.
+
+### Pliki
+
+- `repertoire/harmonogram.py` — blokada, kontrola kolizji i archiwum, `zapisz_seans_w_harmonogramie`.
+- `repertoire/kwoty.py` — przeliczanie i formatowanie kwot.
+- `repertoire/admin.py`, `catalog/admin.py`, `reservations/admin.py` — formularze i listy Admina.
+- `repertoire/test_harmonogram.py` — testy kwot, dodawania i edycji seansów, czasu, archiwum, ceny w Adminie oraz współbieżności.
+- `repertoire/tests.py`, `reservations/tests.py` — dostosowane do pola `cena_zl` i nowego formatu kwot.
+- `.gitignore` — `*.swp`.
+- `docs/course-coverage-changelog.md` — pokrycie kursu.
+
+### Weryfikacja
+
+Uruchomione po przeglądzie kodu, na PostgreSQL:
+
+- `./venv/bin/python manage.py check` — brak problemów.
+- `./venv/bin/python manage.py makemigrations --check --dry-run` — `No changes detected`.
+- `./venv/bin/python manage.py test` — 177 testów, wynik OK.
+- Powtórna kontrola koordynatora na `main` po scaleniu (`54ecf58`): `python manage.py test` — 177 testów, wynik OK. Przegląd `repertoire/harmonogram.py` bez uwag.
+
+Nie sprawdzano ręcznie Admina w przeglądarce.
+
+### Znane ograniczenia
+
+- Ochrona harmonogramu działa tylko przez Admin i `zapisz_seans_w_harmonogramie`. Zwykłe `Seans.save()` jej nie ma, bo baza nie ma ograniczenia wykluczającego.
+- Korekta czasu trwania filmu jest blokowana także kolizją z seansami dawno zakończonymi. Czy tak ma zostać, wymaga rozstrzygnięcia w PRD.
+
+### Pokrycie kursu
+
+[Wpis K06B](course-coverage-changelog.md#k06b--harmonogram-archiwum-i-kwoty-w-adminie).
+
 ## K12 — Transakcyjna logika rezerwacji
 
 **Data akceptacji:** 2026-11-17
