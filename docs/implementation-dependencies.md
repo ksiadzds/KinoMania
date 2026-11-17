@@ -2,7 +2,7 @@
 
 ## 1. Źródła i aktualizacja
 
-Źródłem zakresu i zależności jest [roadmapa](../.ai/implementation-roadmap.md). Status ukończenia potwierdza [changelog zaakceptowanych przyrostów](implementation-changelog.md). Dokument odzwierciedla PRD 1.1 i uzgodniony plan po K06. Ostatnia aktualizacja 17 listopada 2026.
+Źródłem zakresu i zależności jest [roadmapa](../.ai/implementation-roadmap.md). Status ukończenia potwierdza [changelog zaakceptowanych przyrostów](implementation-changelog.md). Dokument odzwierciedla PRD 1.1 i stan po akceptacji oraz scaleniu K06A przez PR #10. Ostatnia aktualizacja 17 listopada 2026.
 
 Przy zmianie zakresu, zależności, identyfikatorów lub statusu przyrostu aktualizować graf, macierz, uzasadnienia oraz listę gotowych zadań w tym samym PR. Po akceptacji i scaleniu przyrostu oznaczyć go jako ukończony i ponownie sprawdzić gotowość jego następców. Zasada obowiązuje w pracy nad kolejnymi przyrostami, a aktualizacja jest częścią ich przeglądu.
 
@@ -69,8 +69,8 @@ flowchart TD
     classDef done fill:#dcfce7,stroke:#15803d,color:#14532d
     classDef ready fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
     classDef pending fill:#f3f4f6,stroke:#9ca3af,color:#374151
-    class K00,K01,K02,K03,K04,K05,K06 done
-    class K06A,K06B,K09,K12 ready
+    class K00,K01,K02,K03,K04,K05,K06,K06A done
+    class K06B,K09,K12 ready
     class K07,K08,K10,K11,K13,K14,K15,K16,K17 pending
 ```
 
@@ -78,11 +78,11 @@ flowchart TD
 
 Wiersz wskazuje zadanie, a kolumna jego poprzednika. D oznacza zależność wymienioną w roadmapie, P zależność pośrednią wynikającą z łańcucha poprzedników, W kolejność pomocną do demonstracji, — brak wymaganej relacji, a · przecięcie zadania z samym sobą. Jeśli roadmapa wymienia także zależność wynikającą z łańcucha, komórka zachowuje D. W nie wpływa na gotowość rozpoczęcia.
 
-Macierz jest podzielona na dwa bloki kolumn dla czytelności. Oba bloki mają te same 20 wierszy.
+Macierz jest podzielona na dwa bloki kolumn dla czytelności. Oba bloki mają te same 20 wierszy. Symbol ✓ przy K06A oznacza ukończenie i akceptację przyrostu.
 
 ### Poprzednicy K00–K06B
 
-| Zadanie potrzebuje → | K00 | K01 | K02 | K03 | K04 | K05 | K06 | K06A | K06B |
+| Zadanie potrzebuje → | K00 | K01 | K02 | K03 | K04 | K05 | K06 | K06A ✓ | K06B |
 |---|---|---|---|---|---|---|---|---|---|
 | K00 | · | — | — | — | — | — | — | — | — |
 | K01 | D | · | — | — | — | — | — | — | — |
@@ -91,7 +91,7 @@ Macierz jest podzielona na dwa bloki kolumn dla czytelności. Oba bloki mają te
 | K04 | D | D | — | — | · | — | — | — | — |
 | K05 | P | D | — | — | D | · | — | — | — |
 | K06 | P | P | D | D | P | D | · | — | — |
-| K06A | P | D | — | — | D | D | — | · | — |
+| K06A ✓ | P | D | — | — | D | D | — | · | — |
 | K06B | P | P | D | P | P | D | D | — | · |
 | K07 | P | P | P | D | P | P | P | D | D |
 | K08 | P | P | P | P | P | P | P | P | P |
@@ -116,7 +116,7 @@ Macierz jest podzielona na dwa bloki kolumn dla czytelności. Oba bloki mają te
 | K04 | — | — | — | — | — | — | — | — | — | — | — |
 | K05 | — | — | — | — | — | — | — | — | — | — | — |
 | K06 | — | — | — | — | — | — | — | — | — | — | — |
-| K06A | — | — | — | — | — | — | — | — | — | — | — |
+| K06A ✓ | — | — | — | — | — | — | — | — | — | — | — |
 | K06B | — | — | — | — | — | — | — | — | — | — | — |
 | K07 | · | — | — | — | — | — | — | — | — | — | — |
 | K08 | D | · | — | — | — | — | — | — | — | — | — |
@@ -140,7 +140,7 @@ Macierz jest podzielona na dwa bloki kolumn dla czytelności. Oba bloki mają te
 | K04 | K01, K00 | Pliki są przypisane do modeli katalogu i wymagają konfiguracji mediów. |
 | K05 | K01, K04 | Formularze katalogu korzystają z modeli i walidacji plików. |
 | K06 | K02, K03, K05 | Admin potrzebuje modeli seansu/rezerwacji i istniejącego panelu katalogu. |
-| K06A | K01, K04, K05 | Zmiana słownika, formularzy i opcjonalności plakatu wykorzystuje katalog oraz obsługę plików. |
+| K06A ✓ | K01, K04, K05 | Zmiana słownika, formularzy i opcjonalności plakatu wykorzystuje katalog oraz obsługę plików. |
 | K06B | K02, K05, K06 | Sale, archiwum i kwoty rozszerzają istniejące modele oraz formularze Admina, zachowując ochronę pojemności. |
 | K07 | K03, K06A, K06B | Generator potrzebuje rezerwacji, docelowego słownika, sal i reguł harmonogramu oraz archiwum. |
 | K08 | K07 | Reset wykorzystuje generator do odtworzenia zestawu. |
@@ -160,8 +160,8 @@ K00 wymaga repozytorium i zatwierdzonych instrukcji projektu. Numeracja przyrost
 
 | Status | Przyrosty |
 |---|---|
-| Ukończone i zaakceptowane | K00, K01, K02, K03, K04, K05, K06 |
-| Nierozpoczęte ze spełnionymi zależnościami | K06A, K06B, K09, K12 |
+| Ukończone i zaakceptowane | K00, K01, K02, K03, K04, K05, K06, K06A |
+| Nierozpoczęte ze spełnionymi zależnościami | K06B, K09, K12 |
 | Nierozpoczęte oczekujące na poprzedników | K07, K08, K10, K11, K13, K14, K15, K16, K17 |
 
-Gotowość wynika z ukończenia wymaganych poprzedników. Praca równoległa wymaga osobnego sprawdzenia wspólnych plików, migracji, kontraktów i baz testowych. K07 wymaga K06A i K06B. K11 można przetestować bez generatora, a K14 bez formularza K13, tworząc dane bezpośrednio w testach.
+Gotowość wynika z ukończenia wymaganych poprzedników. Praca równoległa wymaga osobnego sprawdzenia wspólnych plików, migracji, kontraktów i baz testowych. K06A jest ukończone. K07 oczekuje na K06B; K10 dodatkowo na K09, a K15 na K06B. K11 można przetestować bez generatora, a K14 bez formularza K13, tworząc dane bezpośrednio w testach.

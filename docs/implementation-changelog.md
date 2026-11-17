@@ -504,3 +504,48 @@ Pierwszy przebieg 24 nowych testów miał dwie porażki. Test liczby zapytań li
 - `SeansAdminForm.clean` łapie `Seans.DoesNotExist` przy blokadzie wiersza usuniętego po pobraniu obiektu. Personel widzi komunikat, odpowiedź nie jest HTTP 500 i seans nie powstaje ponownie. Test `test_usuniety_seans_przed_blokada_daje_komunikat_i_nie_powstaje_ponownie` usuwa rekord wewnątrz podstawionego `get_object`.
 - `RezerwacjaAdmin.change_view` odrzuca zwykły POST przed ścieżką zapisu Admina. Personel bez `change_rezerwacja` dostaje 403, personel z tym uprawnieniem dostaje 405. GET szczegółów i POST „Anuluj” zostają. Pustego `save_model` nie ma. Test pełnych uprawnień sprawdza brak zmian danych i brak nowego `LogEntry`. Zwykły użytkownik przy POST szczegółów nadal trafia na logowanie Admina.
 - Testy filtrów daty seansu i rezerwacji podają świadome granice północy w `Europe/Warsaw` przez `isoformat()`. Samo `2026-11-20` Django zamieniało na naiwny `datetime` i zgłaszało `RuntimeWarning`. Ostrzeżenia nie są wyciszane. Przebieg z `-W error::RuntimeWarning` zakończył się wynikiem OK.
+
+---
+
+## K06A — Katalog i pliki graficzne
+
+**Data akceptacji:** 2026-11-17
+**Branch:** `feat/K06A-catalog-files`
+**Status:** zaakceptowany i scalony
+
+PR [#10](https://github.com/ksiadzds/KinoMania/pull/10) scalono do `main` w commicie `f7388bc40c3814a5ed15318d382a9fc3695225b9`. Przegląd kodu objął commit `ab9e123a55c1c76ff881fccc7543ea96cda36396`.
+
+### Co działa
+
+- Migracja katalogu udostępnia na pustej bazie dokładnie 13 gatunków o nazwach z PRD 1.1, przed uruchomieniem generatora danych testowych.
+- Administrator i superuser przypisują filmowi wiele gatunków przez inline oraz usuwają pojedyncze przypisania. Osobna pozycja „Gatunki” została usunięta z Django Admin. Filtr gatunku na liście filmów korzysta ze stałego słownika.
+- Plakat filmowy jest opcjonalny. Film bez plakatu przechodzi walidację modelu i zapis przez formularz Admina. Przesłane pliki podlegają walidacji JPEG/PNG do 5 000 000 bajtów włącznie.
+- Wspólna grafika zastępcza PNG 600 × 900 jest dostępna przez staticfiles pod nazwą `catalog/grafika-zastepcza.png`.
+- Cofnięcie migracji sprawdza przypisania przed usunięciem danych. Przy przypisanym gatunku zgłasza `RuntimeError`, zachowując cały słownik i powiązanie z filmem.
+
+### Pliki
+
+- `catalog/models.py` — opcjonalny plakat.
+- `catalog/admin.py` — usunięta rejestracja gatunków.
+- `catalog/migrations/0004_optional_poster_and_genre_dictionary.py` — zmiana pola i migracja danych.
+- `catalog/static/catalog/grafika-zastepcza.png` — wspólny zasób.
+- `catalog/tests.py` — słownik, cofanie migracji, zapis bez plakatu, przypisania i ograniczenia Admina oraz staticfiles.
+- `README.md` — opis migracji, opcjonalnego plakatu i przypisywania gatunków.
+- `docs/course-coverage-changelog.md` — pokrycie kursu i wyniki weryfikacji.
+
+### Weryfikacja
+
+Wyniki uruchomień Groka na PostgreSQL, zapisane we wpisie pokrycia kursu K06A:
+
+- `./venv/bin/python manage.py check` — brak problemów.
+- `./venv/bin/python manage.py makemigrations --check --dry-run` — `No changes detected`.
+- `./venv/bin/python manage.py sqlmigrate catalog 0004` — zmiana pola daje `(no-op)`; operacja `RunPython` jest wykonywana jako Python.
+- `./venv/bin/python manage.py test catalog -v 1` — 50 testów, wynik OK.
+- `./venv/bin/python manage.py test -v 1` — 109 testów, wynik OK.
+- `git diff --check` — bez uwag.
+
+ChatGPT wykonał przegląd diffu, asercji testów, dokumentacji i podglądu PNG. Testy aplikacji uruchomił Grok. Migracja roboczej bazy `kinomania` pozostaje do wykonania po osobnej zgodzie. Wyświetlanie grafiki na stronach HTML i w `poster_url` należy do K10 i K15.
+
+### Pokrycie kursu
+
+[Wpis K06A](course-coverage-changelog.md#przyrost-k06a--katalog-i-pliki-graficzne).
