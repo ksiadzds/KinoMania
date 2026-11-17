@@ -424,9 +424,9 @@ Nie dopisuj mechanizmów na podstawie planu, jeśli nie ma ich w rzeczywistym di
 
 ### Weryfikacja
 
-Django 6.1.3 i PostgreSQL 16.2. `manage.py check` zakończone bez uwag, `makemigrations --check --dry-run` nie wykryło zmian. Testy aplikacji reservations i repertoire: 68/68. Pełny zestaw: 118/118. Trzy kolejne przebiegi reservations: 35/35 każdy.
+Django 6.1.3. `manage.py check` zakończone bez uwag. Pełny zestaw: 121/121 OK w 32,482 s na PostgreSQL 17.11, baza testowa `test_kinomania_k12rev`. Pierwszy przebieg na `test_kinomania` przerwał się, bo równoległy proces usunął tę bazę w trakcie; nie był to błąd asercji.
 
-Dwa połączenia rywalizowały o ostatnie miejsce oraz o zmianę pojemności w obu kolejnościach. PostgreSQL wskazał blokującą transakcję przez `pg_blocking_pids()`. Osobny test uzyskał `LockNotAvailable` przed odczytem zajętości.
+Poprzednia weryfikacja współbieżności zostaje ważna: dwa połączenia rywalizowały o ostatnie miejsce oraz o zmianę pojemności, PostgreSQL wskazał blokującą transakcję przez `pg_blocking_pids()`, a osobny test uzyskał `LockNotAvailable` przed odczytem zajętości. Te testy weszły w zestaw 121 i przeszły ponownie. Ta poprawka nie zmienia modeli; `makemigrations` nie było ponawiane.
 
 ### Pokrycie
 
@@ -434,12 +434,13 @@ Dwa połączenia rywalizowały o ostatnie miejsce oraz o zmianę pojemności w o
 | --- | --- | --- |
 | Jedna transakcja obejmuje kontrolę i zapis rezerwacji | `reservations/uslugi.py`, `zarezerwuj` | A — L18, s. 21–24, oraz L29, s. 13 |
 | Blokada wiersza przed sumowaniem miejsc | `repertoire/zajetosc.py`, `seans_i_zajetosc_po_blokadzie` | B — adaptacja blokady z SQLAlchemy do ORM Django, L18, s. 21–24 |
-| TestCase, TransactionTestCase i testy równoległych transakcji | `reservations/tests.py` | C — mapa nie wskazuje przykładu tych technik w L1–34 |
-| Kody i parametry ValidationError przekazywane do formularza K13 | `reservations/uslugi.py` | D — brak potwierdzonej kotwicy dla tego kontraktu |
+| Odczyt seansu bez `select_for_update` przed odrzuceniem minionego pokazu | `reservations/uslugi.py`, `zarezerwuj` | D — mapa nie ma osobnej kotwicy dla odczytu poprzedzającego blokadę |
+| TestCase, TransactionTestCase i testy równoległych transakcji | `reservations/tests.py` | C — mapa, wiersz „TestCase, TransactionTestCase, APIClient i test współbieżności”: „Brak potwierdzonego przykładu w lekcjach 1–34”; „Nie przypisuj tych konkretnych technik do kursu.” |
+| Kody ValidationError, w tym mapowanie `ValueError` i `TypeError` oraz sprawdzenie `is_active` i zapisanego użytkownika | `reservations/uslugi.py`, `zarezerwuj` | D — brak potwierdzonej kotwicy dla tego kontraktu |
 
 ### Baza wiedzy
 
-L18, s. 21–24, i L29, s. 13. Kotwica mapy: „Transakcje, blokowanie rekordu i `transaction.atomic`”. W K12 blokada konkretnego seansu poprzedza odczyt miejsc, a transakcja obejmuje także zapis rezerwacji. Druga transakcja może podjąć decyzję po zwolnieniu wiersza.
+L18, s. 21–24, i L29, s. 13. Kotwica mapy: „Transakcje, blokowanie rekordu i `transaction.atomic`”. W K12 blokada konkretnego seansu poprzedza odczyt miejsc, a transakcja obejmuje także zapis rezerwacji. Miniony seans jest odrzucany wcześniejszym odczytem, bez tej blokady. Druga transakcja może podjąć decyzję po zwolnieniu wiersza.
 
 ---
 
