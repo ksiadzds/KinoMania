@@ -1,21 +1,31 @@
 import re
+import time
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from datetime import date, datetime, timedelta
+from queue import Queue
+from threading import Event
+from unittest.mock import patch
 
 from django.contrib.admin.models import LogEntry
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Permission
+from django.contrib.auth.models import AnonymousUser, Permission
 from django.core.exceptions import ValidationError
-from django.db import IntegrityError, connection, transaction
-from django.test import TestCase
+from django.db import IntegrityError, OperationalError, close_old_connections, connection, transaction
+from django.test import TestCase, TransactionTestCase
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import localize
 from django.utils.timezone import template_localtime
+from psycopg.errors import LockNotAvailable
 
 from catalog.models import Film
+from repertoire.admin import SeansAdminForm
 from repertoire.models import Seans
-from repertoire.zajetosc import policz_zajete_miejsca
+from repertoire.zajetosc import policz_zajete_miejsca, zajete_miejsca_po_blokadzie
 from reservations.models import Rezerwacja
+from reservations.uslugi import zarezerwuj
 
 
 def zapisz_film(tytul="Przykładowy tytuł"):
@@ -834,3 +844,230 @@ class AdminRezerwacjiTests(TestCase):
         self.assertEqual(policz_zajete_miejsca(seans.pk), 3)
         self.assertEqual(Rezerwacja.objects.count(), 2)
         self.assertEqual(LogEntry.objects.count(), logi_przed)
+
+
+class UslugaRezerwacjiTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.osoba = zapisz_uzytkownika("anna")
+        cls.seans = zapisz_seans(zapisz_film(), przyszly_seans(1), ilosc_miejsc=3)
+
+    def test_osobne_rezerwacje_do_ostatniego_miejsca(self):
+        pierwsza = zarezerwuj(self.osoba, self.seans.pk, 2)
+        druga = zarezerwuj(self.osoba, self.seans.pk, 1)
+        pierwsza.refresh_from_db()
+        self.assertEqual(pierwsza.status, Rezerwacja.Status.POTWIERDZONA)
+        self.assertEqual(pierwsza.uzytkownik, self.osoba)
+        self.assertEqual(pierwsza.seans, self.seans)
+        self.assertEqual(pierwsza.kwota_grosze, 4998)
+        self.assertNotEqual(pierwsza.pk, druga.pk)
+        self.assertEqual(policz_zajete_miejsca(self.seans.pk), 3)
+        self.sprawdz_brak_miejsc(1, dostepne=0)
+        self.assertEqual(self.seans.rezerwacje.count(), 2)
+
+    def sprawdz_brak_miejsc(self, liczba, dostepne):
+        with self.assertRaises(ValidationError) as blad:
+            zarezerwuj(self.osoba, self.seans.pk, liczba)
+        self.assertEqual(blad.exception.code, "brak_miejsc")
+        self.assertEqual(blad.exception.params, {"dostepne": dostepne})
+        self.assertEqual(blad.exception.messages, [
+            f"Brak wystarczającej liczby wolnych miejsc. Dostępne: {dostepne}."
+        ])
+
+    def test_anulowanie_zwraca_miejsca_na_bezplatny_seans(self):
+        rezerwacja = zarezerwuj(self.osoba, self.seans.pk, 2)
+        self.sprawdz_brak_miejsc(2, dostepne=1)
+        self.assertEqual(self.seans.rezerwacje.count(), 1)
+        self.seans.rezerwacje.filter(pk=rezerwacja.pk).update(status=Rezerwacja.Status.ANULOWANA)
+        Seans.objects.filter(pk=self.seans.pk).update(cena_grosze=0)
+        nowa = zarezerwuj(self.osoba, self.seans.pk, 3)
+        self.assertEqual(nowa.kwota_grosze, 0)
+
+    def test_bledne_dane_wejsciowe(self):
+        for osoba in (None, AnonymousUser()):
+            with self.subTest(osoba=osoba), self.assertRaises(ValidationError) as blad:
+                zarezerwuj(osoba, self.seans.pk, 1)
+            self.assertEqual(blad.exception.code, "uzytkownik_niezalogowany")
+        for liczba in (0, -1, True, False, "1", 1.0, None):
+            with self.subTest(liczba=liczba), self.assertRaises(ValidationError) as blad:
+                zarezerwuj(self.osoba, self.seans.pk, liczba)
+            self.assertEqual(blad.exception.code, "nieprawidlowa_liczba")
+        with self.assertRaises(ValidationError) as blad:
+            zarezerwuj(self.osoba, -1, 1)
+        self.assertEqual(blad.exception.code, "seans_nie_istnieje")
+        self.assertFalse(Rezerwacja.objects.exists())
+
+    def test_nieprawidlowe_seans_id_daje_kod_braku_seansu(self):
+        for seans_id in ("abc", None):
+            with self.subTest(seans_id=seans_id), self.assertRaises(ValidationError) as blad:
+                zarezerwuj(self.osoba, seans_id, 1)
+            self.assertEqual(blad.exception.code, "seans_nie_istnieje")
+            self.assertFalse(hasattr(blad.exception, "error_dict"))
+        self.assertFalse(Rezerwacja.objects.exists())
+
+    def test_nieaktywny_i_niezapisany_uzytkownik_sa_odrzucani(self):
+        nieaktywny = zapisz_uzytkownika("nieaktywny")
+        nieaktywny.is_active = False
+        nieaktywny.save(update_fields=["is_active"])
+        niezapisany = get_user_model()(username="niezapisany", is_active=True)
+        self.assertIsNone(niezapisany.pk)
+        for osoba in (nieaktywny, niezapisany):
+            with self.subTest(osoba=osoba), self.assertRaises(ValidationError) as blad:
+                zarezerwuj(osoba, self.seans.pk, 1)
+            self.assertEqual(blad.exception.code, "uzytkownik_niezalogowany")
+            self.assertFalse(hasattr(blad.exception, "error_dict"))
+        self.assertFalse(Rezerwacja.objects.exists())
+
+    def test_miniony_seans_konczy_sie_bez_blokady(self):
+        for opoznienie in (timedelta(), timedelta(seconds=1)):
+            teraz = self.seans.czas_rozpoczecia + opoznienie
+            with patch("reservations.uslugi.timezone.now", return_value=teraz):
+                with CaptureQueriesContext(connection) as zapytania:
+                    with self.assertRaises(ValidationError) as blad:
+                        zarezerwuj(self.osoba, self.seans.pk, 1)
+            self.assertEqual(blad.exception.code, "seans_rozpoczety")
+            self.assertFalse(hasattr(blad.exception, "error_dict"))
+            self.assertTrue(zapytania.captured_queries)
+            self.assertFalse(
+                any(
+                    "FOR UPDATE" in zapytanie["sql"].upper()
+                    for zapytanie in zapytania.captured_queries
+                )
+            )
+        self.assertFalse(Rezerwacja.objects.exists())
+
+    def test_w_chwili_startu_i_po_starcie(self):
+        for opoznienie in (timedelta(), timedelta(seconds=1)):
+            teraz = self.seans.czas_rozpoczecia + opoznienie
+            with patch("reservations.uslugi.timezone.now", return_value=teraz):
+                with self.assertRaises(ValidationError) as blad:
+                    zarezerwuj(self.osoba, self.seans.pk, 1)
+                self.assertEqual(blad.exception.code, "seans_rozpoczety")
+        self.assertFalse(Rezerwacja.objects.exists())
+
+    def test_konta_administracyjne_rezerwuja_dla_siebie_z_tymi_samymi_limitami(self):
+        for superuser in (False, True):
+            osoba = get_user_model().objects.create(
+                username=f"admin-{superuser}", is_staff=True, is_superuser=superuser
+            )
+            self.assertEqual(zarezerwuj(osoba, self.seans.pk, 1).uzytkownik, osoba)
+            with self.assertRaises(ValidationError) as blad:
+                zarezerwuj(osoba, self.seans.pk, 3)
+            self.assertEqual(blad.exception.code, "brak_miejsc")
+            with patch("reservations.uslugi.timezone.now", return_value=self.seans.czas_rozpoczecia):
+                with self.assertRaises(ValidationError) as blad:
+                    zarezerwuj(osoba, self.seans.pk, 1)
+                self.assertEqual(blad.exception.code, "seans_rozpoczety")
+
+
+class WspolbiezneRezerwacjeTests(TransactionTestCase):
+    def setUp(self):
+        self.assertEqual(connection.vendor, "postgresql")
+        self.osoba = zapisz_uzytkownika("anna")
+        self.seans = zapisz_seans(zapisz_film(), przyszly_seans(1), ilosc_miejsc=2)
+
+    @contextmanager
+    def drugie_polaczenie(self):
+        pid = Queue()
+
+        def wykonaj(operacja):
+            close_old_connections()
+            try:
+                with connection.cursor() as cursor:
+                    cursor.execute("SET statement_timeout = '15s'")
+                    cursor.execute("SELECT pg_backend_pid()")
+                    pid.put(cursor.fetchone()[0])
+                return operacja()
+            finally:
+                connection.close()
+
+        with ThreadPoolExecutor(max_workers=1) as pula:
+            def uruchom(operacja):
+                return pula.submit(wykonaj, operacja)
+
+            yield uruchom, pid
+
+    def potwierdz_oczekiwanie(self, pid):
+        # PostgreSQL wskazuje faktycznego blokującego, niezależnie od kolejności startu wątków.
+        koniec = time.monotonic() + 5
+        with connection.cursor() as cursor:
+            while time.monotonic() < koniec:
+                cursor.execute("SELECT pg_backend_pid() = ANY(pg_blocking_pids(%s))", [pid])
+                if cursor.fetchone()[0]:
+                    return
+                time.sleep(0.01)
+        self.fail("Drugie połączenie nie czekało na blokadę pierwszego.")
+
+    def formularz_pojemnosci(self, pojemnosc):
+        return SeansAdminForm(instance=Seans.objects.get(pk=self.seans.pk), data={
+            "film": self.seans.film_id,
+            "czas_rozpoczecia": self.seans.czas_rozpoczecia,
+            "ilosc_miejsc": pojemnosc,
+            "cena_grosze": self.seans.cena_grosze,
+        })
+
+    def test_dwie_proby_o_ostatnie_miejsce(self):
+        zarezerwuj(self.osoba, self.seans.pk, 1)
+        with self.drugie_polaczenie() as (uruchom, pid):
+            with transaction.atomic():
+                zajete_miejsca_po_blokadzie(self.seans.pk)
+                druga = uruchom(lambda: zarezerwuj(self.osoba, self.seans.pk, 1))
+                self.potwierdz_oczekiwanie(pid.get(timeout=5))
+                zarezerwuj(self.osoba, self.seans.pk, 1)
+            with self.assertRaises(ValidationError) as blad:
+                druga.result(timeout=5)
+        self.assertEqual(blad.exception.code, "brak_miejsc")
+        self.assertEqual(blad.exception.params, {"dostepne": 0})
+        self.assertEqual(policz_zajete_miejsca(self.seans.pk), 2)
+
+    def test_rezerwacja_po_zmianie_pojemnosci(self):
+        with self.drugie_polaczenie() as (uruchom, pid):
+            with transaction.atomic():
+                formularz = self.formularz_pojemnosci(1)
+                self.assertTrue(formularz.is_valid(), formularz.errors)
+                druga = uruchom(lambda: zarezerwuj(self.osoba, self.seans.pk, 2))
+                self.potwierdz_oczekiwanie(pid.get(timeout=5))
+                formularz.save()
+            with self.assertRaises(ValidationError) as blad:
+                druga.result(timeout=5)
+        self.assertEqual(blad.exception.code, "brak_miejsc")
+        self.assertEqual(blad.exception.params, {"dostepne": 1})
+        self.assertFalse(Rezerwacja.objects.exists())
+
+    def test_admin_po_rezerwacji_odrzuca_zbyt_mala_pojemnosc(self):
+        def sprawdz_formularz():
+            with transaction.atomic():
+                formularz = self.formularz_pojemnosci(1)
+                return formularz.errors.as_data()
+
+        with self.drugie_polaczenie() as (uruchom, pid):
+            with transaction.atomic():
+                zarezerwuj(self.osoba, self.seans.pk, 2)
+                druga = uruchom(sprawdz_formularz)
+                self.potwierdz_oczekiwanie(pid.get(timeout=5))
+            bledy = druga.result(timeout=5)
+        self.assertIn("zarezerwowano już 2 miejsca", bledy["ilosc_miejsc"][0].messages[0])
+        self.assertEqual(policz_zajete_miejsca(self.seans.pk), 2)
+
+    def test_wiersz_juz_zablokowany_przed_liczeniem_zajetosci(self):
+        przed_odczytem = Event()
+        kontynuuj = Event()
+
+        def odczytaj(seans_id):
+            przed_odczytem.set()
+            if not kontynuuj.wait(timeout=10):
+                self.fail("Nie zwolniono odczytu zajętości.")
+            return policz_zajete_miejsca(seans_id)
+
+        with self.drugie_polaczenie() as (uruchom, _):
+            with patch("repertoire.zajetosc.policz_zajete_miejsca", side_effect=odczytaj):
+                pierwsza = uruchom(lambda: zarezerwuj(self.osoba, self.seans.pk, 1))
+                try:
+                    self.assertTrue(przed_odczytem.wait(timeout=5))
+                    with self.assertRaises(OperationalError) as blad:
+                        with transaction.atomic():
+                            Seans.objects.select_for_update(nowait=True).get(pk=self.seans.pk)
+                    self.assertIsInstance(blad.exception.__cause__, LockNotAvailable)
+                finally:
+                    kontynuuj.set()
+                self.assertIsNotNone(pierwsza.result(timeout=5).pk)
