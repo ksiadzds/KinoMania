@@ -12,6 +12,7 @@
 - Interfejs MVP renderuj po stronie serwera przez Django Templates; nie dodawaj SPA ani frameworka JS.
 - Wspólne elementy umieszczaj w bazowym szablonie i używaj dziedziczenia `{% extends %}` / bloków.
 - Formularze POST zawierają `{% csrf_token %}`. Pokaż etykiety, błędy walidacji przy polach i czytelny komunikat wyniku.
+- Repertuar bez daty pokazuje przyszłe seanse jak API. Karta filmu listuje tylko seanse pasujące do aktywnych filtrów i jest sortowana według najwcześniejszego z nich.
 - Zachowaj parametry filtrów podczas paginacji. Po zalogowaniu `next` może wrócić do seansu; adres docelowy musi być bezpiecznie walidowany przez Django.
 - Nie ujawniaj przycisku rezerwacji dla seansu pełnego lub rozpoczętego; backend i tak ponownie waliduje operację.
 

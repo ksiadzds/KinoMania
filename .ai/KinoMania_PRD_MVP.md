@@ -2,7 +2,7 @@
 
 **Wersja:** 1.1  
 **Data:** 17 listopada 2026  
-**Status:** zakres i główne decyzje zatwierdzone; kontrakt API dla listy, szczegółów i błędów opisano w sekcji 9. Dokładny układ wizualny szablonów zostanie ustalony podczas implementacji.
+**Status:** zakres i główne decyzje zatwierdzone; kontrakt API dla listy, szczegółów i błędów opisano w sekcji 9. Dokładny układ wizualny szablonów zostanie ustalony podczas implementacji. Uzupełnienia z 17 listopada 2026: domyślna data i karty repertuaru HTML (sekcja 7), walidacja parametrów API (sekcja 9) i liczności zestawu testowego (sekcja 11).
 
 ## 1. Cel produktu
 
@@ -165,7 +165,6 @@ erDiagram
 - W diagramie `AUTH_USER` pokazuje pola istotne dla projektu. Django Auth zarządza też własnymi polami i tabelami.
 - Godzina zakończenia seansu jest wyliczana z początku i rzeczywistego czasu trwania filmu, również przy przejściu przez północ lub zmianie czasu. Nie jest osobnym polem bazy.
 - Seanse w różnych salach mogą odbywać się równocześnie. W tej samej sali kolejny pokaz może rozpocząć się dokładnie w chwili zakończenia poprzedniego. Kontrola kolizji obejmuje dodanie seansu, zmianę jego filmu, godziny lub sali oraz zmianę czasu trwania filmu, z uwzględnieniem wszystkich jego seansów. System odrzuca zapis powodujący kolizję i wskazuje kolidujące pokazy. Reguła obowiązuje także przy równoczesnych zapisach.
-
 ## 6. Reguły biznesowe rezerwacji
 
 1. Rezerwację może utworzyć tylko zalogowany użytkownik.
@@ -193,7 +192,9 @@ Filmy z `czy_archiwum=True` oraz ich seanse są zawsze pomijane w publicznym wys
 
 Filtr gatunku na stronie repertuaru jest listą rozwijaną z gatunkami pobranymi z bazy. Użytkownik widzi nazwę gatunku, a formularz przesyła jego ID (np. `genre=4`). Brak wybranego gatunku oznacza brak filtrowania po gatunku. Wybór obejmuje jeden gatunek naraz.
 
-Wyniki są domyślnie sortowane od najwcześniejszego seansu. Jeśli data nie jest podana, API zwraca przyszłe seanse. Po wybraniu konkretnej daty może zwrócić również seanse, które już się rozpoczęły; będą oznaczone jako niedostępne do rezerwacji.
+Wyniki są domyślnie sortowane od najwcześniejszego seansu. Jeśli data nie jest podana, strona repertuaru i API zwracają przyszłe seanse (te same reguły dla HTML i API). Po wybraniu konkretnej daty mogą zwrócić również seanse, które już się rozpoczęły; będą oznaczone jako niedostępne do rezerwacji.
+
+Na stronie repertuaru jeden film tworzy jedną kartę, niezależnie od liczby jego seansów. Karta pokazuje godziny i sale wyłącznie tych seansów, które spełniają aktywne filtry. Karty są sortowane według najwcześniejszego takiego seansu, a filmy bez pasującego seansu nie są wyświetlane.
 
 ### Paginacja
 
@@ -229,6 +230,8 @@ Gdy film nie ma plakatu, `movie.poster_url` wskazuje wspólną grafikę zastępc
 Parametry listy: `date`, `search`, `genre`, `available_only`, `min_duration_minutes`, `max_duration_minutes`, `page`. Nazwy parametrów i pól JSON są angielskie, zapisane w `snake_case`.
 
 Parametr `genre` jest opcjonalny i przyjmuje jedno dodatnie ID gatunku (`Gatunek.id`), np. `?genre=4`. Pominięcie parametru nie ogranicza wyników po gatunku. Wartość niebędąca dodatnią liczbą całkowitą (w tym pusty tekst, tekst nienumeryczny, `0` lub liczba ujemna) oraz wielokrotne podanie `genre` zwracają `400` w standardowym formacie błędu API. Jeśli wartość jest poprawnym dodatnim ID, ale taki gatunek nie istnieje, API zwraca `200` ze standardową pustą odpowiedzią paginowaną (`count: 0`, `results: []`), a nie `404`. Dla istniejącego gatunku API zwraca seanse, których film jest z nim powiązany. Parametr gatunku łączy się z pozostałymi filtrami przez AND, np. `?genre=4&date=2026-11-20`.
+
+Pozostałe parametry listy są walidowane według zatwierdzonego uzupełnienia kontraktu (szczegóły w `.ai/api-plan.md`): `date` w formacie `YYYY-MM-DD` oznacza dzień kalendarzowy w `Europe/Warsaw`; `available_only` przyjmuje wyłącznie `true` lub `false`; `min_duration_minutes` i `max_duration_minutes` są nieujemnymi liczbami całkowitymi, a minimum większe od maksimum daje `400`; `page` jest dodatnią liczbą całkowitą, a numer strony poza zakresem daje `400` (nie `404`). Błędne wartości zwracają `400` w standardowym formacie błędu.
 
 Odpowiedź listy używa paginacji DRF: `count`, `next`, `previous`, `results`. Każdy element `results` zawiera `movie.genres` jako listę obiektów `{id, name}`. Gatunki są dołączone do obiektu filmu także na liście, dzięki czemu klient API może odczytać ich ID i nazwy bez dodatkowego endpointu:
 
@@ -314,7 +317,7 @@ Admin spełnia wymagania projektu:
 - podgląd i anulowanie całych rezerwacji z ograniczeniami opisanymi w sekcjach 4 i 6;
 - walidacja pojemności, która blokuje zmniejszenie jej poniżej liczby już zarezerwowanych miejsc.
 
-`seed_db` korzysta z Faker i tworzy spójne rekordy obejmujące wszystkie istotne relacje. Zbiór testowy ma być wystarczający do sprawdzenia drugiej strony repertuaru w interfejsie i API, filtrowania, pełnych seansów oraz dostępności. TMDB nie jest używane.
+`seed_db` korzysta z Faker i tworzy spójne rekordy obejmujące wszystkie istotne relacje. Zbiór testowy ma być wystarczający do sprawdzenia drugiej strony repertuaru w interfejsie i API, filtrowania, pełnych seansów oraz dostępności. Co najmniej jeden zestaw filtrów daje 13 widocznych filmów w HTML (12 kart na stronę plus druga strona) i 21 widocznych seansów w API (20 na stronę plus druga strona). TMDB nie jest używane.
 
 - `python manage.py seed_db` tworzy lub aktualizuje stały zestaw danych testowych; ponowne uruchomienie nie tworzy duplikatów.
 - `python manage.py seed_db --reset --yes` usuwa dane domenowe KinoManii (w tym rekordy dodane ręcznie przez Admina) i tworzy zestaw od nowa. Zachowuje konta Django, w tym konto administratora. Ten tryb jest przeznaczony wyłącznie do lokalnego środowiska developerskiego.
