@@ -588,10 +588,12 @@ PR [#13](https://github.com/ksiadzds/KinoMania/pull/13) scalono do `main` w comm
 ## K09 — Rejestracja, logowanie i wylogowanie
 
 **Data akceptacji:** 2026-11-17
+**Wersja:** `v0.10.0`
+**Tag:** `v0.10.0`
 **Branch:** `feat/K09-accounts-auth`
 **Status:** zaakceptowany i scalony
 
-PR [#12](https://github.com/ksiadzds/KinoMania/pull/12). Commit scalenia i tag zostaną dopisane po scaleniu.
+PR [#12](https://github.com/ksiadzds/KinoMania/pull/12) scalono do `main` w commicie `a0604558c895b2d31fb3915e1b1036a9d4368b18`.
 
 ### Co działa
 
