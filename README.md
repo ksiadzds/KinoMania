@@ -88,7 +88,7 @@ python manage.py createsuperuser
 python manage.py runserver
 ~~~
 
-Otwórz [panel administracyjny Django](http://127.0.0.1:8000/admin/) i zaloguj się utworzonym kontem. Administrator z uprawnieniami katalogu oraz superuser dodają i zmieniają filmy, aktorów, reżyserów, plakaty filmowe i zdjęcia. Gatunki pochodzą ze stałego słownika i są tylko przypisywane filmowi; panel nie dodaje, nie edytuje ani nie usuwa pozycji słownika. Administrator z uprawnieniami seansu dodaje i zmienia seanse. Rezerwację można przeglądać i anulować; anulowany rekord zostaje w bazie. Przy kolejnych uruchomieniach aktywuj środowisko `.venv`, upewnij się, że PostgreSQL działa, i wykonaj `python manage.py runserver`.
+Otwórz [panel administracyjny Django](http://127.0.0.1:8000/admin/) i zaloguj się utworzonym kontem. Strony konta: [rejestracja](http://127.0.0.1:8000/konto/rejestracja/), [logowanie](http://127.0.0.1:8000/konto/logowanie/) i wylogowanie formularzem POST pod adresem `http://127.0.0.1:8000/konto/wylogowanie/`. Administrator z uprawnieniami katalogu oraz superuser dodają i zmieniają filmy, aktorów, reżyserów, plakaty filmowe i zdjęcia. Gatunki pochodzą ze stałego słownika i są tylko przypisywane filmowi; panel nie dodaje, nie edytuje ani nie usuwa pozycji słownika. Administrator z uprawnieniami seansu dodaje i zmienia seanse. Rezerwację można przeglądać i anulować; anulowany rekord zostaje w bazie. Przy kolejnych uruchomieniach aktywuj środowisko `.venv`, upewnij się, że PostgreSQL działa, i wykonaj `python manage.py runserver`.
 
 ## Testy
 
