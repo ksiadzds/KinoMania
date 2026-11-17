@@ -260,6 +260,13 @@ class ModeleKataloguTests(TestCase):
 
         self.assertEqual(Gatunek.objects.count(), 0)
 
+    def test_czy_archiwum_nowego_filmu_jest_false(self):
+        film = zapisz_film("W repertuarze")
+
+        self.assertFalse(film.czy_archiwum)
+        self.assertFalse(Film.objects.get(pk=film.pk).czy_archiwum)
+        self.assertIs(Film._meta.get_field("czy_archiwum").get_default(), False)
+
 
 class GrafikaZastepczaTests(TestCase):
     def test_wspolna_grafika_jest_dostepna_przez_staticfiles(self):

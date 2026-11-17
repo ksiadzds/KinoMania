@@ -33,3 +33,6 @@ staticfiles/
 # Build
 dist/
 build/
+
+# Edytory
+*.swp

@@ -41,12 +41,15 @@ def zapisz_film(tytul="Przykładowy tytuł"):
     return film
 
 
-def zapisz_seans(film, czas_rozpoczecia, ilosc_miejsc=80, cena_grosze=2499):
+def zapisz_seans(
+    film, czas_rozpoczecia, ilosc_miejsc=80, cena_grosze=2499, numer_sali=1
+):
     seans = Seans(
         film=film,
         czas_rozpoczecia=czas_rozpoczecia,
         ilosc_miejsc=ilosc_miejsc,
         cena_grosze=cena_grosze,
+        numer_sali=numer_sali,
     )
     seans.full_clean()
     seans.save()
@@ -359,7 +362,8 @@ def dane_formularza_seansu(seans, **nadpisania):
         "czas_rozpoczecia_0": lokalny.strftime("%d.%m.%Y"),
         "czas_rozpoczecia_1": lokalny.strftime("%H:%M:%S"),
         "ilosc_miejsc": str(seans.ilosc_miejsc),
-        "cena_grosze": str(seans.cena_grosze),
+        "cena_zl": f"{seans.cena_grosze // 100},{seans.cena_grosze % 100:02d}",
+        "numer_sali": str(seans.numer_sali),
         "_save": "Zapisz",
     }
     for klucz, wartosc in nadpisania.items():
@@ -438,14 +442,14 @@ class AdminRezerwacjiTests(TestCase):
         self.assertEqual(tekst_komorki(wiersz, "uzytkownik"), "anna")
         self.assertEqual(tekst_komorki(wiersz, "ilosc_miejsc"), "2")
         self.assertEqual(tekst_komorki(wiersz, "status_rezerwacji"), "Potwierdzona")
-        self.assertEqual(tekst_komorki(wiersz, "kwota"), "4998 gr")
+        self.assertEqual(tekst_komorki(wiersz, "kwota"), "49,98 zł")
 
         seans.cena_grosze = 1000
         seans.save(update_fields=["cena_grosze"])
         po_zmianie = self.client.get(reverse("admin:reservations_rezerwacja_changelist"))
         self.assertEqual(
             tekst_komorki(wiersz_zawierajacy(po_zmianie, "anna"), "kwota"),
-            "2000 gr",
+            "20,00 zł",
         )
         rezerwacja.refresh_from_db()
         self.assertEqual(rezerwacja.ilosc_miejsc, 2)
@@ -999,7 +1003,8 @@ class WspolbiezneRezerwacjeTests(TransactionTestCase):
             "film": self.seans.film_id,
             "czas_rozpoczecia": self.seans.czas_rozpoczecia,
             "ilosc_miejsc": pojemnosc,
-            "cena_grosze": self.seans.cena_grosze,
+            "numer_sali": self.seans.numer_sali,
+            "cena_zl": f"{self.seans.cena_grosze // 100},{self.seans.cena_grosze % 100:02d}",
         })
 
     def test_dwie_proby_o_ostatnie_miejsce(self):

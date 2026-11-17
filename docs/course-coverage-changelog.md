@@ -377,8 +377,67 @@ Nie dopisuj mechanizmów na podstawie planu, jeśli nie ma ich w rzeczywistym di
 
 ## K06B — Harmonogram, archiwum i kwoty w Adminie
 
-**Status:** czeka na realizację  
-**Data:** -
+**Status:** etapy A–D zrealizowane, czeka na akceptację
+**Data:** 2026-11-17
+
+Etap A zaakceptowano wcześniej (commit d860e8c). Etapy B–D (harmonogram, archiwum, kwoty) są w tym diffie. Przyrost nie jest zaakceptowany.
+
+| Zmiana w kodzie i lokalizacja | Faktycznie użyty mechanizm | Lekcja i strona | Pokrycie | Uwagi |
+|---|---|---|---|---|
+| `catalog/models.py` — `Film.czy_archiwum`; `repertoire/models.py` — `Seans.numer_sali`; `catalog/migrations/0005_film_czy_archiwum.py`; `repertoire/migrations/0004_seans_numer_sali.py` | Django, modele, relacje ORM i migracje | L19, s. 6 i 10; L20, s. 7 i 15; L22, s. 2–3; projekt L28, s. 10 | A | Flaga ma domyślnie `False`. Sala jest wymagana, ze stałymi 1, 2 i 3, bez trwałego defaultu. `0004` używa `preserve_default=False`: SQL dodaje kolumnę z `DEFAULT 1` i od razu robi `DROP DEFAULT`. |
+| `catalog/tests.py`, `repertoire/tests.py`, `reservations/tests.py` — flaga, sale, dane istniejących testów | testy podstawowych funkcji | wymaganie wspólne L28, s. 8; przypomnienie L28, s. 15 | A | Po etapie A: 118 testów, wynik OK. Po etapach B–D i scaleniu `main` z K09/K12: 177 testów, wynik OK. |
+| `repertoire/harmonogram.py`, `repertoire/admin.py` (`SeansAdminForm.clean`), `catalog/admin.py` (`FilmAdminForm.clean`) — kontrola kolizji w sali dla dodania i zmiany seansu oraz zmiany czasu trwania filmu | walidacja formularza ModelForm, zapytania ORM (`filter`, `exclude`, `select_related`), praca z datą i czasem | L20, s. 7 i 15; L23, s. 3–8 i 12–14; projekt L28, s. 10 | A | Przedziały półotwarte liczone w rzeczywistych minutach (UTC). Błąd wskazuje kolidujące pokazy i salę. Reguły z `Europe/Warsaw` (północ, obie zmiany czasu) to rozszerzenie kursu, kategoria B. |
+| `repertoire/harmonogram.py` — `zablokuj_harmonogram()`, `zapisz_seans_w_harmonogramie()`; `transaction.atomic` (widok Admina i funkcja serwisowa) | transakcje i blokowanie, jedna blokada `pg_advisory_xact_lock` dla zapisów harmonogramu | L18, s. 21–24; L29, s. 13 | B (pojęcie transakcji i blokady), D (`pg_advisory_xact_lock`) | Mapa potwierdza transakcje i blokowanie rekordów, nie ma wpisu o blokadach doradczych PostgreSQL. |
+| `catalog/admin.py` — `czy_archiwum` w formularzu, `list_display` i `list_filter`; `repertoire/harmonogram.py` — `sprawdz_film`, reguła archiwizacji | Django Admin: `list_display`, `list_filter`, formularz modelu | L23, s. 3–8 i 12–14; wymaganie wspólne L28, s. 8 | A | Archiwizacja przechodzi tylko bez trwających i przyszłych pokazów (koniec równy chwili sprawdzenia = zakończony). Nowy pokaz archiwalnego filmu jest odrzucany do przywrócenia. |
+| `repertoire/kwoty.py` — `formatuj_kwote`; `repertoire/admin.py` — pole `cena_zl` (`DecimalField`) i kolumna `cena`; `reservations/admin.py` — kolumna `kwota` | własne metody w `list_display`, formularze Django, arytmetyka `Decimal` | L23, s. 3–8 i 12–14; L20, s. 10–13 | A (`list_display`, formularz), D (`Decimal` i przeliczanie zł→grosze) | Wejście w złotych, zapis w groszach, bez cichego zaokrąglania. Format `24,99 zł` lub `Free`. |
+| `repertoire/test_harmonogram.py` — `TransactionTestCase`, dwa połączenia PostgreSQL w wątkach (`ThreadPoolExecutor`, `pg_locks`) | test współbieżności | brak potwierdzonego przykładu w lekcjach 1–34 | C | Test dwóch zapisów w początkowo pustej sali i wspólnej blokady archiwizacji z dodaniem pokazu. |
+| `repertoire/tests.py` — `TestCase` i `TransactionTestCase` przy migracji wstecz | `TestCase`, `TransactionTestCase`, `APIClient` i test współbieżności | brak potwierdzonego przykładu w lekcjach 1–34 | C | Mapa wprost nie przypisuje tych klas do kursu. Etapy B–D dodają test współbieżności (osobny wiersz). `APIClient` nie jest używany. |
+| `repertoire/models.py` i `0004` — `CheckConstraint` `numer_sali IN (1, 2, 3)` | ograniczenie CHECK modelu | — | D | Mapa nie wymienia `CheckConstraint`. Zostają dotychczasowe CHECK pojemności i ceny. |
+| `repertoire/models.py` — `Seans.Sala` jako `IntegerChoices` | `IntegerChoices` | — | D | Mapa obejmuje modele, bez osobnego wpisu o `choices`. |
+| `repertoire/migrations/0003_przerwij_gdy_sa_seanse.py` — `RunPython` | migracja danych `RunPython` | — | D | Mapa potwierdza migracje Django, bez osobnego wpisu o `RunPython`. Przy niepustej tabeli seansów migracja zgłasza `RuntimeError` i nie zapisuje zmian. |
+
+### Baza wiedzy
+
+**Lekcja 23 — Konfiguracja panelu administracyjnego Django, s. 1 (akapit pod tytułem)**
+> „modyfikować wygląd i działanie panelu admina”
+
+**Powiązanie z przyrostem:** formularze `FilmAdminForm` i `SeansAdminForm`, kolumny sali, archiwum i ceny oraz filtry są dostosowaniem panelu Admina.
+
+**Lekcja 22 — Zaawansowana Praca z Bazą Danych w Django, s. 1 (akapit pod tytułem)**
+> „jak projektować strukturę danych w sposób profesjonalny (normalizacja)”
+
+**Powiązanie z przyrostem:** `Film.czy_archiwum` i `Seans.numer_sali` są polami modeli, a nowe migracje zapisują je w schemacie.
+
+**Lekcja 28, s. 1–9**
+> „wspólne wymagania dotyczące testów oraz mediów”
+
+**Powiązanie z przyrostem:** testy sprawdzają domyślną flagę, dozwolone sale i przerwanie migracji przy istniejących seansach.
+
+### Weryfikacja
+
+- Uruchomione: `python manage.py check` — `System check identified no issues (0 silenced)`.
+- Uruchomione: `python manage.py makemigrations --check --dry-run` — `No changes detected`.
+- Uruchomione: `python manage.py showmigrations catalog repertoire reservations` — na roboczej bazie `kinomania_k06b` migracje tych aplikacji są niezaaplikowane, łącznie z `catalog.0005_film_czy_archiwum`, `repertoire.0003_przerwij_gdy_sa_seanse` i `repertoire.0004_seans_numer_sali`.
+- Uruchomione: `python manage.py migrate --plan` — plan zawiera dodanie `czy_archiwum`, strażnik `RunPython` i dodanie `numer_sali` z CHECK. Plan nie został zastosowany.
+- Uruchomione: `python manage.py sqlmigrate catalog 0005` — `ADD COLUMN "czy_archiwum" boolean DEFAULT false NOT NULL`, potem `DROP DEFAULT`.
+- Uruchomione: `python manage.py sqlmigrate repertoire 0003` — operacja `RunPython` nie da się zapisać jako SQL.
+- Uruchomione: `python manage.py sqlmigrate repertoire 0004` — `ADD COLUMN "numer_sali" integer DEFAULT 1 NOT NULL`, `DROP DEFAULT`, potem `CHECK ("numer_sali" IN (1, 2, 3))`.
+- Uruchomione: `python manage.py test catalog.tests.ModeleKataloguTests.test_czy_archiwum_nowego_filmu_jest_false repertoire.tests.SchematSaliTests repertoire.tests.MigracjaNumeruSaliTests -v 2` — 9 testów, `OK`, w 0,343 s, baza `test_kinomania_k06b`.
+- Uruchomione: `python manage.py test -v 1` — 118 testów, `OK`, w 30,768 s. Brak pominiętych testów. Baza testowa z `DB_NAME=kinomania_k06b`.
+- `git diff --check` nie zgłasza błędów białych znaków.
+- Pominięte: `migrate` na roboczej bazie `kinomania_k06b`.
+- Etapy B–D: scalono `origin/main` (K09, K12). Uruchomione: `python manage.py test -v 1` — 177 testów, `OK`, w 44 s, baza `test_kinomania_k06b`. Dopisano 35 testów w `repertoire/test_harmonogram.py`, w tym 2 współbieżne na PostgreSQL. Po scaleniu `main` jeden istniejący test K12 (`formularz_pojemnosci`) wymagał dopisania `numer_sali` i `cena_zl`. Testy K06/K12 dostosowano do jednostki złotych w formularzu.
+- Uruchomione: `python manage.py check` — bez uwag; `makemigrations --check --dry-run` — `No changes detected` (etapy B–D nie dodają migracji); `git diff --check` — bez błędów.
+- Pominięte: `migrate` na roboczej bazie `kinomania_k06b` i ręczne sprawdzenie w przeglądarce.
+- Kod tworzący seanse poza Adminem (np. generator K07) powinien używać `repertoire.harmonogram.zapisz_seans_w_harmonogramie()`. Sama metoda `Seans.save()` nie sprawdza kolizji.
+
+### Poza potwierdzonym zakresem kursu
+
+- `django.test.TestCase` i `django.test.TransactionTestCase` oraz test współbieżności na dwóch połączeniach — kategoria C w tabeli.
+
+### Niepotwierdzone
+
+- `CheckConstraint`, `IntegerChoices`, `RunPython`, `pg_advisory_xact_lock` i `Decimal` — kategoria D w tabeli.
 
 ---
 
