@@ -56,10 +56,17 @@ Zaakceptowane kamienie milowe oznaczaj tagami Git w formacie SemVer. Podczas pra
 
 PDF-y lekcji 1–34 nie są częścią repozytorium. Nie proś o ich dodanie, nie szukaj ich i nie analizuj ich. Przy każdym przyroście otwieraj tylko wpisy mapy odnoszące się do bieżącego zadania.
 
-Po implementacji i sprawdzeniu diffu raportuj wyłącznie technologie i mechanizmy faktycznie użyte w zmianach. Podaj lokalizację w kodzie, kategorię pokrycia oraz lekcję i stronę z mapy. Nie zgaduj odniesień. Kategoria C oznacza tylko zagadnienie, którego brak w materiałach został potwierdzony w mapie. Jeśli mapa nie zawiera wpisu pozwalającego to ustalić, oznacz pokrycie jako D — niepotwierdzone. Brak wpisu w mapie nie dowodzi, że temat nie występuje w kursie.
+Po implementacji i sprawdzeniu diffu raportuj wyłącznie technologie i mechanizmy faktycznie użyte w zmianach. Podaj lokalizację w kodzie, kategorię pokrycia oraz lekcję i stronę z mapy. Nie zgaduj odniesień. Kategoria C oznacza tylko zagadnienie, którego brak w materiałach został potwierdzony w mapie. Jeśli mapa nie zawiera wpisu pozwalającego to ustalić, oznacz pokrycie jako D — niepotwierdzone.
 
-Po każdym przyroście dopisz wpis do `docs/course-coverage-changelog.md` zgodnie z szablonem. Nie opisuj tam elementów jedynie zaplanowanych. Nie wczytuj całego changeloga przy każdym zadaniu — dopisuj wpis dla bieżącego przyrostu i zaglądaj do wcześniejszych wpisów tylko wtedy, gdy są potrzebne.
+Po każdym przyroście zaktualizuj istniejącą sekcję tego przyrostu w `docs/course-coverage-changelog.md`: zastąp placeholder statusem i datą oraz dodaj sekcje weryfikacji i pokrycia dopiero po realizacji. Jeśli sekcji o danym ID nie ma, dodaj ją zgodnie z szablonem; nie twórz duplikatów. Nie opisuj elementów jedynie zaplanowanych. Wczytuj tylko sekcję bieżącego przyrostu.
 
+### Baza wiedzy w changelogu
+
+Dla faktycznie zrealizowanych elementów z kategorią A lub B, jeśli mapa zawiera powiązane źródło, dodaj sekcję „Baza wiedzy”: tytuł lekcji, stronę, nazwę sekcji lub rozdziału, jeśli można ją ustalić, oraz krótki i rzeczywiście powiązany fragment tekstu albo kodu z mapy. Preferuj wstęp ze strony 1 bezpośrednio pod tytułem lekcji, gdy jest trafny; w przeciwnym razie użyj kotwicy technicznej z mapy. Dodaj krótkie powiązanie z faktyczną zmianą w kodzie. Nie dodawaj dodatkowej etykiety dydaktycznej.
+
+Zrzut ekranu dodawaj tylko wtedy, gdy treści nie da się sensownie oddać tekstem, na przykład gdy jej znaczenie zależy od diagramu lub układu graficznego. Nie rób zrzutów samych akapitów ani kodu możliwego do pokazania jako tekst.
+
+Nie otwieraj PDF-ów w trakcie realizacji przyrostów. Nie zgaduj cytatów ani stron; korzystaj z gotowych kotwic mapy. Dla C/D nie twórz pozornego fragmentu z kursu.
 ## Changelog zaakceptowanych przyrostów
 
 Po wyraźnej akceptacji przyrostu przez użytkownika zapisz jego końcowy stan w `docs/implementation-changelog.md`. Każdy przyrost ma jeden wpis. Jeśli wpis o tym ID już istnieje, uaktualnij go zamiast tworzyć duplikat. Zachowaj wcześniejsze wpisy.
