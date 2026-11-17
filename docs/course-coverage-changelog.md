@@ -419,8 +419,27 @@ Nie dopisuj mechanizmów na podstawie planu, jeśli nie ma ich w rzeczywistym di
 
 ## K12 — Transakcyjna logika rezerwacji
 
-**Status:** czeka na realizację  
-**Data:** -
+**Status:** zaimplementowane, do przeglądu
+**Data:** 2026-11-17
+
+### Weryfikacja
+
+Django 6.1.3 i PostgreSQL 16.2. `manage.py check` zakończone bez uwag, `makemigrations --check --dry-run` nie wykryło zmian. Testy aplikacji reservations i repertoire: 68/68. Pełny zestaw: 118/118. Trzy kolejne przebiegi reservations: 35/35 każdy.
+
+Dwa połączenia rywalizowały o ostatnie miejsce oraz o zmianę pojemności w obu kolejnościach. PostgreSQL wskazał blokującą transakcję przez `pg_blocking_pids()`. Osobny test uzyskał `LockNotAvailable` przed odczytem zajętości.
+
+### Pokrycie
+
+| Mechanizm | Lokalizacja | Kategoria i źródło |
+| --- | --- | --- |
+| Jedna transakcja obejmuje kontrolę i zapis rezerwacji | `reservations/uslugi.py`, `zarezerwuj` | A — L18, s. 21–24, oraz L29, s. 13 |
+| Blokada wiersza przed sumowaniem miejsc | `repertoire/zajetosc.py`, `seans_i_zajetosc_po_blokadzie` | B — adaptacja blokady z SQLAlchemy do ORM Django, L18, s. 21–24 |
+| TestCase, TransactionTestCase i testy równoległych transakcji | `reservations/tests.py` | C — mapa nie wskazuje przykładu tych technik w L1–34 |
+| Kody i parametry ValidationError przekazywane do formularza K13 | `reservations/uslugi.py` | D — brak potwierdzonej kotwicy dla tego kontraktu |
+
+### Baza wiedzy
+
+L18, s. 21–24, i L29, s. 13. Kotwica mapy: „Transakcje, blokowanie rekordu i `transaction.atomic`”. W K12 blokada konkretnego seansu poprzedza odczyt miejsc, a transakcja obejmuje także zapis rezerwacji. Druga transakcja może podjąć decyzję po zwolnieniu wiersza.
 
 ---
 
