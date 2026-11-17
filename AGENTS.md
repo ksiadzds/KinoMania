@@ -28,6 +28,12 @@ W razie niejasności lub sprzeczności wskaż konflikt, podaj źródła i popro�
 | `grok-task.md` | Szablon zadania |
 | `course-coverage-map.md` | Indeks tematów kursu, lekcji i stron do raportowania pokrycia |
 
+## Graf i macierz zależności
+
+[docs/implementation-dependencies.md](docs/implementation-dependencies.md) zawiera graf Mermaid, macierz zależności i gotowość przyrostów. Źródłem zależności jest roadmapa, a potwierdzeniem ukończenia changelog zaakceptowanych przyrostów.
+
+Przy zmianie zakresu, zależności, identyfikatora lub statusu przyrostu zaktualizuj w tym samym PR roadmapę oraz graf, macierz, uzasadnienia i listę gotowych zadań. Po akceptacji i scaleniu przyrostu oznacz jego ukończenie i przelicz gotowość następców. W przeglądzie sprawdź zgodność identyfikatorów, kierunku strzałek, zależności koniecznych i pomocniczych oraz statusów we wszystkich reprezentacjach.
+
 ## Grok inspect
 
 Grok automatycznie ładuje ten plik i `.grok/rules/*.md`. Katalogu `.ai/` nie wstrzykuje do kontekstu — otwieraj wskazane pliki narzędziem odczytu.
