@@ -11,7 +11,7 @@ KinoMania to aplikacja Django do przeglądania repertuaru kina i rezerwowania mi
 | PostgreSQL | 17.11 |
 | Adapter PostgreSQL | psycopg 3.3.9 (`psycopg[binary]`) |
 | Pillow | 13.0.0 |
-| Faker | wersja do przypięcia po instalacji (`pip show Faker`) |
+| Faker | 40.54.0 |
 
 ## Uruchomienie lokalne
 

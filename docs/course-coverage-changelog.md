@@ -443,7 +443,7 @@ Etap A zaakceptowano wcześniej (commit d860e8c). Etapy B–D (harmonogram, arch
 
 ## K07 — Zwykły `seed_db`
 
-**Status** — zaimplementowany, do przeglądu. Testy czekają na uruchomienie na PostgreSQL.
+**Status** — zaimplementowany, do przeglądu.
 
 **Data** — 2026-11-18.
 
@@ -456,10 +456,11 @@ Etap A zaakceptowano wcześniej (commit d860e8c). Etapy B–D (harmonogram, arch
 
 ### Weryfikacja
 
-| Polecenie | Wynik |
+| Polecenie | Wynik na Django 6.1.3, Faker 40.54.0 i PostgreSQL |
 |---|---|
-| `python -m py_compile` dla nowych plików | Składnia poprawna |
-| `python manage.py check`, `makemigrations --check --dry-run`, `python manage.py test` | Nieuruchomione: środowisko realizacji nie miało Django, Fakera ani PostgreSQL. Do uruchomienia przed akceptacją. |
+| `python manage.py check` | 0 problemów |
+| `python manage.py makemigrations --check --dry-run` | Brak zmian |
+| `python manage.py test` | 196/196 (w tym 12 testów K07) |
 
 ### Pokrycie materiałami kursu
 
