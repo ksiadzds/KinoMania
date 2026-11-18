@@ -11,6 +11,7 @@ KinoMania to aplikacja Django do przeglądania repertuaru kina i rezerwowania mi
 | PostgreSQL | 17.11 |
 | Adapter PostgreSQL | psycopg 3.3.9 (`psycopg[binary]`) |
 | Pillow | 13.0.0 |
+| Faker | wersja do przypięcia po instalacji (`pip show Faker`) |
 
 ## Uruchomienie lokalne
 
@@ -82,7 +83,15 @@ python manage.py createsuperuser
 
 `migrate` tworzy m.in. tabele użytkowników, uprawnień i sesji. Migracje katalogu wstawiają stały słownik 13 gatunków, dostępny przed uruchomieniem generatora danych testowych. Plakat filmu może pozostać pusty. `createsuperuser` wykonaj raz dla danej bazy, jeśli chcesz logować się do panelu administracyjnego.
 
-### 5. Uruchom serwer
+### 5. Wypełnij bazę danymi testowymi (opcjonalnie)
+
+~~~bash
+python manage.py seed_db
+~~~
+
+Komenda korzysta z Fakera (`pl_PL`, stałe ziarno) i tworzy albo aktualizuje stały zestaw: 19 filmów (w tym 3 archiwalne z zakończonymi pokazami), aktorów, reżyserów, część lokalnych plakatów i zdjęć JPEG/PNG oraz seanse na najbliższe 5 dni we wszystkich trzech salach, z pokazami równoległymi, pełnymi i z wolnymi miejscami. Komendę można uruchamiać wielokrotnie: nie tworzy duplikatów i nie zmienia rekordów spoza zestawu, np. dodanych w panelu. Uruchomienie w kolejnym dniu dodaje pokazy na nowe dni okna. Rezerwacje demonstracyjne należą do konta `widz_demo`, na które nie da się zalogować. Tryb `--reset --yes` dostarczy K08.
+
+### 6. Uruchom serwer
 
 ~~~bash
 python manage.py runserver
@@ -100,7 +109,7 @@ Testy uruchamiaj w aktywnym środowisku, w katalogu z `manage.py`, przy działaj
 python manage.py test
 ~~~
 
-Testy stron katalogu w `catalog/test_views.py` sprawdzają m.in. media, archiwum, przyszłe seanse i liczbę zapytań ORM. Pozostałe testy obejmują m.in. modele katalogu, seansu i rezerwacji, walidację obrazów oraz panele katalogu, seansów i rezerwacji w Django Admin.
+Testy generatora danych w `catalog/test_seed.py` sprawdzają m.in. idempotencję, progi paginacji, sale, archiwum i plakaty. Testy stron katalogu w `catalog/test_views.py` sprawdzają m.in. media, archiwum, przyszłe seanse i liczbę zapytań ORM. Pozostałe testy obejmują m.in. modele katalogu, seansu i rezerwacji, walidację obrazów oraz panele katalogu, seansów i rezerwacji w Django Admin.
 
 ## Pliki multimedialne
 
