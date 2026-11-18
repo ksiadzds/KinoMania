@@ -508,6 +508,8 @@ Pierwszy przebieg 24 nowych testów miał dwie porażki. Test liczby zapytań li
 ## K06A — Katalog i pliki graficzne
 
 **Data akceptacji:** 2026-11-17
+**Wersja:** `v0.8.0`
+**Tag:** `v0.8.0` wskazuje `f7388bc`, commit scalenia PR #10 do `main`.
 **Branch:** `feat/K06A-catalog-files`
 **Status:** zaakceptowany i scalony
 
@@ -674,6 +676,8 @@ PR [#12](https://github.com/ksiadzds/KinoMania/pull/12) scalono do `main` w comm
 ## K10 — Strona główna, szczegóły filmu i nawigacja
 
 **Data akceptacji:** 2026-11-18
+**Wersja:** `v0.12.0`
+**Tag:** `v0.12.0` wskazuje `eda8e13`, commit scalenia PR #15 do `main`.
 **Branch:** `feat/K10-home-film-pages`
 **Status:** ukończony i zaakceptowany
 **Implementacja:** `321f5b9` w [PR #15](https://github.com/ksiadzds/KinoMania/pull/15).
@@ -698,6 +702,8 @@ Użycie Django staticfiles do wyświetlenia grafiki zastępczej ma kategorię A.
 ## K07 — Zwykły `seed_db` z Fakerem
 
 **Data akceptacji:** 2026-11-18
+**Wersja:** `v0.13.0`
+**Tag:** `v0.13.0` wskazuje `22562ae`, commit scalenia PR #16 do `main`.
 **Branch:** `feat/K07-seed-db`
 **Status:** ukończony i zaakceptowany
 **Implementacja:** `3500fae` i `5b48d51` w [PR #16](https://github.com/ksiadzds/KinoMania/pull/16).

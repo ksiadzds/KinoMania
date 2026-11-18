@@ -78,7 +78,7 @@ flowchart TD
 
 Wiersz wskazuje zadanie, a kolumna jego poprzednika. D oznacza zależność wymienioną w roadmapie, P zależność pośrednią wynikającą z łańcucha poprzedników, W kolejność pomocną do demonstracji, — brak wymaganej relacji, a · przecięcie zadania z samym sobą. Jeśli roadmapa wymienia także zależność wynikającą z łańcucha, komórka zachowuje D. W nie wpływa na gotowość rozpoczęcia.
 
-Macierz jest podzielona na dwa bloki kolumn dla czytelności. Oba bloki mają te same 20 wierszy. Symbol ✓ przy K06A, K06B, K09, K10 i K12 oznacza ukończenie i akceptację przyrostu.
+Macierz jest podzielona na dwa bloki kolumn dla czytelności. Oba bloki mają te same 20 wierszy. Symbol ✓ przy K06A, K06B, K07, K09, K10 i K12 oznacza ukończenie i akceptację przyrostu.
 
 ### Poprzednicy K00–K06B
 
@@ -160,7 +160,7 @@ K00 wymaga repozytorium i zatwierdzonych instrukcji projektu. Numeracja przyrost
 
 | Status | Przyrosty |
 |---|---|
-| Ukończone i zaakceptowane | K00, K01, K02, K03, K04, K05, K06, K06A, K06B, K09, K10, K12 |
+| Ukończone i zaakceptowane | K00, K01, K02, K03, K04, K05, K06, K06A, K06B, K07, K09, K10, K12 |
 | Nierozpoczęte ze spełnionymi zależnościami | K08, K11, K13, K14, K15 |
 | Nierozpoczęte oczekujące na poprzedników | K16, K17 |
 

@@ -23,6 +23,7 @@ Strony kina są publiczne. Do przygotowania danych filmu lub seansu służy Djan
 | Sale i kolizje (K06B) | W Adminie wybierz salę 1–3. Dodanie seansu nachodzącego na inny w tej samej sali jest odrzucone komunikatem ze wskazaniem kolidujących pokazów; ta sama godzina w innej sali albo start dokładnie w chwili końca poprzedniego jest dozwolony. Zmiana czasu trwania filmu, która spowodowałaby kolizję, też jest odrzucana. |
 | Archiwum (K06B) | W formularzu filmu zaznacz „czy archiwum”. Film z trwającym lub przyszłym seansem odrzuca archiwizację. |
 | Kwoty (K06B) | Cenę seansu wpisujesz w złotych (np. `24,99`, także `0,00`); listy Admina pokazują `24,99 zł` albo `Free`, także kwotę rezerwacji. |
+| Dane testowe (K07) | Po `migrate` uruchom `python manage.py seed_db`. Komenda tworzy 19 filmów (w tym 3 archiwalne z zakończonymi pokazami), 36 aktorów, 10 reżyserów, seanse na 5 dni w salach 1–3 i rezerwacje demonstracyjne konta `widz_demo`. Drugie uruchomienie niczego nie duplikuje, a rekordy dodane ręcznie w Adminie zostają. |
 | Rezerwacje | Lista rezerwacji z filtrami. Rezerwację można obejrzeć i anulować w całości przyciskiem „Anuluj”. Nie da się jej dodać, edytować ani usunąć. |
 | Rejestracja i logowanie (K09) | `/konto/rejestracja/` tworzy konto (nazwa użytkownika i dwa hasła, bez e-maila) i przekierowuje do `/konto/logowanie/` z komunikatem. Po zalogowaniu nawigacja pokazuje przycisk „Wyloguj” (POST z CSRF). Adres `/konto/wylogowanie/` otwarty z przeglądarki (GET) zwraca 405. Po zalogowaniu trafiasz na stronę główną albo pod bezpieczny adres z parametru `next`. |
 | Usługa rezerwacji (K12) | Nie ma jeszcze strony. W `python manage.py shell`: `from reservations.uslugi import zarezerwuj`, potem `zarezerwuj(uzytkownik, seans.pk, 2)`. Wynik to nowa rezerwacja ze statusem `potwierdzona` albo `ValidationError` z kodem (np. `brak_miejsc`, `seans_rozpoczety`). |
@@ -34,7 +35,7 @@ Aplikacje Django (nazwy domenowe po polsku, kod ogólny po angielsku):
 | Katalog | Odpowiada za | Kluczowe pliki |
 |---|---|---|
 | `config/` | Ustawienia projektu, adresy URL, baza z `.env`, media | `settings.py`, `urls.py` |
-| `catalog/` | Katalog: `Film`, `Aktor`, `Rezyser`, `Gatunek`; walidacja obrazów, grafika zastępcza, strona główna i szczegóły filmu | `views.py`, `urls.py`, `templates/catalog/`, `models.py`, `admin.py` (inline'y obsady, reżyserów i gatunków), `validators.py`, `static/catalog/grafika-zastepcza.png` |
+| `catalog/` | Katalog: `Film`, `Aktor`, `Rezyser`, `Gatunek`; walidacja obrazów, grafika zastępcza, strona główna i szczegóły filmu | `views.py`, `urls.py`, `templates/catalog/`, `models.py`, `admin.py` (inline'y obsady, reżyserów i gatunków), `validators.py`, `static/catalog/grafika-zastepcza.png`, `seed.py` (zestaw danych testowych z Fakera) i `management/commands/seed_db.py` (komenda) |
 | `repertoire/` | `Seans` i wyliczanie zajętości miejsc | `models.py` (`Seans.czas_zakonczenia` wylicza koniec z czasu trwania filmu), `admin.py` (`SeansAdminForm.clean` pilnuje pojemności i wywołuje kontrolę harmonogramu), `harmonogram.py` (blokada `pg_advisory_xact_lock`, kolizje w salach, reguły archiwum, `zapisz_seans_w_harmonogramie` dla zapisów spoza Admina), `kwoty.py` (złote ↔ grosze, format `24,99 zł` / `Free`), `zajetosc.py` |
 | `accounts/` | Strony kont: rejestracja (`views.register`), logowanie i wylogowanie (wbudowane `LoginView` i `LogoutView`), szablony kont | `views.py`, `urls.py` (prefiks `/konto/`), `templates/accounts/`, testy w `tests.py` i `test_urls.py` |
 | `templates/` | Wspólny `base.html`: nawigacja zależna od `user.is_authenticated`, komunikaty Django Messages, krótki CSS | `base.html` |
@@ -67,12 +68,13 @@ Tej samej blokady używa walidacja pojemności w Adminie, więc zmiana pojemnoś
 | Plik | Co sprawdza |
 |---|---|
 | `catalog/test_views.py` | Strona główna, film, media i puste sekcje, role, seanse z salą i ceną oraz stała liczba zapytań |
+| `catalog/test_seed.py` | Generator danych `seed_db`: idempotencja, progi paginacji, sale, archiwum i plakaty |
 | `catalog/tests.py` | Modele katalogu, słownik gatunków, walidacja obrazów, Admin katalogu |
 | `accounts/tests.py`, `accounts/test_urls.py` | Rejestracja i błędy formularza, logowanie trzech ról, ogólny błąd logowania, bezpieczne `next`, CSRF, wylogowanie POST, nawigacja |
 | `repertoire/tests.py`, `repertoire/test_harmonogram.py` | Seans i obliczanie końca; sale, kolizje, archiwum, kwoty i współbieżność zapisów harmonogramu na PostgreSQL |
 | `reservations/tests.py` | Model rezerwacji, Admin rezerwacji, usługa `zarezerwuj` (`UslugaRezerwacjiTests`) oraz współbieżność na PostgreSQL (`WspolbiezneRezerwacjeTests`, `TransactionTestCase`) |
 
-Na branchu K10 przeszły wszystkie 184 testy na PostgreSQL 17.11, w tym siedem nowych testów stron katalogu.
+Po K07 na `main` przechodzi wszystkie 196 testów na PostgreSQL 17.11 (K10 dodał siedem testów stron katalogu, K07 dwanaście testów generatora danych).
 
 ## 7. Co dalej
 
