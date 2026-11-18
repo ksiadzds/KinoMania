@@ -506,7 +506,7 @@ Etap A zaakceptowano wcześniej (commit d860e8c). Etapy B–D (harmonogram, arch
 
 ## K10 — Strona główna, film i nawigacja
 
-**Status** — zaimplementowany, do przeglądu.
+**Status** — zaakceptowany.
 
 **Data** — 2026-11-18.
 
@@ -534,7 +534,8 @@ Gość otwierający stronę filmu generuje pięć zapytań zarówno przy jednym,
 
 | Kategoria | Mechanizm i miejsce w kodzie | Odniesienie |
 |---|---|---|
-| A | Renderowanie stron i szablony Django w `catalog/views.py` i `catalog/templates/catalog/`. Użycie statycznej grafiki w `film.html`. | L20, s. 10–13 i L21, s. 8 |
+| A | Renderowanie stron i szablony Django w `catalog/views.py` i `catalog/templates/catalog/`. | L20, s. 10–13 i L21, s. 8 |
+| A | Użycie wspólnej grafiki zastępczej przez tag `static` w `catalog/templates/catalog/film.html`. | Wpis mapy „Szablony Django, formularze, CSRF i pliki statyczne”, L20, s. 10–13 i L21, s. 8 |
 | A | Filtrowanie QuerySet po archiwizacji i czasie rozpoczęcia w `catalog/views.py`. | L20, s. 12–13 i L21, s. 3 |
 | B | Zastosowanie QuerySet do pobrania relacji filmu i obliczenia zajętości grupy seansów w `catalog/views.py`. | Rozszerzenie filtrowania QuerySet z L20, s. 12–13 i L21, s. 3 |
 | D | Pomiar zapytań przez `assertNumQueries` w `catalog/test_views.py`. | Wskazane wpisy mapy nie dokumentują tej asercji. |

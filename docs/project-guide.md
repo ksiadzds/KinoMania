@@ -2,7 +2,7 @@
 
 Dokument dla osoby, która szybko poznaje projekt: co działa i jak to sprawdzić ręcznie oraz gdzie w kodzie to leży. Aktualizowany przy każdym zaakceptowanym przyroście. Wymagania produktu są w `.ai/KinoMania_PRD_MVP.md`, a historia przyrostów w [implementation-changelog.md](implementation-changelog.md).
 
-**Stan:** po K06B, K09 i K12 (17 listopada 2026). Gotowe: konfiguracja, modele (katalog, seans, rezerwacja), Django Admin dla katalogu, seansów i rezerwacji, słownik gatunków, opcjonalne plakaty, usługa rezerwacji oraz rejestracja, logowanie i wylogowanie. Gotowe są też numery sal 1–3 z kontrolą kolizji, archiwizacja filmów i kwoty w złotych w Adminie. Na branchu K10 do przeglądu są strona główna i szczegóły filmu (18 listopada 2026). Jeszcze brak: repertuar, formularz rezerwacji i „Moje rezerwacje”, API oraz `seed_db`. Zobacz [graf zależności](implementation-dependencies.md).
+**Stan:** po akceptacji K10 (18 listopada 2026). Gotowe: konfiguracja, modele (katalog, seans, rezerwacja), Django Admin dla katalogu, seansów i rezerwacji, słownik gatunków, opcjonalne plakaty, usługa rezerwacji oraz rejestracja, logowanie i wylogowanie. Gotowe są też numery sal 1–3 z kontrolą kolizji, archiwizacja filmów i kwoty w złotych w Adminie. K10 dostarcza stronę główną i szczegóły filmu. Jeszcze brak: repertuar, formularz rezerwacji i „Moje rezerwacje”, API oraz `seed_db`. Zobacz [graf zależności](implementation-dependencies.md).
 
 ## 1. Uruchomienie
 
@@ -76,4 +76,4 @@ Na branchu K10 przeszły wszystkie 184 testy na PostgreSQL 17.11, w tym siedem n
 
 ## 7. Co dalej
 
-Kolejność i gotowość przyrostów: [implementation-dependencies.md](implementation-dependencies.md). K10 jest w przeglądzie. Gotowe do startu pozostają K07 (dane testowe) i K15 (API). Dalej K08, K11, K13–K14 (formularz i „Moje rezerwacje”), K16 i K17 (odbiór).
+Kolejność i gotowość przyrostów: [implementation-dependencies.md](implementation-dependencies.md). Gotowe do startu są K07 (dane testowe), K11 (repertuar), K13 (formularz i potwierdzenie), K14 („Moje rezerwacje”) i K15 (lista API).

@@ -266,9 +266,7 @@ Test usunięcia seansu zapamiętuje `seans_id = usuwany.pk` przed `usuwany.delet
 **Data akceptacji:** 2026-11-16
 **Branch:** `feat/K04-local-media-validation`
 **Wersja:** `v0.5.0`
-**Tag:** docelowo `v0.5.0` na commicie scalenia `main`
-
-Wersja zostaje `v0.5.0`. Docelowy tag ma wskazywać commit scalenia na `main`. Tag obecnie wypchnięty na origin wskazuje `c37aa1e`, sprzed poprawek z review. Przeniesienie tagu, release i merge zostają po ponownym review i akceptacji.
+**Tag:** `v0.5.0` wskazuje `e81f00c`, commit scalenia PR #6 do `main`.
 
 ### Co działa
 
@@ -326,7 +324,7 @@ Po poprawkach z review PR #6, nadal na PostgreSQL i bazie `test_kinomania`:
 - `./venv/bin/python manage.py test catalog -v 1` — 29 testów, wynik OK, w 0,199 s. Baza testowa została utworzona i usunięta.
 - `./venv/bin/python manage.py test -v 1` — 63 testy, wynik OK, w 3,295 s. Baza testowa została utworzona i usunięta. Żaden test nie został pominięty.
 
-Pominięte: przegląd w przeglądarce, bo przyrost nie zmienia ekranu. Odczyt URL zrobił klient testowy Django. Admin, endpoint uploadu, UI, `seed_db` i zewnętrzny storage są poza K04. Tag, release i merge nie były powtarzane.
+Pominięte: przegląd w przeglądarce, bo przyrost nie zmienia ekranu. Odczyt URL zrobił klient testowy Django. Admin, endpoint uploadu, UI, `seed_db` i zewnętrzny storage są poza K04.
 
 ### Poprawki po przeglądzie
 
@@ -345,8 +343,9 @@ Review PR #6, bez nowego brancha:
 **Data akceptacji:** 2026-11-16
 **Branch:** `feat/K05-catalog-admin`
 **Wersja:** `v0.6.0`
+**Tag:** `v0.6.0` wskazuje `8e99d27`, commit scalenia PR #7 do `main`.
 
-Tag Git o tym numerze powstanie na scalonym commicie `main`. Linia **Tag:** zostanie dopisana po jego utworzeniu. Tytuł wydania: „v0.6.0 — Admin katalogu”. Opis wydania ma sekcje „Co się zmieniło” i „Weryfikacja”.
+Tytuł wydania: „v0.6.0 — Admin katalogu”. Opis wydania ma sekcje „Co się zmieniło” i „Weryfikacja”.
 
 ### Co działa
 
@@ -409,7 +408,7 @@ Pominięte: przegląd w przeglądarce. Widoki Admina sprawdził klient testowy D
 
 ### Poprawki po przeglądzie
 
-Test `test_personel_z_wylacznymi_uprawnieniami_katalogu_nie_ma_dostepu_do_seansow_ani_rezerwacji` loguje personel z wyłącznie uprawnieniami aplikacji `catalog`. Dla `/admin/repertoire/seans/` i `/admin/reservations/rezerwacja/` akceptuje status 403 albo 404. Tag `v0.6.0` pozostaje do nadania na scalonym commicie `main`.
+Test `test_personel_z_wylacznymi_uprawnieniami_katalogu_nie_ma_dostepu_do_seansow_ani_rezerwacji` loguje personel z wyłącznie uprawnieniami aplikacji `catalog`. Dla `/admin/repertoire/seans/` i `/admin/reservations/rezerwacja/` akceptuje status 403 albo 404.
 
 ## K06 — Admin seansów i rezerwacji
 
@@ -672,3 +671,27 @@ PR [#12](https://github.com/ksiadzds/KinoMania/pull/12) scalono do `main` w comm
 ### Pokrycie kursu
 
 [Wpis K09](course-coverage-changelog.md#k09--rejestracja-logowanie-i-wylogowanie).
+
+## K10 — Strona główna, szczegóły filmu i nawigacja
+
+**Data akceptacji:** 2026-11-18
+**Branch:** `feat/K10-home-film-pages`
+**Status:** ukończony i zaakceptowany
+**Implementacja:** `321f5b9` w [PR #15](https://github.com/ksiadzds/KinoMania/pull/15).
+
+### Co działa
+
+- Gość i zalogowany widz mają dostęp do strony głównej pod `/` i szczegółów filmu pod `/filmy/<id>/`. Dla archiwalnego filmu wszystkie role otrzymują 404.
+- Szczegóły zawierają plakat, opis, datę premiery, czas trwania, gatunki, obsadę, reżyserów i opcjonalny zwiastun. W razie braku plakatu lub portretu szablon pobiera wspólną grafikę zastępczą.
+- Przyszłe seanse filmu są uporządkowane po godzinie. Widz widzi datę i czas w Warszawie, salę, cenę i informację o pełnym seansie. Anulowane rezerwacje zwalniają miejsca.
+- Wspólna nawigacja prowadzi na stronę główną i pod `/repertuar/`. Widok repertuaru dostarczy K11, a rezerwację przy seansie K13. Po logowaniu użytkownik trafia na stronę główną albo pod bezpieczny adres z `next`.
+
+### Pliki i weryfikacja
+
+- Implementacja obejmuje `catalog/views.py`, `catalog/urls.py`, `catalog/templates/catalog/`, `templates/base.html` oraz konfigurację tras i logowania w `config/`.
+- `catalog/test_views.py`, `accounts/tests.py` i `accounts/test_urls.py` weryfikują katalog i nawigację konta. Przy odbiorze na PostgreSQL 17.11 przeszło 70/70 testów katalogu i kont oraz 184/184 w pełnym zestawie. Django nie zgłosiło problemów ani zmian migracji.
+- Strona filmu dla gościa wykonała pięć zapytań przy jednej i pięciu pozycjach w każdej z badanych kolekcji (aktorzy, reżyserzy, seanse). Strony główną, filmu i logowania sprawdzono w Chromium przy szerokościach 360 i 1280 px.
+
+### Pokrycie kursu
+
+Użycie Django staticfiles do wyświetlenia grafiki zastępczej ma kategorię A. Szczegóły i odniesienia do lekcji zawiera [wpis K10](course-coverage-changelog.md#k10--strona-główna-film-i-nawigacja).
