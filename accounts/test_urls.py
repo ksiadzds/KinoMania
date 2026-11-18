@@ -14,6 +14,7 @@ def chroniony_cel(request):
 
 
 urlpatterns = [
+    path("", include("catalog.urls")),
     path("konto/", include("accounts.urls")),
     path("chroniony/", chroniony_cel, name="chroniony"),
 ]

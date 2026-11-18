@@ -2,7 +2,7 @@
 
 Dokument dla osoby, która szybko poznaje projekt: co działa i jak to sprawdzić ręcznie oraz gdzie w kodzie to leży. Aktualizowany przy każdym zaakceptowanym przyroście. Wymagania produktu są w `.ai/KinoMania_PRD_MVP.md`, a historia przyrostów w [implementation-changelog.md](implementation-changelog.md).
 
-**Stan:** po K06B, K09 i K12 (17 listopada 2026). Gotowe: konfiguracja, modele (katalog, seans, rezerwacja), Django Admin dla katalogu, seansów i rezerwacji, słownik gatunków, opcjonalne plakaty, usługa rezerwacji oraz rejestracja, logowanie i wylogowanie. Gotowe są też numery sal 1–3 z kontrolą kolizji, archiwizacja filmów i kwoty w złotych w Adminie. Jeszcze brak: strona główna, repertuar, formularz rezerwacji i „Moje rezerwacje”, API oraz `seed_db`. Zobacz [graf zależności](implementation-dependencies.md).
+**Stan:** po K06B, K09 i K12 (17 listopada 2026). Gotowe: konfiguracja, modele (katalog, seans, rezerwacja), Django Admin dla katalogu, seansów i rezerwacji, słownik gatunków, opcjonalne plakaty, usługa rezerwacji oraz rejestracja, logowanie i wylogowanie. Gotowe są też numery sal 1–3 z kontrolą kolizji, archiwizacja filmów i kwoty w złotych w Adminie. Na branchu K10 do przeglądu są strona główna i szczegóły filmu (18 listopada 2026). Jeszcze brak: repertuar, formularz rezerwacji i „Moje rezerwacje”, API oraz `seed_db`. Zobacz [graf zależności](implementation-dependencies.md).
 
 ## 1. Uruchomienie
 
@@ -10,10 +10,12 @@ Szczegółowa instrukcja jest w [README.md](../README.md): środowisko Pythona, 
 
 ## 2. Co można sprawdzić ręcznie (po stronie użytkownika)
 
-Na razie całość działa w Django Admin pod `http://127.0.0.1:8000/admin/` (konto superusera).
+Strony kina są publiczne. Do przygotowania danych filmu lub seansu służy Django Admin pod `/admin/` (konto z odpowiednimi uprawnieniami).
 
 | Co sprawdzić | Gdzie i jak |
 |---|---|
+| Strona główna (K10) | Otwórz `/` jako gość, a następnie po zalogowaniu. W obu stanach nawigacja zawiera „Strona główna” i „Repertuar”. |
+| Szczegóły filmu (K10) | Wejdź na `/filmy/<id>/` dla filmu z Admina. Sprawdź plakat, obsadę, reżyserów i przyszłe pokazy. Przy pełnym seansie zobaczysz „Brak wolnych miejsc”. Archiwalny film zwraca 404 również po zalogowaniu do Admina. |
 | Słownik gatunków | Po `migrate` baza ma 13 gatunków. W Adminie nie ma osobnej pozycji „Gatunki”; gatunki przypisuje się filmowi w inline na stronie filmu. |
 | Film bez plakatu | Dodaj film, plakat zostaw pusty. Zapis przechodzi. Plik JPEG/PNG do 5 000 000 bajtów jest przyjęty, inny odrzucony błędem przy polu. |
 | Seans | Dodaj seans: film, czas rozpoczęcia, pojemność (min. 1), cena w groszach. Lista pokazuje koniec, zajęte miejsca i cenę. |
@@ -22,7 +24,7 @@ Na razie całość działa w Django Admin pod `http://127.0.0.1:8000/admin/` (ko
 | Archiwum (K06B) | W formularzu filmu zaznacz „czy archiwum”. Film z trwającym lub przyszłym seansem odrzuca archiwizację. |
 | Kwoty (K06B) | Cenę seansu wpisujesz w złotych (np. `24,99`, także `0,00`); listy Admina pokazują `24,99 zł` albo `Free`, także kwotę rezerwacji. |
 | Rezerwacje | Lista rezerwacji z filtrami. Rezerwację można obejrzeć i anulować w całości przyciskiem „Anuluj”. Nie da się jej dodać, edytować ani usunąć. |
-| Rejestracja i logowanie (K09) | `/konto/rejestracja/` tworzy konto (nazwa użytkownika i dwa hasła, bez e-maila) i przekierowuje do `/konto/logowania/` z komunikatem. Po zalogowaniu nawigacja pokazuje przycisk „Wyloguj” (POST z CSRF). Adres `/konto/wylogowanie/` otwarty z przeglądarki (GET) zwraca 405. Strony głównej jeszcze nie ma, więc po logowaniu wracasz na stronę logowania. |
+| Rejestracja i logowanie (K09) | `/konto/rejestracja/` tworzy konto (nazwa użytkownika i dwa hasła, bez e-maila) i przekierowuje do `/konto/logowanie/` z komunikatem. Po zalogowaniu nawigacja pokazuje przycisk „Wyloguj” (POST z CSRF). Adres `/konto/wylogowanie/` otwarty z przeglądarki (GET) zwraca 405. Po zalogowaniu trafiasz na stronę główną albo pod bezpieczny adres z parametru `next`. |
 | Usługa rezerwacji (K12) | Nie ma jeszcze strony. W `python manage.py shell`: `from reservations.uslugi import zarezerwuj`, potem `zarezerwuj(uzytkownik, seans.pk, 2)`. Wynik to nowa rezerwacja ze statusem `potwierdzona` albo `ValidationError` z kodem (np. `brak_miejsc`, `seans_rozpoczety`). |
 
 ## 3. Mapa kodu
@@ -32,13 +34,13 @@ Aplikacje Django (nazwy domenowe po polsku, kod ogólny po angielsku):
 | Katalog | Odpowiada za | Kluczowe pliki |
 |---|---|---|
 | `config/` | Ustawienia projektu, adresy URL, baza z `.env`, media | `settings.py`, `urls.py` |
-| `catalog/` | Katalog: `Film`, `Aktor`, `Rezyser`, `Gatunek`; walidacja obrazów; grafika zastępcza | `models.py`, `admin.py` (inline'y obsady, reżyserów i gatunków), `validators.py`, `static/catalog/grafika-zastepcza.png` |
+| `catalog/` | Katalog: `Film`, `Aktor`, `Rezyser`, `Gatunek`; walidacja obrazów, grafika zastępcza, strona główna i szczegóły filmu | `views.py`, `urls.py`, `templates/catalog/`, `models.py`, `admin.py` (inline'y obsady, reżyserów i gatunków), `validators.py`, `static/catalog/grafika-zastepcza.png` |
 | `repertoire/` | `Seans` i wyliczanie zajętości miejsc | `models.py` (`Seans.czas_zakonczenia` wylicza koniec z czasu trwania filmu), `admin.py` (`SeansAdminForm.clean` pilnuje pojemności i wywołuje kontrolę harmonogramu), `harmonogram.py` (blokada `pg_advisory_xact_lock`, kolizje w salach, reguły archiwum, `zapisz_seans_w_harmonogramie` dla zapisów spoza Admina), `kwoty.py` (złote ↔ grosze, format `24,99 zł` / `Free`), `zajetosc.py` |
 | `accounts/` | Strony kont: rejestracja (`views.register`), logowanie i wylogowanie (wbudowane `LoginView` i `LogoutView`), szablony kont | `views.py`, `urls.py` (prefiks `/konto/`), `templates/accounts/`, testy w `tests.py` i `test_urls.py` |
 | `templates/` | Wspólny `base.html`: nawigacja zależna od `user.is_authenticated`, komunikaty Django Messages, krótki CSS | `base.html` |
 | `reservations/` | `Rezerwacja`, panel anulowania, usługa rezerwacji | `models.py` (`kwota_grosze` liczy z aktualnej ceny seansu), `admin.py` (tylko podgląd i anulowanie), `uslugi.py` (`zarezerwuj`) |
 
-Brak jeszcze: widoków publicznych (K10, K11, K13, K14) i API (K15, K16). Po zalogowaniu `LOGIN_REDIRECT_URL` wskazuje tymczasowo stronę logowania; K10 zmieni to na stronę główną.
+`LOGIN_REDIRECT_URL` wskazuje `catalog:strona_glowna` (`/`). K11 dostarczy widok repertuaru i podmieni oba stałe odnośniki `/repertuar/` na nazwę trasy. K13 doda akcję rezerwacji przy dostępnym seansie na stronie filmu.
 
 ## 4. Model danych w skrócie
 
@@ -64,13 +66,14 @@ Tej samej blokady używa walidacja pojemności w Adminie, więc zmiana pojemnoś
 
 | Plik | Co sprawdza |
 |---|---|
+| `catalog/test_views.py` | Strona główna, film, media i puste sekcje, role, seanse z salą i ceną oraz stała liczba zapytań |
 | `catalog/tests.py` | Modele katalogu, słownik gatunków, walidacja obrazów, Admin katalogu |
 | `accounts/tests.py`, `accounts/test_urls.py` | Rejestracja i błędy formularza, logowanie trzech ról, ogólny błąd logowania, bezpieczne `next`, CSRF, wylogowanie POST, nawigacja |
 | `repertoire/tests.py`, `repertoire/test_harmonogram.py` | Seans i obliczanie końca; sale, kolizje, archiwum, kwoty i współbieżność zapisów harmonogramu na PostgreSQL |
 | `reservations/tests.py` | Model rezerwacji, Admin rezerwacji, usługa `zarezerwuj` (`UslugaRezerwacjiTests`) oraz współbieżność na PostgreSQL (`WspolbiezneRezerwacjeTests`, `TransactionTestCase`) |
 
-Stan po K06B, K09 i K12: 177 testów, wszystkie zaliczone.
+Na branchu K10 przeszły wszystkie 184 testy na PostgreSQL 17.11, w tym siedem nowych testów stron katalogu.
 
 ## 7. Co dalej
 
-Kolejność i gotowość przyrostów: [implementation-dependencies.md](implementation-dependencies.md). Gotowe do startu: K07 (dane testowe), K10 (strona główna i film), K15 (API). Dalej K08, K11, K13–K14 (formularz i „Moje rezerwacje”), K16 i K17 (odbiór).
+Kolejność i gotowość przyrostów: [implementation-dependencies.md](implementation-dependencies.md). K10 jest w przeglądzie. Gotowe do startu pozostają K07 (dane testowe) i K15 (API). Dalej K08, K11, K13–K14 (formularz i „Moje rezerwacje”), K16 i K17 (odbiór).
