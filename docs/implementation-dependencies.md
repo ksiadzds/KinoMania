@@ -2,7 +2,7 @@
 
 ## 1. Źródła i aktualizacja
 
-Źródłem zakresu i zależności jest [roadmapa](../.ai/implementation-roadmap.md). Status ukończenia potwierdza [changelog zaakceptowanych przyrostów](implementation-changelog.md). Dokument odzwierciedla PRD 1.1 i stan po akceptacji oraz scaleniu K06A (PR #10), K12 (PR #13), K09 (PR #12) i K06B (PR #11). Uwzględnia akceptację K10 w PR #15 z 18 listopada 2026.
+Źródłem zakresu i zależności jest [roadmapa](../.ai/implementation-roadmap.md). Status ukończenia potwierdza [changelog zaakceptowanych przyrostów](implementation-changelog.md). Dokument odzwierciedla PRD 1.1 i stan po akceptacji oraz scaleniu K06A (PR #10), K12 (PR #13), K09 (PR #12) i K06B (PR #11). Uwzględnia akceptację K10 w PR #15 i K07 w PR #16 z 18 listopada 2026.
 
 Przy zmianie zakresu, zależności, identyfikatorów lub statusu przyrostu aktualizować graf, macierz, uzasadnienia oraz listę gotowych zadań w tym samym PR. Po akceptacji i scaleniu przyrostu oznaczyć go jako ukończony i ponownie sprawdzić gotowość jego następców. Zasada obowiązuje w pracy nad kolejnymi przyrostami, a aktualizacja jest częścią ich przeglądu.
 
@@ -69,9 +69,9 @@ flowchart TD
     classDef done fill:#dcfce7,stroke:#15803d,color:#14532d
     classDef ready fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
     classDef pending fill:#f3f4f6,stroke:#9ca3af,color:#374151
-    class K00,K01,K02,K03,K04,K05,K06,K06A,K06B,K09,K10,K12 done
-    class K07,K11,K13,K14,K15 ready
-    class K08,K16,K17 pending
+    class K00,K01,K02,K03,K04,K05,K06,K06A,K06B,K07,K09,K10,K12 done
+    class K08,K11,K13,K14,K15 ready
+    class K16,K17 pending
 ```
 
 ## 3. Macierz zależności
@@ -93,7 +93,7 @@ Macierz jest podzielona na dwa bloki kolumn dla czytelności. Oba bloki mają te
 | K06 | P | P | D | D | P | D | · | — | — |
 | K06A ✓ | P | D | — | — | D | D | — | · | — |
 | K06B ✓ | P | P | D | P | P | D | D | — | · |
-| K07 | P | P | P | D | P | P | P | D | D |
+| K07 ✓ | P | P | P | D | P | P | P | D | D |
 | K08 | P | P | P | P | P | P | P | P | P |
 | K09 ✓ | D | — | — | — | — | — | — | — | — |
 | K10 ✓ | P | P | P | P | P | P | P | D | D |
@@ -107,7 +107,7 @@ Macierz jest podzielona na dwa bloki kolumn dla czytelności. Oba bloki mają te
 
 ### Poprzednicy K07–K17
 
-| Zadanie potrzebuje → | K07 | K08 | K09 ✓ | K10 ✓ | K11 | K12 ✓ | K13 | K14 | K15 | K16 | K17 |
+| Zadanie potrzebuje → | K07 ✓ | K08 | K09 ✓ | K10 ✓ | K11 | K12 ✓ | K13 | K14 | K15 | K16 | K17 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | K00 | — | — | — | — | — | — | — | — | — | — | — |
 | K01 | — | — | — | — | — | — | — | — | — | — | — |
@@ -118,7 +118,7 @@ Macierz jest podzielona na dwa bloki kolumn dla czytelności. Oba bloki mają te
 | K06 | — | — | — | — | — | — | — | — | — | — | — |
 | K06A ✓ | — | — | — | — | — | — | — | — | — | — | — |
 | K06B ✓ | — | — | — | — | — | — | — | — | — | — | — |
-| K07 | · | — | — | — | — | — | — | — | — | — | — |
+| K07 ✓ | · | — | — | — | — | — | — | — | — | — | — |
 | K08 | D | · | — | — | — | — | — | — | — | — | — |
 | K09 ✓ | — | — | · | — | — | — | — | — | — | — | — |
 | K10 ✓ | — | — | D | · | — | — | — | — | — | — | — |
@@ -161,7 +161,7 @@ K00 wymaga repozytorium i zatwierdzonych instrukcji projektu. Numeracja przyrost
 | Status | Przyrosty |
 |---|---|
 | Ukończone i zaakceptowane | K00, K01, K02, K03, K04, K05, K06, K06A, K06B, K09, K10, K12 |
-| Nierozpoczęte ze spełnionymi zależnościami | K07, K11, K13, K14, K15 |
-| Nierozpoczęte oczekujące na poprzedników | K08, K16, K17 |
+| Nierozpoczęte ze spełnionymi zależnościami | K08, K11, K13, K14, K15 |
+| Nierozpoczęte oczekujące na poprzedników | K16, K17 |
 
-Gotowość wynika z ukończenia wymaganych poprzedników. Praca równoległa wymaga osobnego sprawdzenia wspólnych plików, migracji, kontraktów i baz testowych. Akceptacja K10 spełnia ostatnią wymaganą zależność K11, K13 i K14. K07 i K15 były gotowe wcześniej. K07 ułatwia demonstrację K11, a K13 demonstrację K14. Oba przyrosty można testować na własnych danych. K08 czeka na K07, K16 na K15, a odbiór K17 na wszystkie pozostałe przyrosty.
+Gotowość wynika z ukończenia wymaganych poprzedników. Praca równoległa wymaga osobnego sprawdzenia wspólnych plików, migracji, kontraktów i baz testowych. Akceptacja K10 spełnia ostatnią wymaganą zależność K11, K13 i K14. K07 i K15 były gotowe wcześniej. K07 ułatwia demonstrację K11, a K13 demonstrację K14. Oba przyrosty można testować na własnych danych. Akceptacja K07 (PR #16) spełnia jedyną zależność K08 i dostarcza zestaw danych do demonstracji K11. K16 czeka na K15, a odbiór K17 na wszystkie pozostałe przyrosty.

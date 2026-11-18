@@ -1,7 +1,7 @@
 # KinoMania — changelog pokrycia materiałami kursu
 
-**Postęp:** 8/20 przyrostów ukończonych — **40%**
-`████████░░░░░░░░░░░░` 40%
+**Postęp:** 13/20 przyrostów ukończonych — **65%**
+`█████████████░░░░░░░` 65%
 
 **Legenda pokrycia**
 
@@ -443,7 +443,7 @@ Etap A zaakceptowano wcześniej (commit d860e8c). Etapy B–D (harmonogram, arch
 
 ## K07 — Zwykły `seed_db`
 
-**Status** — zaimplementowany, do przeglądu.
+**Status** — zaakceptowany.
 
 **Data** — 2026-11-18.
 

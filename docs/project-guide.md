@@ -2,7 +2,7 @@
 
 Dokument dla osoby, która szybko poznaje projekt: co działa i jak to sprawdzić ręcznie oraz gdzie w kodzie to leży. Aktualizowany przy każdym zaakceptowanym przyroście. Wymagania produktu są w `.ai/KinoMania_PRD_MVP.md`, a historia przyrostów w [implementation-changelog.md](implementation-changelog.md).
 
-**Stan:** po akceptacji K10 (18 listopada 2026). Gotowe: konfiguracja, modele (katalog, seans, rezerwacja), Django Admin dla katalogu, seansów i rezerwacji, słownik gatunków, opcjonalne plakaty, usługa rezerwacji oraz rejestracja, logowanie i wylogowanie. Gotowe są też numery sal 1–3 z kontrolą kolizji, archiwizacja filmów i kwoty w złotych w Adminie. K10 dostarcza stronę główną i szczegóły filmu. Na branchu K07 do przeglądu jest komenda `seed_db` z Fakerem (18 listopada 2026). Jeszcze brak: repertuar, formularz rezerwacji i „Moje rezerwacje”, API oraz reset seedera (K08). Zobacz [graf zależności](implementation-dependencies.md).
+**Stan:** po akceptacji K10 i K07 (18 listopada 2026). Gotowe: konfiguracja, modele (katalog, seans, rezerwacja), Django Admin dla katalogu, seansów i rezerwacji, słownik gatunków, opcjonalne plakaty, usługa rezerwacji oraz rejestracja, logowanie i wylogowanie. Gotowe są też numery sal 1–3 z kontrolą kolizji, archiwizacja filmów i kwoty w złotych w Adminie. K10 dostarcza stronę główną i szczegóły filmu. K07 dostarcza komendę `seed_db` z Fakerem. Jeszcze brak: repertuar, formularz rezerwacji i „Moje rezerwacje”, API oraz reset seedera (K08). Zobacz [graf zależności](implementation-dependencies.md).
 
 ## 1. Uruchomienie
 
@@ -76,4 +76,4 @@ Na branchu K10 przeszły wszystkie 184 testy na PostgreSQL 17.11, w tym siedem n
 
 ## 7. Co dalej
 
-Kolejność i gotowość przyrostów: [implementation-dependencies.md](implementation-dependencies.md). Gotowe do startu są K07 (dane testowe), K11 (repertuar), K13 (formularz i potwierdzenie), K14 („Moje rezerwacje”) i K15 (lista API).
+Kolejność i gotowość przyrostów: [implementation-dependencies.md](implementation-dependencies.md). Gotowe do startu są K08 (reset danych), K11 (repertuar), K13 (formularz i potwierdzenie), K14 („Moje rezerwacje”) i K15 (lista API).
