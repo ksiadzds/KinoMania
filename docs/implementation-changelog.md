@@ -694,3 +694,27 @@ PR [#12](https://github.com/ksiadzds/KinoMania/pull/12) scalono do `main` w comm
 ### Pokrycie kursu
 
 Użycie Django staticfiles do wyświetlenia grafiki zastępczej ma kategorię A. Szczegóły i odniesienia do lekcji zawiera [wpis K10](course-coverage-changelog.md#k10--strona-główna-film-i-nawigacja).
+
+## K07 — Zwykły `seed_db` z Fakerem
+
+**Data akceptacji:** 2026-11-18
+**Branch:** `feat/K07-seed-db`
+**Status:** ukończony i zaakceptowany
+**Implementacja:** `3500fae` i `5b48d51` w [PR #16](https://github.com/ksiadzds/KinoMania/pull/16).
+
+### Co działa
+
+- `python manage.py seed_db` tworzy albo aktualizuje stały zestaw z Fakera (`pl_PL`, stałe ziarno): 16 filmów spoza archiwum i 3 archiwalne, 36 aktorów i 10 reżyserów z gatunkami ze słownika. Część filmów i osób ma lokalny plakat lub zdjęcie JPEG/PNG, pozostałe korzystają z grafiki zastępczej.
+- Harmonogram obejmuje 5 dni od jutra, sale 1–3 i godziny 11:00, 15:00 i 19:00: pokazy równoległe, pełne, częściowo zajęte, wolne i darmowy. Filmy archiwalne mają wyłącznie zakończone pokazy z 2025 r.
+- Powtórka, także w kolejnym dniu, nie tworzy duplikatów ani kolizji. Film w slocie zależy od daty kalendarzowej. Rekordy spoza zestawu i inne konta pozostają bez zmian. Gdy wszystkie przyszłe pokazy zestawu są pełne, seeder dodaje jeden zastępczy pokaz o 22:30 następnego dnia.
+- Seanse, rezerwacje i archiwizacja przechodzą przez `zapisz_seans_w_harmonogramie`, `zarezerwuj` i `sprawdz_film`. Rezerwacje demonstracyjne należą do konta `widz_demo` z nieużywalnym hasłem. `wypelnij_baze()` w `catalog/seed.py` jest punktem wejścia dla K08.
+
+### Pliki i weryfikacja
+
+- Implementacja: `catalog/seed.py`, `catalog/management/commands/seed_db.py`, `requirements.txt` (`Faker==40.54.0`). Testy: `catalog/test_seed.py` (12).
+- Przy odbiorze na PostgreSQL: `check` bez problemów, brak zmian migracji, 196/196 testów. Komendę uruchomiono lokalnie na bazie roboczej.
+
+### Pokrycie kursu
+
+Faker i własna komenda Django mają kategorię A (L22, s. 6–7). Szczegóły zawiera [wpis K07](course-coverage-changelog.md#k07--zwykły-seed_db).
+

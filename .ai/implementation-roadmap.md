@@ -12,7 +12,7 @@ Graf Mermaid i macierz zależności znajdują się w [docs/implementation-depend
 
 ## 2. Przyrosty
 
-K00–K06 ukończono i zaakceptowano według wymagań obowiązujących przy ich odbiorze, zapisanych w `docs/implementation-changelog.md`. Ich wiersze zachowują historyczny zakres. K06A ukończono i zaakceptowano 17 listopada 2026, a PR #10 scalono w commicie `f7388bc40c3814a5ed15318d382a9fc3695225b9`. K06B (PR #11), K09 (PR #12) i K12 (PR #13) ukończono i zaakceptowano 17 listopada 2026. K10 (PR #15) ukończono i zaakceptowano 18 listopada 2026. K07, K08, K11 i K13–K17 są nierozpoczęte lub w toku. K06A i K06B dostosowują dostarczony kod do PRD 1.1.
+K00–K06 ukończono i zaakceptowano według wymagań obowiązujących przy ich odbiorze, zapisanych w `docs/implementation-changelog.md`. Ich wiersze zachowują historyczny zakres. K06A ukończono i zaakceptowano 17 listopada 2026, a PR #10 scalono w commicie `f7388bc40c3814a5ed15318d382a9fc3695225b9`. K06B (PR #11), K09 (PR #12) i K12 (PR #13) ukończono i zaakceptowano 17 listopada 2026. K10 (PR #15) i K07 (PR #16) ukończono i zaakceptowano 18 listopada 2026. K08, K11 i K13–K17 są nierozpoczęte lub w toku. K06A i K06B dostosowują dostarczony kod do PRD 1.1.
 
 | ID | Zadanie i zakres | Zależności | Kryteria ukończenia i weryfikacja |
 |---|---|---|---|
