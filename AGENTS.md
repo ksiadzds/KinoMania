@@ -40,7 +40,7 @@ Grok automatycznie ładuje ten plik i `.grok/rules/*.md`. Katalogu `.ai/` nie ws
 
 ## Branching, merge i wersjonowanie
 
-Każdy przyrost z roadmapy realizuj na osobnym branchu utworzonym z aktualnego `main`, np. `feat/K15-screenings-list`. Nie łącz na jednym branchu niezależnych przyrostów. Stosuj Conventional Commits.
+Każdy przyrost z roadmapy realizuj na osobnym branchu utworzonym z aktualnego `main`, np. `feat/K15-screenings-list`. Nie łącz na jednym branchu niezależnych przyrostów. Stosuj Conventional Commits. Temat i treść commita pisz po angielsku, np. `feat(K11): add the repertoire page`.
 
 Przed utworzeniem nowego brancha przedstaw jego proponowaną nazwę i bazę, zapytaj użytkownika o zgodę i poczekaj na odpowiedź. Nie twórz brancha bez tej zgody.
 
