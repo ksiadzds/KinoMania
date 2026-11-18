@@ -443,8 +443,36 @@ Etap A zaakceptowano wcześniej (commit d860e8c). Etapy B–D (harmonogram, arch
 
 ## K07 — Zwykły `seed_db`
 
-**Status:** czeka na realizację  
-**Data:** -
+**Status** — zaimplementowany, do przeglądu. Testy czekają na uruchomienie na PostgreSQL.
+
+**Data** — 2026-11-18.
+
+### Zmiany i pliki
+
+- `catalog/seed.py` buduje stały zestaw danych z Fakera (`pl_PL`, stałe ziarno): 16 filmów spoza archiwum i 3 archiwalne, 36 aktorów, 10 reżyserów, część plakatów i zdjęć jako lokalne pliki JPEG/PNG z Pillow. Rekordy zestawu są rozpoznawane po tytule filmu i imieniu i nazwisku osoby, a seanse po filmie, sali i godzinie.
+- Harmonogram obejmuje 5 dni od jutra, sale 1–3 i godziny 11:00, 15:00 i 19:00. Film w slocie zależy od daty kalendarzowej, więc uruchomienie w kolejnym dniu trafia w istniejące pokazy. Seanse zapisuje `zapisz_seans_w_harmonogramie`, rezerwacje konta `widz_demo` tworzy `zarezerwuj`, a archiwizację sprawdza `sprawdz_film`. Gdy wszystkie przyszłe pokazy zestawu są pełne, powstaje jeden zastępczy pokaz o 22:30 następnego dnia.
+- `catalog/management/commands/seed_db.py` udostępnia komendę `python manage.py seed_db` i wypisuje podsumowanie.
+- `catalog/test_seed.py` zawiera 12 testów K07. `requirements.txt` dodaje Faker. `README.md` i `docs/project-guide.md` opisują uruchomienie.
+
+### Weryfikacja
+
+| Polecenie | Wynik |
+|---|---|
+| `python -m py_compile` dla nowych plików | Składnia poprawna |
+| `python manage.py check`, `makemigrations --check --dry-run`, `python manage.py test` | Nieuruchomione: środowisko realizacji nie miało Django, Fakera ani PostgreSQL. Do uruchomienia przed akceptacją. |
+
+### Pokrycie materiałami kursu
+
+| Kategoria | Mechanizm i miejsce w kodzie | Odniesienie |
+|---|---|---|
+| A | Faker w generatorze `catalog/seed.py` i własna komenda dziedzicząca po `BaseCommand` w `catalog/management/commands/seed_db.py`. | L22, s. 6–7; wymaganie wspólne L28, s. 8 |
+| B | Idempotentny zapis zestawu przez klucze naturalne, `get_or_create` i aktualizację rekordów ORM w `catalog/seed.py`. | Rozszerzenie wpisu „Django, modele, relacje ORM i migracje”, L19, s. 6 i 10; L20, s. 7 i 15; L22, s. 2–3 |
+| A | Testy komendy i generatora w `catalog/test_seed.py`. | Wymaganie wspólne L28, s. 8 (wymóg pisania testów) |
+| D | Generowanie plików JPEG/PNG przez Pillow w `catalog/seed.py`. | Wskazane wpisy mapy nie dokumentują tworzenia obrazów w kodzie. |
+
+### Baza wiedzy
+
+- **L22 — Zaawansowana Praca z Bazą Danych w Django, s. 6–7.** Kotwica „Faker i własna komenda Django dziedzicząca po `BaseCommand`” odpowiada komendzie `seed_db` i generatorowi danych opartemu na Fakerze.
 
 ---
 
