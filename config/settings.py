@@ -160,8 +160,7 @@ MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 LOGIN_URL = "accounts:login"
-# Do czasu strony głównej z K10 cel bez parametru next to ta sama strona logowania.
-LOGIN_REDIRECT_URL = "accounts:login"
+LOGIN_REDIRECT_URL = "catalog:strona_glowna"
 
 
 # Email

@@ -88,6 +88,8 @@ python manage.py createsuperuser
 python manage.py runserver
 ~~~
 
+Otwórz [stronę główną kina](http://127.0.0.1:8000/). Pod adresem `/filmy/<id>/` znajdziesz szczegóły filmu spoza archiwum, obsadę i przyszłe seanse z godziną, salą i ceną. Użyj ID filmu z panelu administracyjnego. Odnośnik „Repertuar” prowadzi pod `/repertuar/`. Ten widok dostarczy K11.
+
 Otwórz [panel administracyjny Django](http://127.0.0.1:8000/admin/) i zaloguj się utworzonym kontem. Strony konta: [rejestracja](http://127.0.0.1:8000/konto/rejestracja/), [logowanie](http://127.0.0.1:8000/konto/logowanie/) i wylogowanie formularzem POST pod adresem `http://127.0.0.1:8000/konto/wylogowanie/`. Administrator z uprawnieniami katalogu oraz superuser dodają i zmieniają filmy, aktorów, reżyserów, plakaty filmowe i zdjęcia. Gatunki pochodzą ze stałego słownika i są tylko przypisywane filmowi; panel nie dodaje, nie edytuje ani nie usuwa pozycji słownika. Administrator z uprawnieniami seansu dodaje i zmienia seanse. Rezerwację można przeglądać i anulować; anulowany rekord zostaje w bazie. Przy kolejnych uruchomieniach aktywuj środowisko `.venv`, upewnij się, że PostgreSQL działa, i wykonaj `python manage.py runserver`.
 
 ## Testy
@@ -98,7 +100,7 @@ Testy uruchamiaj w aktywnym środowisku, w katalogu z `manage.py`, przy działaj
 python manage.py test
 ~~~
 
-Obecny zestaw sprawdza modele katalogu, seansu i rezerwacji, walidację obrazów oraz panele katalogu, seansów i rezerwacji w Django Admin.
+Testy stron katalogu w `catalog/test_views.py` sprawdzają m.in. media, archiwum, przyszłe seanse i liczbę zapytań ORM. Pozostałe testy obejmują m.in. modele katalogu, seansu i rezerwacji, walidację obrazów oraz panele katalogu, seansów i rezerwacji w Django Admin.
 
 ## Pliki multimedialne
 

@@ -13,7 +13,7 @@
       background: #fff;
     }
     header, main {
-      width: min(40rem, calc(100% - 2rem));
+      width: min(60rem, calc(100% - 2rem));
       margin-inline: auto;
     }
     header {
@@ -46,6 +46,32 @@
     }
     .help, .errorlist, .messages { font-weight: 400; }
     .errorlist { color: #8a1f1f; }
+    .do-repertuaru {
+      display: inline-block;
+      padding: 0.6rem 1.25rem;
+      border-radius: 0.25rem;
+      background: #243e60;
+      color: white;
+      font-weight: 600;
+    }
+    .opis-filmu { display: grid; gap: 1.25rem; }
+    main { overflow-wrap: anywhere; }
+    .plakat { width: 14rem; max-width: 100%; height: auto; align-self: start; }
+    .osoby, .seanse { list-style: none; padding: 0; }
+    .osoby { display: flex; flex-wrap: wrap; gap: 1rem; }
+    .osoby li { width: 8rem; }
+    .osoby img { display: block; object-fit: cover; }
+    .seanse li {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 1.5rem;
+      padding-block: 0.65rem;
+      border-top: 1px solid #c9cdd2;
+    }
+    @media (min-width: 42rem) {
+      .opis-filmu { grid-template-columns: 14rem minmax(0, 1fr); }
+      .opis-filmu p:first-child { margin-top: 0; }
+    }
     :focus-visible {
       outline: 3px solid #1d4e89;
       outline-offset: 2px;
@@ -56,6 +82,9 @@
   <header>
     <p>KinoMania</p>
     <nav>
+      <a href="{% url 'catalog:strona_glowna' %}">Strona główna</a>
+      {# K11 zastąpi stałą ścieżkę tagiem url. #}
+      <a href="/repertuar/">Repertuar</a>
       {% if user.is_authenticated %}
         <form method="post" action="{% url 'accounts:logout' %}">
           {% csrf_token %}
