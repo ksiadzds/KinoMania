@@ -109,8 +109,8 @@ class RejestracjaTests(TestCase):
             follow=True,
         )
         self.assertEqual(logowanie.status_code, 200)
-        self.assertContains(logowanie, "Zalogowano jako")
-        self.assertContains(logowanie, "nowa-osoba")
+        self.assertRedirects(logowanie, reverse("catalog:strona_glowna"))
+        self.assertContains(logowanie, "Wyloguj")
         self.assertEqual(logowanie.wsgi_request.user.pk, konto.pk)
 
     def test_zajeta_nazwa_uzytkownika_zostawia_liczbe_kont(self):
@@ -183,7 +183,7 @@ class LogowanieTests(TestCase):
                     {"username": konto.username, "password": HASLO},
                 )
                 self.assertEqual(logowanie.status_code, 302)
-                self.assertEqual(logowanie.url, reverse("accounts:login"))
+                self.assertEqual(logowanie.url, reverse("catalog:strona_glowna"))
                 stan = klient.get(reverse("accounts:login"))
                 self.assertEqual(stan.status_code, 200)
                 self.assertEqual(stan.wsgi_request.user.pk, konto.pk)
@@ -282,7 +282,7 @@ class PowrotPrzezNextTests(TestCase):
         self.assertTrue(docelowy.wsgi_request.user.is_authenticated)
         self.assertEqual(docelowy.wsgi_request.user.get_username(), "anna")
 
-    def test_brak_next_zostawia_na_stronie_logowania_ze_stanem_sesji(self):
+    def test_brak_next_prowadzi_na_strone_glowna_ze_stanem_sesji(self):
         utworz_konto("anna")
         klient = Client()
 
@@ -292,10 +292,10 @@ class PowrotPrzezNextTests(TestCase):
             follow=True,
         )
 
-        self.assertEqual(odpowiedz.redirect_chain, [(reverse("accounts:login"), 302)])
+        self.assertEqual(odpowiedz.redirect_chain, [(reverse("catalog:strona_glowna"), 302)])
         self.assertEqual(odpowiedz.status_code, 200)
-        self.assertContains(odpowiedz, "Zalogowano jako")
-        self.assertContains(odpowiedz, "anna")
+        self.assertContains(odpowiedz, "Wyloguj")
+        self.assertEqual(odpowiedz.wsgi_request.user.get_username(), "anna")
         self.assertNotContains(odpowiedz, 'name="password"')
 
     def test_zewnetrzny_cel_i_obcy_host_nie_opuszczaja_serwisu(self):
@@ -314,11 +314,11 @@ class PowrotPrzezNextTests(TestCase):
                 )
                 self.assertEqual(
                     odpowiedz.redirect_chain,
-                    [(reverse("accounts:login"), 302)],
+                    [(reverse("catalog:strona_glowna"), 302)],
                 )
                 self.assertEqual(odpowiedz.status_code, 200)
-                self.assertContains(odpowiedz, "Zalogowano jako")
-                self.assertContains(odpowiedz, "anna")
+                self.assertContains(odpowiedz, "Wyloguj")
+                self.assertEqual(odpowiedz.wsgi_request.user.get_username(), "anna")
                 self.assertNotContains(odpowiedz, "evil.example")
 
 
@@ -426,7 +426,7 @@ class CsrfIWylogowanieTests(TestCase):
 class SzablonyINawigacjaTests(TestCase):
     def test_ustawienia_i_trasy_kont_zostawiaja_admina(self):
         self.assertEqual(settings.LOGIN_URL, "accounts:login")
-        self.assertEqual(settings.LOGIN_REDIRECT_URL, "accounts:login")
+        self.assertEqual(settings.LOGIN_REDIRECT_URL, "catalog:strona_glowna")
         self.assertEqual(reverse("accounts:register"), "/konto/rejestracja/")
         self.assertEqual(reverse("accounts:login"), "/konto/logowanie/")
         self.assertEqual(reverse("accounts:logout"), "/konto/wylogowanie/")

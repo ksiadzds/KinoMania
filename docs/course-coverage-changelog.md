@@ -506,8 +506,44 @@ Etap A zaakceptowano wcześniej (commit d860e8c). Etapy B–D (harmonogram, arch
 
 ## K10 — Strona główna, film i nawigacja
 
-**Status:** czeka na realizację  
-**Data:** -
+**Status** — zaakceptowany.
+
+**Data** — 2026-11-18.
+
+### Zmiany i pliki
+
+- `catalog/urls.py`, `catalog/views.py`, `config/urls.py` udostępniają stronę główną i szczegóły filmu spoza archiwum. Widok pobiera relacje katalogu oraz przyszłe seanse posortowane po czasie. Korzysta ze wspólnych funkcji zajętości i formatowania cen.
+- `catalog/templates/catalog/strona_glowna.html`, `film.html` i `osoby.html` prezentują kino, dane filmu, portrety, opcjonalny zwiastun i pokazy z salą, czasem warszawskim, ceną i oznaczeniem pełnego seansu. Brak pliku uruchamia wspólną grafikę zastępczą.
+- `templates/base.html` zawiera wspólną nawigację. W `config/settings.py` domyślny cel logowania wskazuje `/`. Bezpieczny `next` nadal ma pierwszeństwo.
+- `catalog/test_views.py` zawiera siedem testów K10. `accounts/tests.py` i `accounts/test_urls.py` uwzględniają nowy cel i nawigację. Instrukcje sprawdzenia stron są w `README.md` i `docs/project-guide.md`.
+
+### Weryfikacja
+
+| Polecenie | Wynik na Django 6.1.3 i PostgreSQL 17.11 |
+|---|---|
+| `python manage.py check` | 0 problemów |
+| `python manage.py makemigrations --check --dry-run` | Brak zmian |
+| `python manage.py test catalog accounts -v 2` | 70/70 |
+| `python manage.py test -v 1` | 184/184 |
+
+W Chromium przy szerokościach 360 i 1280 px sprawdzono stronę główną, szczegóły filmu i logowanie. Nawigacja była widoczna, obrazy filmu wczytały się, a układ mieścił się w szerokości ekranu.
+
+Gość otwierający stronę filmu generuje pięć zapytań zarówno przy jednym, jak i pięciu aktorach, reżyserach i seansach. Test seansów obejmuje dokładną granicę rozpoczęcia, zmianę daty po przeliczeniu UTC na czas warszawski i anulowaną rezerwację. Archiwalny film zwraca 404 dla wszystkich czterech ról.
+
+### Pokrycie materiałami kursu
+
+| Kategoria | Mechanizm i miejsce w kodzie | Odniesienie |
+|---|---|---|
+| A | Renderowanie stron i szablony Django w `catalog/views.py` i `catalog/templates/catalog/`. | L20, s. 10–13 i L21, s. 8 |
+| A | Użycie wspólnej grafiki zastępczej przez tag `static` w `catalog/templates/catalog/film.html`. | Wpis mapy „Szablony Django, formularze, CSRF i pliki statyczne”, L20, s. 10–13 i L21, s. 8 |
+| A | Filtrowanie QuerySet po archiwizacji i czasie rozpoczęcia w `catalog/views.py`. | L20, s. 12–13 i L21, s. 3 |
+| B | Zastosowanie QuerySet do pobrania relacji filmu i obliczenia zajętości grupy seansów w `catalog/views.py`. | Rozszerzenie filtrowania QuerySet z L20, s. 12–13 i L21, s. 3 |
+| D | Pomiar zapytań przez `assertNumQueries` w `catalog/test_views.py`. | Wskazane wpisy mapy nie dokumentują tej asercji. |
+
+### Baza wiedzy
+
+- **L20 — Django - Widoki, Modele i Szablony, s. 10–13 oraz L21, s. 8.** Kotwica „Szablony i formularze Django” odpowiada renderowaniu strony filmu i odziedziczonej nawigacji. Formularz wylogowania w tej nawigacji zachowuje `{% csrf_token %}`.
+- **L20, s. 12–13 oraz L21, s. 3.** Kotwica „filtrowanie QuerySet” odpowiada doborowi dostępnego filmu i przyszłych seansów w `catalog/views.py`.
 
 ---
 

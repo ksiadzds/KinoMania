@@ -1,0 +1,13 @@
+{% if osoby %}
+  <ul class="osoby">
+    {% for osoba in osoby %}
+      <li>
+        <img src="{% if osoba.zdjecie %}{{ osoba.zdjecie.url }}{% else %}{{ zastepcza }}{% endif %}"
+             alt="Zdjęcie — {{ osoba.imie_nazwisko }}" width="80" height="80">
+        {{ osoba.imie_nazwisko }}
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>{{ brak }}</p>
+{% endif %}
