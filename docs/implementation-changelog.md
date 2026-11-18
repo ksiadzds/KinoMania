@@ -198,8 +198,7 @@ Pominięte: rezerwacje, liczenie wolnych miejsc, Admin, seed, HTML i API. Należ
 **Data akceptacji:** 2026-11-16
 **Branch:** `feat/K03-reservation-model`
 **Wersja:** `v0.4.0`
-
-Tag Git o tym numerze powstanie na scalonym commicie `main`. Linia **Tag:** zostanie dopisana po jego utworzeniu.
+**Tag:** `v0.4.0` wskazuje `898192c`, commit scalenia PR #4 do `main`.
 
 ### Co działa
 
