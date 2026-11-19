@@ -1,6 +1,6 @@
 # KinoMania
 
-KinoMania to aplikacja Django do przeglądania repertuaru kina i rezerwowania miejsc na seanse. Obecnie projekt zawiera konfigurację Django z PostgreSQL, modele katalogu (film, aktor, reżyser i gatunek), model seansu, panel administracyjny, lokalne pliki multimedialne oraz publiczną stronę repertuaru.
+KinoMania to aplikacja Django do przeglądania repertuaru kina i rezerwowania miejsc na seanse. Obecnie projekt zawiera konfigurację Django z PostgreSQL, modele katalogu (film, aktor, reżyser i gatunek), model seansu, panel administracyjny, lokalne pliki multimedialne, publiczną stronę repertuaru oraz formularz i potwierdzenie rezerwacji.
 
 ## Wersje użyte w projekcie
 
@@ -99,6 +99,8 @@ python manage.py runserver
 
 Otwórz [stronę główną kina](http://127.0.0.1:8000/). Pod adresem `/filmy/<id>/` znajdziesz szczegóły filmu spoza archiwum, obsadę i przyszłe seanse z godziną, salą i ceną. Użyj ID filmu z panelu administracyjnego. Odnośnik „Repertuar” w nawigacji i na stronie głównej prowadzi pod `/repertuar/`. Sprawdź filtry, przejście na kolejną stronę oraz datę spoza lat 1900–2999, na przykład `?date=9999-12-31`: strona zostaje przy błędzie pola i nie pokazuje listy.
 
+Na stronie filmu przyszły seans z wolnymi miejscami ma odnośnik „Zarezerwuj” prowadzący na `/rezerwacje/seans/<id>/`. Gość jest kierowany do logowania i po zalogowaniu wraca do tego formularza. Po wysłaniu poprawnej liczby miejsc potwierdzenie jest pod `/rezerwacje/<pk>/potwierdzenie/` i pokazuje salę, godzinę w czasie warszawskim, liczbę miejsc i kwotę (`Free` przy cenie zero). Pełny seans nie ma odnośnika.
+
 Otwórz [panel administracyjny Django](http://127.0.0.1:8000/admin/) i zaloguj się utworzonym kontem. Strony konta: [rejestracja](http://127.0.0.1:8000/konto/rejestracja/), [logowanie](http://127.0.0.1:8000/konto/logowanie/) i wylogowanie formularzem POST pod adresem `http://127.0.0.1:8000/konto/wylogowanie/`. Administrator z uprawnieniami katalogu oraz superuser dodają i zmieniają filmy, aktorów, reżyserów, plakaty filmowe i zdjęcia. Gatunki pochodzą ze stałego słownika i są tylko przypisywane filmowi; panel nie dodaje, nie edytuje ani nie usuwa pozycji słownika. Administrator z uprawnieniami seansu dodaje i zmienia seanse. Rezerwację można przeglądać i anulować; anulowany rekord zostaje w bazie. Przy kolejnych uruchomieniach aktywuj środowisko `.venv`, upewnij się, że PostgreSQL działa, i wykonaj `python manage.py runserver`.
 
 ## Testy
@@ -109,7 +111,7 @@ Testy uruchamiaj w aktywnym środowisku, w katalogu z `manage.py`, przy działaj
 python manage.py test
 ~~~
 
-Testy generatora danych w `catalog/test_seed.py` sprawdzają m.in. idempotencję, progi paginacji, sale, archiwum i plakaty. Testy stron katalogu w `catalog/test_views.py` sprawdzają m.in. media, archiwum, przyszłe seanse i liczbę zapytań ORM. Pozostałe testy obejmują m.in. modele katalogu, seansu i rezerwacji, walidację obrazów oraz panele katalogu, seansów i rezerwacji w Django Admin.
+Testy generatora danych w `catalog/test_seed.py` sprawdzają m.in. idempotencję, progi paginacji, sale, archiwum i plakaty. Testy stron katalogu w `catalog/test_views.py` sprawdzają m.in. media, archiwum, przyszłe seanse i liczbę zapytań ORM. Testy widoków rezerwacji są w `reservations/test_views.py`. Pozostałe testy obejmują m.in. modele katalogu, seansu i rezerwacji, walidację obrazów oraz panele katalogu, seansów i rezerwacji w Django Admin.
 
 ## Pliki multimedialne
 

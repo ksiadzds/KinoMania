@@ -32,9 +32,13 @@ Administrator korzysta z tego samego konta na stronach kina i w Django Admin. Na
 - Po udanej rezerwacji użytkownik widzi potwierdzenie, a później może znaleźć rezerwację na stronie „Moje rezerwacje”.
 - Użytkownik nie anuluje rezerwacji. Anulowanie wykonuje uprawniony administrator w Django Admin.
 
+Przyjęte w K13: potwierdzenie jest osobną stroną pod `/rezerwacje/<pk>/potwierdzenie/`, otwieraną przekierowaniem po udanym zapisie. Seans rozpoczęty i seans pełny są stronami ze statusem 200, bez formularza. Na stronie filmu pełny seans nie pokazuje odnośnika „Zarezerwuj”.
+
 ## 4. Repertuar i stany interfejsu
 
 Film.czy_archiwum ma domyślnie False. Archiwizacja jest możliwa tylko bez trwających i przyszłych seansów, zachowuje historię i może być cofnięta. Nowy pokaz wymaga przywrócenia filmu. Publiczne listy i wyszukiwanie HTML/API zawsze wykluczają archiwum, także dla administratora i daty przeszłej. Szczegóły filmu oraz API seansu archiwalnego filmu zwracają 404. Właściciel nadal widzi swoją rezerwację z tytułem i terminem.
+
+Przyjęte w K13: cudze potwierdzenie oraz formularz seansu filmu archiwalnego zwracają 404. Właściciel nadal widzi swoje potwierdzenie po archiwizacji filmu.
 
 Numer sali jest widoczny przy godzinie seansu, na potwierdzeniu i we własnych rezerwacjach. Filtr gatunku wybiera jedną pozycję ze stałego słownika, pokazuje nazwę i wysyła ID. Kilka pokazów filmu tworzy jedną kartę filmu w paginacji.
 

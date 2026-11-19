@@ -1,7 +1,7 @@
 # KinoMania — changelog pokrycia materiałami kursu
 
-**Postęp:** 14/20 przyrostów ukończonych — **70%**
-`██████████████░░░░░░` 70%
+**Postęp:** 15/20 przyrostów ukończonych — **75%**
+`███████████████░░░░░` 75%
 
 **Legenda pokrycia**
 
@@ -657,8 +657,51 @@ L18, s. 21–24, i L29, s. 13. Kotwica mapy: „Transakcje, blokowanie rekordu i
 
 ## K13 — Formularz i potwierdzenie rezerwacji
 
-**Status:** czeka na realizację  
-**Data:** -
+**Status:** zaakceptowany
+**Data:** 2026-11-19
+
+### Zmiany i pliki
+
+- `reservations/urls.py` i `config/urls.py` udostępniają `/rezerwacje/seans/<id>/` (`reservations:rezerwuj`) oraz `/rezerwacje/<pk>/potwierdzenie/` (`reservations:potwierdzenie`).
+- `reservations/forms.py` ma jedno pole `ilosc_miejsc`. Formularz zamienia tekst na `int` z zakresu kolumny i nie sprawdza dostępności ani czasu seansu.
+- `reservations/views.py` chroni oba widoki przez `login_required`. Zapis woła wyłącznie `zarezerwuj` z K12. Po błędzie strona pokazuje aktualny stan seansu. Sukces robi przekierowanie na potwierdzenie. Potwierdzenie czyta tylko rezerwację `request.user`, także po archiwizacji filmu.
+- `reservations/templates/reservations/rezerwuj.html` i `potwierdzenie.html` rozszerzają `base.html`. Termin jest w `Europe/Warsaw`, kwota pochodzi z `formatuj_kwote`, a formularz ma `{% csrf_token %}`.
+- `catalog/templates/catalog/film.html` prowadzi „Zarezerwuj” do formularza przy przyszłym seansie z wolnymi miejscami. Pełny seans zostaje przy etykiecie bez odnośnika. Karty repertuaru bez zmian.
+- `reservations/test_views.py` ma 22 testy widoków. `catalog/test_views.py` uwzględnia odnośnik na stronie filmu.
+
+### Weryfikacja
+
+| Polecenie | Wynik na Django 6.1.3 i PostgreSQL |
+|---|---|
+| `python manage.py test reservations catalog.test_views -v 1` | 67/67 OK w 17,597 s |
+| `python manage.py check` | 0 problemów |
+| `python manage.py makemigrations --check --dry-run` | Brak zmian |
+| `python manage.py test reservations catalog -v 1` | 130/130 OK w 39,576 s |
+| `python manage.py test -v 1` | 236/236 OK w 59,827 s |
+
+Do istniejących 214 testów doszło 22. Po poprawce z przeglądu ponowiono testy widoków rezerwacji i katalogu oraz pełny zestaw. `git diff --check` nie zgłosił błędów białych znaków. Modeli ani migracji nie zmieniano. Serwer deweloperski i `seed_db` nie były uruchamiane.
+
+Skrajne liczby miejsc (0, ujemna, pusta, nieliczbowa, ułamkowa, większa niż kolumna `integer`, powtórzony parametr POST) dają 200 i nie tworzą rezerwacji. Nieistniejący oraz skrajny identyfikator dają 404, a seans rozpoczęty dokładnie o bieżącej chwili pokazuje stronę bez formularza. Żaden z tych przypadków nie daje odpowiedzi 500.
+
+### Pokrycie materiałami kursu
+
+| Kategoria | Mechanizm i miejsce w kodzie | Odniesienie |
+|---|---|---|
+| A | `login_required` na formularzu i potwierdzeniu w `reservations/views.py`. Powrót gościa używa istniejącego logowania i parametru `next`. | L24, s. 2–8 |
+| A | Formularz liczby miejsc, szablony rezerwacji i `{% csrf_token %}` w `reservations/forms.py` oraz `reservations/templates/reservations/`. | L20, s. 10–13 i L21, s. 8 |
+| A | QuerySet seansu wyklucza film archiwalny w `reservations/views.py`. | L20, s. 12–13 i L21, s. 3 |
+| B | `select_related` filmu przy formularzu i potwierdzeniu w `reservations/views.py`. | L18, s. 14–15 |
+| B | Prezentacja terminu w `{% timezone "Europe/Warsaw" %}` w szablonach rezerwacji i w `aria-label` odnośnika na stronie filmu. | Projekt L28, s. 10 |
+| C | `django.test.TestCase` i klient Django w `reservations/test_views.py`. | Brak przykładu w lekcjach 1–34 |
+| C | `aria-label` odnośnika „Zarezerwuj” w `catalog/templates/catalog/film.html`. | Responsywność i dostępność: brak pokrycia w lekcjach 1–34 |
+| D | `messages.success` po zapisie w `reservations/views.py`. | Wskazane wpisy mapy nie dokumentują Django Messages. |
+
+### Baza wiedzy
+
+- **L24, s. 2–8.** Kotwica „`UserCreationForm`, `LoginView`, `LogoutView`, sesja i `login_required`.” Oba widoki rezerwacji mają `login_required`. Gość dostaje adres logowania z `next` i po zalogowaniu wraca do formularza tego samego seansu.
+- **L20, s. 10–13 oraz L21, s. 8.** Kotwica „Szablony i formularze Django, `{% csrf_token %}`, filtrowanie QuerySet i paginacja.” Szablony rozszerzają bazę, formularz POST ma token CSRF, a widok odrzuca seans filmu archiwalnego filtrem QuerySet.
+- **L18, s. 14–15.** Kotwica „Problem N+1 i ładowanie powiązanych danych.” `select_related("film")` oraz `select_related("seans__film")` pobierają tytuł razem z seansem albo rezerwacją.
+- **Projekt L28, s. 10.** Mapa: praca z datą i czasem jest kategorią A, a reguła strefy `Europe/Warsaw` jest rozszerzeniem B. Szablony pokazują godzinę seansu w tej strefie, także gdy zapis w bazie jest w UTC.
 
 ---
 

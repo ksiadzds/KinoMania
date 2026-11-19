@@ -687,7 +687,7 @@ PR [#12](https://github.com/ksiadzds/KinoMania/pull/12) scalono do `main` w comm
 - Gość i zalogowany widz mają dostęp do strony głównej pod `/` i szczegółów filmu pod `/filmy/<id>/`. Dla archiwalnego filmu wszystkie role otrzymują 404.
 - Szczegóły zawierają plakat, opis, datę premiery, czas trwania, gatunki, obsadę, reżyserów i opcjonalny zwiastun. W razie braku plakatu lub portretu szablon pobiera wspólną grafikę zastępczą.
 - Przyszłe seanse filmu są uporządkowane po godzinie. Widz widzi datę i czas w Warszawie, salę, cenę i informację o pełnym seansie. Anulowane rezerwacje zwalniają miejsca.
-- Wspólna nawigacja prowadzi na stronę główną i pod `/repertuar/`. Działający widok repertuaru dostarczył K11, a rezerwację przy seansie dostarczy K13. Po logowaniu użytkownik trafia na stronę główną albo pod bezpieczny adres z `next`.
+- Wspólna nawigacja prowadzi na stronę główną i pod `/repertuar/`. Działający widok repertuaru dostarczył K11, a odnośnik rezerwacji przy wolnym seansie dostarczył K13. Po logowaniu użytkownik trafia na stronę główną albo pod bezpieczny adres z `next`.
 
 ### Pliki i weryfikacja
 
@@ -748,4 +748,29 @@ Faker i własna komenda Django mają kategorię A (L22, s. 6–7). Szczegóły z
 ### Pokrycie kursu
 
 Szablony, formularz GET, filtrowanie QuerySet i paginacja mają kategorię A. Szczegóły zawiera [wpis K11](course-coverage-changelog.md#k11--html-owy-repertuar).
+
+## K13 — Formularz i potwierdzenie rezerwacji
+
+**Data akceptacji:** 2026-11-19
+**Wersja:** `v0.15.0`
+**Branch:** `feat/K13-reservation-form`
+**Status:** ukończony i zaakceptowany
+**Implementacja:** `6c167bc`, `2af1a6d` i `6598765` na branchu `feat/K13-reservation-form`.
+
+### Co działa
+
+- Zalogowany użytkownik, także konto z `is_staff` i superuser, rezerwuje miejsca dla siebie ze strony filmu. Odnośnik „Zarezerwuj” jest przy przyszłym seansie z wolnymi miejscami i prowadzi na `/rezerwacje/seans/<id>/`. Pełny seans zostaje przy etykiecie „Brak wolnych miejsc”, bez odnośnika. Karty repertuaru nie mają akcji rezerwacji.
+- Gość trafia na `/konto/logowanie/?next=...` i po zalogowaniu wraca do formularza tego samego seansu. POST gościa nie tworzy rezerwacji. Właścicielem zapisu jest zawsze `request.user`.
+- Formularz przyjmuje dodatnią liczbę całkowitą mieszczącą się w kolumnie. Błędna liczba zostaje błędem pola. Zapis woła wyłącznie `zarezerwuj`. Po sukcesie jest przekierowanie na `/rezerwacje/<pk>/potwierdzenie/` z komunikatem „Rezerwacja potwierdzona.” Odświeżenie potwierdzenia nie tworzy drugiej rezerwacji. Dwa poprawne POST-y dają dwie rezerwacje.
+- Seans rozpoczęty, także dokładnie o bieżącej chwili, oraz seans pełny pokazują komunikat i odnośnik do filmu, bez formularza, ze statusem 200. Brak seansu i seans filmu archiwalnego dają 404.
+- Potwierdzenie pokazuje tytuł, termin w `Europe/Warsaw`, salę, liczbę miejsc, status i kwotę z aktualnej ceny seansu, w tym `Free` dla zera. Cudze potwierdzenie daje 404 także administratorowi i superuserowi. Po archiwizacji filmu właściciel nadal widzi swoje potwierdzenie.
+
+### Pliki i weryfikacja
+
+- Implementacja: `reservations/views.py`, `reservations/forms.py`, `reservations/urls.py`, `reservations/templates/reservations/`, trasa w `config/urls.py` oraz odnośnik w `catalog/templates/catalog/film.html`. Testy: `reservations/test_views.py` (22) i uzupełnione asercje w `catalog/test_views.py`.
+- Przy odbiorze na PostgreSQL 17.11 pełny zestaw przeszedł 236/236 w 59,827 s (214 na `main` oraz 22 nowe). Po poprawce z przeglądu `python manage.py test reservations catalog` przeszedł 130/130. Check i kontrola migracji nie wykazały problemów. `runserver` i `seed_db` nie były uruchamiane.
+
+### Pokrycie kursu
+
+`login_required`, formularz z `{% csrf_token %}` i filtrowanie QuerySet mają kategorię A. Szczegóły zawiera [wpis K13](course-coverage-changelog.md#k13--formularz-i-potwierdzenie-rezerwacji).
 
