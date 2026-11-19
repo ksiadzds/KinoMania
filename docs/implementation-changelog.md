@@ -775,3 +775,30 @@ Szablony, formularz GET, filtrowanie QuerySet i paginacja mają kategorię A. Sz
 
 `login_required`, formularz z `{% csrf_token %}` i filtrowanie QuerySet mają kategorię A. Szczegóły zawiera [wpis K13](course-coverage-changelog.md#k13--formularz-i-potwierdzenie-rezerwacji).
 
+## K14 — Moje rezerwacje
+
+**Data akceptacji:** 2026-11-19
+**Wersja:** `v0.16.0`
+**Branch:** `feat/K14-my-reservations`
+**Status:** ukończony i zaakceptowany
+**Implementacja:** `fe7d646` i `d94de52` na branchu `feat/K14-my-reservations`.
+
+### Co działa
+
+- Zalogowany użytkownik, także administrator i superuser, otwiera `/konto/rezerwacje/` (`accounts:moje_rezerwacje`). Odnośnik „Moje rezerwacje” jest w nawigacji, przed wylogowaniem, oraz na potwierdzeniu rezerwacji. Gość trafia na `/konto/logowanie/?next=/konto/rezerwacje/`.
+- Lista zawiera wyłącznie rezerwacje `request.user`, obu statusów, także po późniejszej archiwizacji filmu. Nie ma paginacji i parametr GET jej nie zmienia. Najnowsza rezerwacja jest na górze (`czas_utworzenia`, potem `pk`). Pusta lista pokazuje „Nie masz jeszcze rezerwacji.” i odnośnik do repertuaru.
+- Wiersz pokazuje tytuł, termin seansu i datę rezerwacji w `Europe/Warsaw`, salę, liczbę miejsc, status i kwotę z aktualnej ceny (`Free` albo format `24,99 zł`). Tytuł filmu spoza archiwum prowadzi do strony filmu. Tytuł filmu archiwalnego jest zwykłym tekstem. Strona nie ma przycisku anulowania.
+- Widok przyjmuje tylko GET i HEAD. POST, PUT, PATCH i DELETE zwracają 405 także przy włączonym sprawdzaniu CSRF, bo widok ma `@csrf_exempt`. Komentarz nad dekoratorem mówi, że dodanie metody POST wymaga usunięcia tego zwolnienia.
+- `Rezerwacja.czas_utworzenia` jest ustawiane przy pierwszym zapisie (`auto_now_add`). Migracja `reservations.0003` nadaje istniejącym wierszom czas wykonania migracji i zdejmuje wartość domyślną (`preserve_default=False`). Starsze rezerwacje mają więc datę przybliżoną. Indeksu nie dodano. Zapis rezerwacji z K12 nie był zmieniany.
+- Listy Admina filmu, aktora, reżysera, seansu i rezerwacji pokazują 10 pozycji na stronie. Lista rezerwacji w Adminie ma kolumnę `czas_utworzenia`. Anulowanie w Adminie bez zmian.
+
+### Pliki i weryfikacja
+
+- Implementacja: `accounts/views.py`, `accounts/urls.py`, `accounts/templates/accounts/moje_rezerwacje.html`, `templates/base.html`, `reservations/templates/reservations/potwierdzenie.html`, `reservations/models.py`, `reservations/migrations/0003_rezerwacja_czas_utworzenia.py`, `reservations/admin.py`, `catalog/admin.py`, `repertoire/admin.py`.
+- Testy: `accounts/test_rezerwacje.py` (16), `reservations/test_admin_stronicowanie.py` (2) oraz pole i migracja w `reservations/tests.py` (2). Uzupełnione asercje: `reservations/test_views.py` i `repertoire/test_views.py`.
+- Przy odbiorze na PostgreSQL 17.11 pełny zestaw przeszedł 256/256 w 65,721 s (236 na `main` po K13 oraz 20 nowych). `python manage.py test accounts reservations` przeszedł 92/92 w 27,800 s. Check i kontrola migracji nie wykazały problemów. `runserver` i `seed_db` nie były uruchamiane. Baza `kinomania` nie była migrowana.
+
+### Pokrycie kursu
+
+`login_required`, szablon listy, filtrowanie QuerySet i pole z migracją mają kategorię A. Szczegóły zawiera [wpis K14](course-coverage-changelog.md#k14--moje-rezerwacje).
+

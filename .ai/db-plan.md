@@ -25,9 +25,10 @@ Relacje `Film–Aktor`, `Film–Rezyser` i `Film–Gatunek` są typu ManyToMany.
 
 ### `reservations`
 
-- **`Rezerwacja`** — seans, użytkownik, liczba miejsc i status.
+- **`Rezerwacja`** — seans, użytkownik, liczba miejsc, status i `czas_utworzenia`.
 - Rezerwacja należy do jednego seansu i jednego użytkownika; seans i użytkownik mogą mieć wiele rezerwacji.
 - Model nie przechowuje kopii ceny. Kwota jest obliczana z aktualnej ceny seansu i liczby miejsc.
+- `czas_utworzenia` jest czasem utworzenia rezerwacji i jest ustawiane automatycznie przy pierwszym zapisie (decyzja z 19 listopada 2026). Starsze rekordy dostają datę z migracji `reservations.0003`. Indeksu na tym polu nie ma.
 
 ### `accounts` i Django Auth
 
@@ -46,6 +47,7 @@ PRD określa poniższe wymagania:
 | `Seans.cena_grosze` | Liczba całkowita wyrażająca cenę w groszach. |
 | `Rezerwacja.ilosc_miejsc` | Dodatnia liczba całkowita. |
 | `Rezerwacja.status` | Jedna z wartości: `potwierdzona`, `anulowana`. |
+| `Rezerwacja.czas_utworzenia` | Czas utworzenia rezerwacji, ustawiany automatycznie. Starsze rekordy mają datę z migracji `reservations.0003`. |
 
 Film.opis jest wymagany. Seans.ilosc_miejsc wynosi co najmniej 1, cena_grosze co najmniej 0. Pozostałe długości tekstów dobrać podczas implementacji.
 
@@ -73,7 +75,7 @@ Film.opis jest wymagany. Seans.ilosc_miejsc wynosi co najmniej 1, cena_grosze co
 ### Rekomendacje do rozważenia podczas implementacji
 
 - Zastosować walidację serwerową i ograniczenia bazy tam, gdzie można bezpośrednio wyrazić niezmiennik, np. dodatniość liczby miejsc w rezerwacji.
-- Nie dodawać pól audytowych ani kopii danych, których PRD nie wymaga.
+- Nie dodawać pól audytowych ani kopii danych, których PRD nie wymaga. Wyjątkiem jest `Rezerwacja.czas_utworzenia`, dopisane do PRD §5 decyzją z 19 listopada 2026.
 
 ## 5. Indeksy
 

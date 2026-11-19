@@ -451,7 +451,7 @@ class PotwierdzenieTests(TestCase):
         self.assertContains(odpowiedz, "Kwota: 49,98 zł")
         self.assertContains(odpowiedz, f'href="{reverse("catalog:film", args=[self.film.pk])}"')
         self.assertContains(odpowiedz, f'href="{reverse("repertoire:repertuar")}"')
-        self.assertNotContains(odpowiedz, "Moje rezerwacje")
+        self.assertContains(odpowiedz, "Moje rezerwacje", count=2)
 
         self.seans.cena_grosze = 1000
         self.seans.save(update_fields=["cena_grosze"])

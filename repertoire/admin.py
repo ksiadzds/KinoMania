@@ -113,6 +113,7 @@ class SeansAdmin(admin.ModelAdmin):
         "zajete_miejsca",
         "cena",
     )
+    list_per_page = 10
     list_filter = ("film", "czas_rozpoczecia", "numer_sali")
     search_fields = ("film__tytul",)
     ordering = ("pk",)

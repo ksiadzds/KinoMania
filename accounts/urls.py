@@ -1,12 +1,13 @@
 from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
 
-from accounts.views import register
+from accounts.views import moje_rezerwacje, register
 
 app_name = "accounts"
 
 urlpatterns = [
     path("rejestracja/", register, name="register"),
+    path("rezerwacje/", moje_rezerwacje, name="moje_rezerwacje"),
     path(
         "logowanie/",
         LoginView.as_view(
