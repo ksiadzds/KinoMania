@@ -1,6 +1,6 @@
 # KinoMania
 
-KinoMania to aplikacja Django do przeglądania repertuaru kina i rezerwowania miejsc na seanse. Obecnie projekt zawiera konfigurację Django z PostgreSQL, modele katalogu (film, aktor, reżyser i gatunek), model seansu, panel administracyjny, lokalne pliki multimedialne, publiczną stronę repertuaru, formularz i potwierdzenie rezerwacji, stronę „Moje rezerwacje” oraz publiczną listę seansów API.
+KinoMania to aplikacja Django do przeglądania repertuaru kina i rezerwowania miejsc na seanse. Obecnie projekt zawiera konfigurację Django z PostgreSQL, modele katalogu (film, aktor, reżyser i gatunek), model seansu, panel administracyjny, lokalne pliki multimedialne, publiczną stronę repertuaru, formularz i potwierdzenie rezerwacji, stronę „Moje rezerwacje” oraz publiczne API seansów: listę, szczegóły jednego seansu, schemat OpenAPI i Swagger UI.
 
 ## Wersje użyte w projekcie
 
@@ -13,6 +13,7 @@ KinoMania to aplikacja Django do przeglądania repertuaru kina i rezerwowania mi
 | Pillow | 13.0.0 |
 | Faker | 40.54.0 |
 | Django REST Framework | 3.18.3 |
+| drf-spectacular | 0.30.0 |
 
 ## Uruchomienie lokalne
 
@@ -30,7 +31,7 @@ python -m pip install -r requirements.txt
 
 Na Windows w PowerShell środowisko aktywujesz poleceniem `.\.venv\Scripts\Activate.ps1`.
 
-Gdy w repozytorium zmieni się `requirements.txt`, powtórz `python -m pip install -r requirements.txt` w aktywnym środowisku. Po pobraniu zmian z listą API wykonaj to polecenie: lista zawiera Django REST Framework 3.18.3. Od modeli katalogu lista zawiera też Pillow, potrzebne przy `ImageField`.
+Gdy w repozytorium zmieni się `requirements.txt`, powtórz `python -m pip install -r requirements.txt` w aktywnym środowisku. Po pobraniu zmian z API wykonaj to polecenie: lista zawiera Django REST Framework 3.18.3 i `drf-spectacular` 0.30.0. Od modeli katalogu lista zawiera też Pillow, potrzebne przy `ImageField`.
 
 ### 2. Przygotuj bazę PostgreSQL
 
@@ -106,9 +107,13 @@ Zalogowany użytkownik otwiera „Moje rezerwacje” z nawigacji albo z potwierd
 
 Otwórz [panel administracyjny Django](http://127.0.0.1:8000/admin/) i zaloguj się utworzonym kontem. Strony konta: [rejestracja](http://127.0.0.1:8000/konto/rejestracja/), [logowanie](http://127.0.0.1:8000/konto/logowanie/) i wylogowanie formularzem POST pod adresem `http://127.0.0.1:8000/konto/wylogowanie/`. Administrator z uprawnieniami katalogu oraz superuser dodają i zmieniają filmy, aktorów, reżyserów, plakaty filmowe i zdjęcia. Gatunki pochodzą ze stałego słownika i są tylko przypisywane filmowi; panel nie dodaje, nie edytuje ani nie usuwa pozycji słownika. Administrator z uprawnieniami seansu dodaje i zmienia seanse. Rezerwację można przeglądać i anulować; anulowany rekord zostaje w bazie. Przy kolejnych uruchomieniach aktywuj środowisko `.venv`, upewnij się, że PostgreSQL działa, i wykonaj `python manage.py runserver`.
 
-### API listy seansów
+### API seansów
 
-Publiczny odczyt nie wymaga logowania. Adres to `GET /api/v1/screenings/`. Parametry: `date` (dzień `YYYY-MM-DD` w czasie warszawskim, lata 1900–2999), `search` (fragment tytułu), `genre` (jedno ID gatunku), `available_only` (`true` albo `false`), `min_duration_minutes`, `max_duration_minutes` i `page`. Nieznane parametry są ignorowane. Powtórzony znany parametr, zła wartość, znak NUL w `search` i więcej niż 1000 parametrów dają `400` w JSON z kodem `invalid_query`. Nagłówek `Accept` jest ignorowany, a odpowiedź zostaje JSON. Metoda inna niż GET daje `405`. Szczegółów jednego seansu i dokumentacji OpenAPI jeszcze nie ma.
+Publiczny odczyt nie wymaga logowania i przyjmuje tylko GET. Lista jest pod `GET /api/v1/screenings/`. Parametry: `date` (dzień `YYYY-MM-DD` w czasie warszawskim, lata 1900–2999), `search` (fragment tytułu), `genre` (jedno ID gatunku), `available_only` (`true` albo `false`), `min_duration_minutes`, `max_duration_minutes` i `page`. Nieznane parametry są ignorowane. Powtórzony znany parametr, zła wartość, znak NUL w `search` i więcej niż 1000 parametrów dają `400` w JSON z kodem `invalid_query`. Szczegóły jednego seansu są pod `GET /api/v1/screenings/{id}/`. Identyfikator to dodatnia liczba bez zer wiodących. Inna postać, brak seansu i film archiwalny dają `404` w JSON. Parametry zapytania w szczegółach są ignorowane. Na liście i w szczegółach nagłówek `Accept` jest ignorowany, a odpowiedź zostaje JSON. Metoda inna niż GET daje `405`.
+
+Pole `details` występuje wyłącznie w błędzie `invalid_query`, zawsze jako słownik. W `404`, `405` i `500` tego pola nie ma.
+
+Schemat OpenAPI jest pod `/api/schema/` (domyślnie YAML; JSON przy `Accept: application/vnd.oai.openapi+json`). Swagger UI jest pod `/api/docs/` i ładuje CSS oraz JS z CDN, więc przeglądarka potrzebuje internetu.
 
 ## Testy
 
@@ -118,7 +123,7 @@ Testy uruchamiaj w aktywnym środowisku, w katalogu z `manage.py`, przy działaj
 python manage.py test
 ~~~
 
-Testy generatora danych w `catalog/test_seed.py` sprawdzają m.in. idempotencję, progi paginacji, sale, archiwum i plakaty. Testy stron katalogu w `catalog/test_views.py` sprawdzają m.in. media, archiwum, przyszłe seanse i liczbę zapytań ORM. Testy widoków rezerwacji są w `reservations/test_views.py`. Lista własnych rezerwacji jest w `accounts/test_rezerwacje.py`. Lista API jest w `repertoire/test_api.py`. Pozostałe testy obejmują m.in. modele katalogu, seansu i rezerwacji, walidację obrazów oraz panele katalogu, seansów i rezerwacji w Django Admin.
+Testy generatora danych w `catalog/test_seed.py` sprawdzają m.in. idempotencję, progi paginacji, sale, archiwum i plakaty. Testy stron katalogu w `catalog/test_views.py` sprawdzają m.in. media, archiwum, przyszłe seanse i liczbę zapytań ORM. Testy widoków rezerwacji są w `reservations/test_views.py`. Lista własnych rezerwacji jest w `accounts/test_rezerwacje.py`. Lista API jest w `repertoire/test_api.py`, szczegóły seansu w `repertoire/test_api_szczegoly.py`, a schemat i Swagger w `repertoire/test_openapi.py`. Pozostałe testy obejmują m.in. modele katalogu, seansu i rezerwacji, walidację obrazów oraz panele katalogu, seansów i rezerwacji w Django Admin.
 
 ## Pliki multimedialne
 
