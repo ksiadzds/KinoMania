@@ -1,7 +1,7 @@
 # KinoMania — changelog pokrycia materiałami kursu
 
-**Postęp:** 18/20 przyrostów ukończonych — **90%**
-`██████████████████░░` 90%
+**Postęp:** 19/20 przyrostów ukończonych — **95%**
+`███████████████████░` 95%
 
 **Legenda pokrycia**
 
@@ -479,7 +479,7 @@ Etap A zaakceptowano wcześniej (commit d860e8c). Etapy B–D (harmonogram, arch
 
 ## K08 — Tryb resetu seedera
 
-**Status:** zrealizowany, czeka na akceptację
+**Status:** zaakceptowany
 **Data:** 2026-11-19
 
 ### Zmiany i pliki
@@ -511,7 +511,7 @@ Skrajne przypadki są w testach: reset pustej bazy, film archiwalny z seansem w 
 | A | Komenda dziedzicząca po `BaseCommand` z argumentami `--reset` i `--yes` w `catalog/management/commands/seed_db.py`. | L22, s. 6–7 |
 | A | `count()` i `delete()` w `usun_dane_domenowe()` w `catalog/seed.py`. | L19, s. 6 i 10; L20, s. 7 i 15; L22, s. 2–3 |
 | A | `transaction.atomic()` w `zresetuj_baze()` w `catalog/seed.py`. Ta sama transakcja bierze istniejącą blokadę harmonogramu. | L18, s. 21–24; `transaction.atomic` w L29, s. 13 |
-| A | Testy komendy resetu w `catalog/test_seed.py`. | Wymaganie wspólne L28, s. 8 |
+| A | Testy komendy resetu w `catalog/test_seed.py`. | Wymaganie wspólne L28, s. 8; przypomnienie L28, s. 15 |
 | C | `django.test.TestCase` i `TransactionTestCase` w `catalog/test_seed.py`. | Brak potwierdzonego przykładu w lekcjach 1–34 |
 | D | Wypisanie `connection.settings_dict["NAME"]` po resecie w `catalog/management/commands/seed_db.py`. | Mapa nie opisuje wypisywania nazwy bazy. |
 

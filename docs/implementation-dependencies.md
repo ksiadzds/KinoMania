@@ -2,7 +2,7 @@
 
 ## 1. Źródła i aktualizacja
 
-Źródłem zakresu i zależności jest [roadmapa](../.ai/implementation-roadmap.md). Status ukończenia potwierdza [changelog zaakceptowanych przyrostów](implementation-changelog.md). Dokument odzwierciedla PRD 1.1 i stan po akceptacji oraz scaleniu K06A (PR #10), K12 (PR #13), K09 (PR #12) i K06B (PR #11). Uwzględnia akceptację K10 w PR #15 i K07 w PR #16 z 18 listopada 2026, akceptację K11 w PR #18 z 19 listopada 2026, akceptację K13 z 19 listopada 2026 na branchu `feat/K13-reservation-form`, akceptację K14 z 19 listopada 2026 na branchu `feat/K14-my-reservations`, akceptację K15 z 19 listopada 2026 na branchu `feat/K15-screenings-list-api` oraz akceptację K16 z 19 listopada 2026 na branchu `feat/K16-screening-detail-openapi`.
+Źródłem zakresu i zależności jest [roadmapa](../.ai/implementation-roadmap.md). Status ukończenia potwierdza [changelog zaakceptowanych przyrostów](implementation-changelog.md). Dokument odzwierciedla PRD 1.1 i stan po akceptacji oraz scaleniu K06A (PR #10), K12 (PR #13), K09 (PR #12) i K06B (PR #11). Uwzględnia akceptację K10 w PR #15 i K07 w PR #16 z 18 listopada 2026, akceptację K11 w PR #18 z 19 listopada 2026, akceptację K13 z 19 listopada 2026 na branchu `feat/K13-reservation-form`, akceptację K14 z 19 listopada 2026 na branchu `feat/K14-my-reservations`, akceptację K15 z 19 listopada 2026 na branchu `feat/K15-screenings-list-api`, akceptację K16 z 19 listopada 2026 na branchu `feat/K16-screening-detail-openapi` oraz akceptację K08 z 19 listopada 2026 na branchu `feat/K08-seed-reset`.
 
 Przy zmianie zakresu, zależności, identyfikatorów lub statusu przyrostu aktualizować graf, macierz, uzasadnienia oraz listę gotowych zadań w tym samym PR. Po akceptacji i scaleniu przyrostu oznaczyć go jako ukończony i ponownie sprawdzić gotowość jego następców. Zasada obowiązuje w pracy nad kolejnymi przyrostami, a aktualizacja jest częścią ich przeglądu.
 
@@ -69,16 +69,15 @@ flowchart TD
     classDef done fill:#dcfce7,stroke:#15803d,color:#14532d
     classDef ready fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
     classDef pending fill:#f3f4f6,stroke:#9ca3af,color:#374151
-    class K00,K01,K02,K03,K04,K05,K06,K06A,K06B,K07,K09,K10,K11,K12,K13,K14,K15,K16 done
-    class K08 ready
-    class K17 pending
+    class K00,K01,K02,K03,K04,K05,K06,K06A,K06B,K07,K08,K09,K10,K11,K12,K13,K14,K15,K16 done
+    class K17 ready
 ```
 
 ## 3. Macierz zależności
 
 Wiersz wskazuje zadanie, a kolumna jego poprzednika. D oznacza zależność wymienioną w roadmapie, P zależność pośrednią wynikającą z łańcucha poprzedników, W kolejność pomocną do demonstracji, — brak wymaganej relacji, a · przecięcie zadania z samym sobą. Jeśli roadmapa wymienia także zależność wynikającą z łańcucha, komórka zachowuje D. W nie wpływa na gotowość rozpoczęcia.
 
-Macierz jest podzielona na dwa bloki kolumn dla czytelności. Oba bloki mają te same 20 wierszy. Symbol ✓ przy K06A, K06B, K07, K09, K10, K11, K12, K13, K14, K15 i K16 oznacza ukończenie i akceptację przyrostu.
+Macierz jest podzielona na dwa bloki kolumn dla czytelności. Oba bloki mają te same 20 wierszy. Symbol ✓ przy K06A, K06B, K07, K08, K09, K10, K11, K12, K13, K14, K15 i K16 oznacza ukończenie i akceptację przyrostu.
 
 ### Poprzednicy K00–K06B
 
@@ -94,7 +93,7 @@ Macierz jest podzielona na dwa bloki kolumn dla czytelności. Oba bloki mają te
 | K06A ✓ | P | D | — | — | D | D | — | · | — |
 | K06B ✓ | P | P | D | P | P | D | D | — | · |
 | K07 ✓ | P | P | P | D | P | P | P | D | D |
-| K08 | P | P | P | P | P | P | P | P | P |
+| K08 ✓ | P | P | P | P | P | P | P | P | P |
 | K09 ✓ | D | — | — | — | — | — | — | — | — |
 | K10 ✓ | P | P | P | P | P | P | P | D | D |
 | K11 ✓ | P | P | P | P | P | P | P | P | P |
@@ -107,7 +106,7 @@ Macierz jest podzielona na dwa bloki kolumn dla czytelności. Oba bloki mają te
 
 ### Poprzednicy K07–K17
 
-| Zadanie potrzebuje → | K07 ✓ | K08 | K09 ✓ | K10 ✓ | K11 ✓ | K12 ✓ | K13 ✓ | K14 ✓ | K15 ✓ | K16 ✓ | K17 |
+| Zadanie potrzebuje → | K07 ✓ | K08 ✓ | K09 ✓ | K10 ✓ | K11 ✓ | K12 ✓ | K13 ✓ | K14 ✓ | K15 ✓ | K16 ✓ | K17 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | K00 | — | — | — | — | — | — | — | — | — | — | — |
 | K01 | — | — | — | — | — | — | — | — | — | — | — |
@@ -119,7 +118,7 @@ Macierz jest podzielona na dwa bloki kolumn dla czytelności. Oba bloki mają te
 | K06A ✓ | — | — | — | — | — | — | — | — | — | — | — |
 | K06B ✓ | — | — | — | — | — | — | — | — | — | — | — |
 | K07 ✓ | · | — | — | — | — | — | — | — | — | — | — |
-| K08 | D | · | — | — | — | — | — | — | — | — | — |
+| K08 ✓ | D | · | — | — | — | — | — | — | — | — | — |
 | K09 ✓ | — | — | · | — | — | — | — | — | — | — | — |
 | K10 ✓ | — | — | D | · | — | — | — | — | — | — | — |
 | K11 ✓ | W | — | P | D | · | — | — | — | — | — | — |
@@ -143,7 +142,7 @@ Macierz jest podzielona na dwa bloki kolumn dla czytelności. Oba bloki mają te
 | K06A ✓ | K01, K04, K05 | Zmiana słownika, formularzy i opcjonalności plakatu wykorzystuje katalog oraz obsługę plików. |
 | K06B ✓ | K02, K05, K06 | Sale, archiwum i kwoty rozszerzają istniejące modele oraz formularze Admina, zachowując ochronę pojemności. |
 | K07 ✓ | K03, K06A, K06B | Generator potrzebuje rezerwacji, docelowego słownika, sal i reguł harmonogramu oraz archiwum. |
-| K08 | K07 | Reset wykorzystuje generator do odtworzenia zestawu. |
+| K08 ✓ | K07 | Reset wykorzystuje generator do odtworzenia zestawu. |
 | K09 ✓ | K00 | Django Auth i strony konta wymagają działającego projektu. |
 | K10 ✓ | K09, K06A, K06B | Strony korzystają z szablonu i stanu logowania, grafiki zastępczej, sal, archiwum oraz formatowania kwot. |
 | K11 ✓ | K10 | Repertuar używa szablonu, danych i odnośników do filmu. K07 dostarcza dane do demonstracji, testy mogą tworzyć własne. |
@@ -160,8 +159,8 @@ K00 wymaga repozytorium i zatwierdzonych instrukcji projektu. Numeracja przyrost
 
 | Status | Przyrosty |
 |---|---|
-| Ukończone i zaakceptowane | K00, K01, K02, K03, K04, K05, K06, K06A, K06B, K07, K09, K10, K11, K12, K13, K14, K15, K16 |
-| Nierozpoczęte ze spełnionymi zależnościami | K08 |
-| Nierozpoczęte oczekujące na poprzedników | K17 |
+| Ukończone i zaakceptowane | K00, K01, K02, K03, K04, K05, K06, K06A, K06B, K07, K08, K09, K10, K11, K12, K13, K14, K15, K16 |
+| Nierozpoczęte ze spełnionymi zależnościami | K17 |
+| Nierozpoczęte oczekujące na poprzedników | brak |
 
-Gotowość wynika z ukończenia wymaganych poprzedników. Praca równoległa wymaga osobnego sprawdzenia wspólnych plików, migracji, kontraktów i baz testowych. Akceptacja K16 z 19 listopada 2026 na branchu `feat/K16-screening-detail-openapi` zamyka szczegóły seansu i dokumentację OpenAPI. Gotowe do startu jest K08. Akceptacja K15 z 19 listopada 2026 na branchu `feat/K15-screenings-list-api` zamyka listę API. Akceptacja K14 z 19 listopada 2026 na branchu `feat/K14-my-reservations` zamyka „Moje rezerwacje”. Kolejność pomocnicza K13 przed K14 jest spełniona. Akceptacja K13 z 19 listopada 2026 na branchu `feat/K13-reservation-form` zamyka formularz i potwierdzenie rezerwacji. Akceptacja K11 z 19 listopada 2026 zamyka repertuar HTML. Akceptacja K10 spełnia wymaganą zależność K14. Akceptacja K07 (PR #16) spełnia jedyną zależność K08 i dostarcza zestaw danych do demonstracji repertuaru. Odbiór K17 czeka na K08.
+Gotowość wynika z ukończenia wymaganych poprzedników. Praca równoległa wymaga osobnego sprawdzenia wspólnych plików, migracji, kontraktów i baz testowych. Akceptacja K08 z 19 listopada 2026 na branchu `feat/K08-seed-reset` zamyka reset danych. Gotowe do startu jest K17. Akceptacja K16 z 19 listopada 2026 na branchu `feat/K16-screening-detail-openapi` zamyka szczegóły seansu i dokumentację OpenAPI. Akceptacja K15 z 19 listopada 2026 na branchu `feat/K15-screenings-list-api` zamyka listę API. Akceptacja K14 z 19 listopada 2026 na branchu `feat/K14-my-reservations` zamyka „Moje rezerwacje”. Kolejność pomocnicza K13 przed K14 jest spełniona. Akceptacja K13 z 19 listopada 2026 na branchu `feat/K13-reservation-form` zamyka formularz i potwierdzenie rezerwacji. Akceptacja K11 z 19 listopada 2026 zamyka repertuar HTML. Akceptacja K10 spełnia wymaganą zależność K14. Akceptacja K07 (PR #16) dostarczyła generator, z którego korzysta reset K08, oraz zestaw danych do demonstracji repertuaru.

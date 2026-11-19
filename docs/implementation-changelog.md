@@ -833,9 +833,10 @@ Django REST Framework, serializery i parametry zapytania mają kategorię A. `se
 
 **Data akceptacji:** 2026-11-19
 **Wersja:** `v0.18.0`
+**Tag:** `v0.18.0` wskazuje `99d8277`, commit scalenia PR #24 do `main`.
 **Branch:** `feat/K16-screening-detail-openapi`
 **Status:** ukończony i zaakceptowany
-**Implementacja:** `ff01b44` i `fdbe498` na branchu `feat/K16-screening-detail-openapi`.
+**Implementacja:** `ff01b44`, `fdbe498` oraz dokumentacja `16c3562` w [PR #24](https://github.com/ksiadzds/KinoMania/pull/24).
 
 ### Co działa
 
@@ -852,4 +853,30 @@ Django REST Framework, serializery i parametry zapytania mają kategorię A. `se
 ### Pokrycie kursu
 
 OpenAPI, Swagger UI i `drf-spectacular` oraz widok i serializery szczegółów mają kategorię A. `select_related` i `Prefetch` mają kategorię B. Szczegóły zawiera [wpis K16](course-coverage-changelog.md#k16--api--szczegóły-i-dokumentacja).
+
+## K08 — Tryb resetu seedera
+
+**Data akceptacji:** 2026-11-19
+**Wersja:** `v0.19.0`
+**Branch:** `feat/K08-seed-reset`
+**Status:** ukończony i zaakceptowany
+**Implementacja:** `e928e31` i `96eec6d` na branchu `feat/K08-seed-reset`.
+
+### Co działa
+
+- `python manage.py seed_db --reset --yes` usuwa dane domenowe KinoManii: rezerwacje, seanse, filmy, aktorów i reżyserów, także rekordy dodane ręcznie, i od razu odtwarza zestaw przez `wypelnij_baze()`. Powiązania ManyToMany filmów znikają razem z filmami.
+- `--reset` bez `--yes` oraz `--yes` bez `--reset` kończą się `CommandError` i nic nie usuwają. Bez tych flag komenda działa jak w K07 i nie wypisuje wiersza „Usunięto”.
+- Reset zachowuje konta Django Auth, w tym zwykłego użytkownika, personel, superusera i `widz_demo`, oraz pełny słownik 13 gatunków z tymi samymi identyfikatorami. Zostają też sesje, uprawnienia i wpisy `LogEntry`.
+- Usunięcie i odtworzenie są w jednej transakcji, razem z blokadą harmonogramu. Brak słownika gatunków przerywa reset przed usunięciem. Błąd podczas odtwarzania wycofuje także usunięcie, więc nieudany reset nie zostawia pustej bazy.
+- Pliki w `MEDIA_ROOT` zostają, także pliki dodane ręcznie w Adminie. Sekwencje identyfikatorów nie są zerowane. Nie ma straży `DEBUG`. Wynik resetu wypisuje nazwę bazy, na której go wykonano.
+- Reset wymaga niepustego słownika gatunków. Przy niepełnym słowniku (możliwym tylko po ręcznym usunięciu gatunków w bazie, bo Admin ich nie zmienia) zestaw powstaje z gatunków, które istnieją, więc tytuły filmów mogą się różnić od zestawu przy pełnym słowniku, tak jak w K07. Kod nie sprawdza, czy są dokładnie 13 nazw.
+
+### Pliki i weryfikacja
+
+- Implementacja: `catalog/seed.py`, `catalog/management/commands/seed_db.py`. Testy: `catalog/test_seed.py` (12 nowych; moduł ma 24). Modele, migracje, repertuar, rezerwacje, konta, szablony i zależności bez zmian.
+- Przy odbiorze na PostgreSQL 17.11 pełny zestaw przeszedł 319/319 w 75,354 s, a z `--reverse` 319/319 w 74,407 s (307 na `main` po K16 oraz 12 nowych). `python manage.py test catalog.test_seed -v 1` przeszedł 24/24 w 14,939 s. Zestaw `BlokadaSeansuTests` i `SeedDbResetTransakcjaTests` przeszedł 2/2 w 0,902 s. Cztery klasy transakcyjne (`SeedDbResetTransakcjaTests`, `BlokadaSeansuTests`, `WspolbiezneRezerwacjeTests`, `MigracjaNumeruSaliTests`) przeszły 8/8 w 2,342 s. Check i kontrola migracji przy implementacji nie wykazały problemów. `runserver` i `seed_db` nie były uruchamiane. Baza `kinomania` nie była migrowana.
+
+### Pokrycie kursu
+
+Komenda `BaseCommand`, `count()`, `delete()` i `transaction.atomic()` mają kategorię A. `TestCase` i `TransactionTestCase` mają kategorię C. Szczegóły zawiera [wpis K08](course-coverage-changelog.md#k08--tryb-resetu-seedera).
 
