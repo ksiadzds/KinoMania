@@ -39,8 +39,7 @@ class FiltrDostepnosci(forms.CharField):
 
 
 class RepertuarFiltrForm(forms.Form):
-    # Puste pole GET oznacza brak filtra. API w K15 odrzuca pustą wartość,
-    # więc to parsowanie zostaje przy formularzu HTML.
+    # Wspólny dla repertuaru HTML i API. Puste pole oznacza brak filtra.
     date = forms.DateField(
         required=False,
         label="Data",

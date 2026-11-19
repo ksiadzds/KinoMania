@@ -109,15 +109,14 @@ PARAMETRY_LISTY = [
     _parametr(
         "date",
         OpenApiTypes.STR,
-        "Data seansu w ścisłym formacie RRRR-MM-DD. Dozwolone lata to 1900–2999. "
-        "Powtórzenie parametru daje błąd 400.",
+        "Data seansu w formacie RRRR-MM-DD. Dozwolone lata to 1900–2999. "
+        "Pusta wartość nie zawęża wyniku.",
         pattern=r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
     ),
     _parametr(
         "search",
         OpenApiTypes.STR,
-        "Fragment tytułu. Białe znaki na brzegach są wycinane. "
-        "Powtórzenie parametru daje błąd 400.",
+        "Fragment tytułu. Białe znaki na brzegach są wycinane.",
     ),
     _parametr(
         "genre",
@@ -128,26 +127,23 @@ PARAMETRY_LISTY = [
         "available_only",
         OpenApiTypes.STR,
         "Tylko seanse z wolnym miejscem, które jeszcze się nie rozpoczęły. "
-        "Dozwolone wartości to true albo false. Powtórzenie parametru daje błąd 400.",
+        "Dozwolone wartości to true albo false. Pusta wartość oznacza false.",
         enum=["true", "false"],
     ),
     _parametr(
         "min_duration_minutes",
         {"type": "integer", "minimum": 0},
-        "Minimalny czas trwania filmu w minutach. Liczba nieujemna. "
-        "Powtórzenie parametru daje błąd 400.",
+        "Minimalny czas trwania filmu w minutach. Liczba nieujemna.",
     ),
     _parametr(
         "max_duration_minutes",
         {"type": "integer", "minimum": 0},
-        "Maksymalny czas trwania filmu w minutach. Liczba nieujemna. "
-        "Powtórzenie parametru daje błąd 400.",
+        "Maksymalny czas trwania filmu w minutach. Liczba nieujemna.",
     ),
     _parametr(
         "page",
         {"type": "integer", "minimum": 1},
-        "Numer strony, liczba całkowita większa lub równa 1. Na stronę przypada 20 seansów. "
-        "Powtórzenie parametru daje błąd 400.",
+        "Numer strony, liczba całkowita większa lub równa 1. Na stronę przypada 20 seansów.",
     ),
 ]
 

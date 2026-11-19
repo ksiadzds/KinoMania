@@ -1,6 +1,6 @@
 import re
 
-from django.core.paginator import InvalidPage
+from django.core.paginator import EmptyPage, PageNotAnInteger
 from django.db.models import Prefetch
 from django.utils import timezone
 from rest_framework.exceptions import NotFound
@@ -10,15 +10,18 @@ from rest_framework.views import APIView
 
 from catalog.models import Gatunek
 from repertoire.api_bledy import BladZapytania
-from repertoire.api_filtry import KOMUNIKAT_STRONY_POZA_ZAKRESEM, odczytaj_filtry
 from repertoire.api_negocjacja import NegocjacjaJson
 from repertoire.api_schema import schemat_listy, schemat_szczegolow
+from repertoire.forms import RepertuarFiltrForm
 from repertoire.repertuar import seans_publiczny, seanse_repertuaru
 from repertoire.serializers import SeansListySerializer, SeansSzczegolySerializer
 
 # Górna granica BigAutoField, czyli klucza głównego Seans. Większa wartość nie jest rekordem.
 MAKSYMALNE_ID_SEANSU = 9_223_372_036_854_775_807
 WZOR_ID_SEANSU = re.compile(r"[1-9][0-9]*")
+
+KOMUNIKAT_STRONY = "Podaj dodatni numer strony."
+KOMUNIKAT_STRONY_POZA_ZAKRESEM = "Podaj numer istniejącej strony."
 
 
 class PaginacjaSeansow(PageNumberPagination):
@@ -29,11 +32,13 @@ class PaginacjaSeansow(PageNumberPagination):
         self.request = request
         paginator = self.django_paginator_class(queryset, self.page_size)
         page_number = self.get_page_number(request, paginator)
+        # Domyślny paginator DRF zgłasza tutaj 404. Kontrakt wymaga 400.
         try:
             self.page = paginator.page(page_number)
-        except InvalidPage:
-            # Domyślny paginator DRF zgłasza tutaj 404. Kontrakt wymaga 400.
-            raise BladZapytania({"page": [KOMUNIKAT_STRONY_POZA_ZAKRESEM]})
+        except PageNotAnInteger:
+            raise BladZapytania({"page": [KOMUNIKAT_STRONY]}) from None
+        except EmptyPage:
+            raise BladZapytania({"page": [KOMUNIKAT_STRONY_POZA_ZAKRESEM]}) from None
         return list(self.page)
 
 
@@ -46,20 +51,22 @@ class ListaSeansow(WidokApiSeansow):
     @schemat_listy
     def get(self, request):
         teraz = timezone.now()
-        filtry, bledy = odczytaj_filtry(request.query_params)
-        if bledy:
-            raise BladZapytania(bledy)
+        # Ten sam formularz co repertuar HTML.
+        formularz = RepertuarFiltrForm(request.query_params)
+        if not formularz.is_valid():
+            raise BladZapytania(
+                {pole: list(bledy) for pole, bledy in formularz.errors.items()}
+            )
+        dane = formularz.cleaned_data
         seanse = seanse_repertuaru(
-            data=filtry.data,
-            fraza=filtry.fraza,
-            gatunek_id=filtry.gatunek_id,
-            tylko_dostepne=filtry.tylko_dostepne,
-            min_minut=filtry.min_minut,
-            max_minut=filtry.max_minut,
+            data=dane["date"],
+            fraza=dane["search"],
+            gatunek_id=dane["genre"],
+            tylko_dostepne=dane["available_only"],
+            min_minut=dane["min_duration_minutes"],
+            max_minut=dane["max_duration_minutes"],
             teraz=teraz,
         )
-        if filtry.pusty_wynik:
-            seanse = seanse.none()
         seanse = seanse.select_related("film").prefetch_related(
             Prefetch("film__gatunki", queryset=Gatunek.objects.order_by("nazwa"))
         )
