@@ -69,11 +69,28 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "rest_framework",
     "catalog.apps.CatalogConfig",
     "repertoire.apps.RepertoireConfig",
     "reservations.apps.ReservationsConfig",
     "accounts.apps.AccountsConfig",
 ]
+
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.AllowAny",
+    ],
+    "DEFAULT_RENDERER_CLASSES": [
+        "rest_framework.renderers.JSONRenderer",
+    ],
+    "DEFAULT_PARSER_CLASSES": [
+        "rest_framework.parsers.JSONParser",
+    ],
+    "DEFAULT_CONTENT_NEGOTIATION_CLASS": "repertoire.api_negocjacja.NegocjacjaJson",
+    "URL_FORMAT_OVERRIDE": None,
+    "EXCEPTION_HANDLER": "repertoire.api_bledy.obsluz_wyjatek",
+}
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
