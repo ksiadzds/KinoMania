@@ -23,6 +23,7 @@ from django.urls import include, path
 urlpatterns = [
     path("", include("catalog.urls")),
     path("repertuar/", include("repertoire.urls")),
+    path("api/v1/", include("repertoire.api_urls")),
     path("rezerwacje/", include("reservations.urls")),
     path("admin/", admin.site.urls),
     path("konto/", include("accounts.urls")),
