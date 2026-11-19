@@ -737,7 +737,7 @@ Skrajne liczby miejsc (0, ujemna, pusta, nieliczbowa, ułamkowa, większa niż k
 | A | Formularz liczby miejsc, szablony rezerwacji i `{% csrf_token %}` w `reservations/forms.py` oraz `reservations/templates/reservations/`. | L20, s. 10–13 i L21, s. 8 |
 | A | QuerySet seansu wyklucza film archiwalny w `reservations/views.py`. | L20, s. 12–13 i L21, s. 3 |
 | B | `select_related` filmu przy formularzu i potwierdzeniu w `reservations/views.py`. | L18, s. 14–15 |
-| B | Prezentacja terminu w `{% timezone "Europe/Warsaw" %}` w szablonach rezerwacji i w `aria-label` odnośnika na stronie filmu. | Projekt L28, s. 10 |
+| B | Prezentacja terminu w `{% timezone "Europe/Warsaw" %}` w szablonach rezerwacji i w `aria-label` odnośnika na stronie filmu. Od refaktoru P1 bez znacznika: strefę daje `TIME_ZONE`. | Projekt L28, s. 10 |
 | C | `django.test.TestCase` i klient Django w `reservations/test_views.py`. | Brak przykładu w lekcjach 1–34 |
 | C | `aria-label` odnośnika „Zarezerwuj” w `catalog/templates/catalog/film.html`. | Responsywność i dostępność: brak pokrycia w lekcjach 1–34 |
 | D | `messages.success` po zapisie w `reservations/views.py`. | Wskazane wpisy mapy nie dokumentują Django Messages. |
@@ -789,7 +789,7 @@ Skrajne dane nie dają 500: pusta lista, cena `0` (`Free`), iloczyn `3 × NAJWIE
 | A | Szablon listy i filtrowanie `Rezerwacja.objects.filter(uzytkownik=request.user)` w `accounts/views.py` oraz `accounts/templates/accounts/moje_rezerwacje.html`. | L20, s. 10–13; L21, s. 3 i 8 |
 | A | Pole `czas_utworzenia` i migracja `0003` w `reservations/models.py`. | L19, s. 6 i 10; L20, s. 7 i 15; L22, s. 2–3 |
 | B | `select_related("seans__film")` w `accounts/views.py`. | L18, s. 14–15 |
-| B | `{% timezone "Europe/Warsaw" %}` dla terminu seansu i daty rezerwacji w `accounts/templates/accounts/moje_rezerwacje.html`. | Projekt L28, s. 10 |
+| B | `{% timezone "Europe/Warsaw" %}` dla terminu seansu i daty rezerwacji w `accounts/templates/accounts/moje_rezerwacje.html`. Od refaktoru P1 bez znacznika: strefę daje `TIME_ZONE`. | Projekt L28, s. 10 |
 | C | `django.test.TestCase` i klient Django w `accounts/test_rezerwacje.py`. | Brak przykładu w lekcjach 1–34 |
 | D | `list_per_page = 10` w pięciu klasach Admina. | Mapa opisuje `list_display` i filtry, nie rozmiar strony listy. |
 | D | `require_http_methods` i `csrf_exempt` na widoku listy. | Wskazane wpisy mapy nie nazywają tych dekoratorów. |
@@ -905,6 +905,27 @@ Skrajne dane nie dają 500: niepoprawny i zbyt długi identyfikator, maksimum `B
 - **L28, s. 1–7.** Kotwica mapy (tabela kotwic: L28, s. 1–9) „OpenAPI i Swagger UI; wspólne wymagania dotyczące testów oraz mediów.” `GET /api/schema/` oddaje schemat obu endpointów, a `GET /api/docs/` stronę Swagger UI.
 - **L25, s. 1–10.** Kotwica „DRF i serializery; parametry zapytania służą do filtrowania, ścieżka wskazuje konkretny obiekt.” `GET /api/v1/screenings/{id}/` serializuje jeden seans. Lista nadal filtruje queryset parametrami zapytania.
 - **L18, s. 14–15.** Kotwica „Problem N+1 i ładowanie powiązanych danych.” Szczegóły dociągają film, gatunki, aktorów i reżyserów zapytaniami niezależnymi od liczby powiązań. Test porównuje film z jedną relacją i film z wieloma.
+
+---
+
+## R — Refaktor: usunięcie nadmiarowości
+
+**Status:** w realizacji (P1 zaakceptowany)
+**Data:** 2026-11-19
+
+Refaktor poza roadmapą; nie zmienia licznika postępu.
+
+### P1 — Drobne uproszczenia
+
+| Kategoria | Mechanizm i miejsce w kodzie | Odniesienie |
+|---|---|---|
+| B | `TIME_ZONE = "Europe/Warsaw"` jako jedyne źródło strefy: szablony bez `{% timezone %}`, `timezone.make_aware` w `repertoire/repertuar.py`. | Projekt L28, s. 10 |
+| D | `load_dotenv` z `python-dotenv` w `config/settings.py`. | Mapa nie ma wpisu o wczytywaniu `.env`. |
+| D | `no_color=True` w `call_command` w `catalog/test_seed.py`. | Brak wpisu mapy. |
+
+### Baza wiedzy
+
+- **Projekt L28, s. 10.** Mapa: praca z datą i czasem jest kategorią A, a reguła strefy `Europe/Warsaw` jest rozszerzeniem B. Strefa jest ustawiona raz w `settings.py`, a szablony i granice dnia repertuaru z niej korzystają.
 
 ---
 

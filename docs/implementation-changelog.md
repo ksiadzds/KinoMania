@@ -880,3 +880,26 @@ OpenAPI, Swagger UI i `drf-spectacular` oraz widok i serializery szczegółów m
 
 Komenda `BaseCommand`, `count()`, `delete()` i `transaction.atomic()` mają kategorię A. `TestCase` i `TransactionTestCase` mają kategorię C. Szczegóły zawiera [wpis K08](course-coverage-changelog.md#k08--tryb-resetu-seedera).
 
+
+## R — Refaktor: usunięcie nadmiarowości
+
+Refaktor po K08, poza roadmapą K00–K17. Upraszcza kod do wzorców z materiałów kursu i prac domowych i zachowuje zachowanie przy poprawnym użyciu. Każdy etap (P1–P8) ma osobny branch z `main`. Wpis jest uzupełniany po akceptacji kolejnych etapów.
+
+### P1 — Drobne uproszczenia
+
+**Data akceptacji:** 2026-11-19
+**Branch:** `refactor/drobne-uproszczenia`
+**Implementacja:** `06ba15c` (refaktor) i `d47dc9c` (poprawka testu K08).
+
+- `config/settings.py` wczytuje `.env` przez `load_dotenv(BASE_DIR / ".env")` z `python-dotenv` zamiast własnego parsera. Zmienne obecne w środowisku nadal mają pierwszeństwo, a `_require_env` nadal zgłasza `ImproperlyConfigured` przy braku `SECRET_KEY`, `DB_NAME` lub `DB_USER`. Usunięte nieużywane ustawienie `MAILERS`.
+- `requirements.txt` dostaje `python-dotenv==1.2.4`.
+- `Seans.czas_zakonczenia` wywołuje `koniec_pokazu` z `repertoire/harmonogram.py` zamiast powielać obliczenie w UTC. `koniec_pokazu` zostaje, bo harmonogram liczy koniec także dla seansu przed zapisem i dla nowej długości filmu. Pola i migracje bez zmian.
+- `register` w `accounts/views.py` nie ma już `csrf_protect`; ochronę daje `CsrfViewMiddleware`.
+- Szablony (`film.html`, `_karta_filmu.html`, `rezerwuj.html`, `potwierdzenie.html`, `moje_rezerwacje.html`) nie mają `{% timezone "Europe/Warsaw" %}`, a `repertoire/repertuar.py` liczy granice dnia przez `timezone.make_aware` zamiast jawnego `ZoneInfo`. Strefę daje `TIME_ZONE = "Europe/Warsaw"`; kod nigdzie nie aktywuje innej strefy, więc wynik jest ten sam.
+- `catalog/test_seed.py`: pomocnicze `wywolaj_seed` i `wywolaj_reset` przekazują `no_color=True`. `self.style.SUCCESS` dodawał kody ANSI, gdy testy szły w kolorowym terminalu, i dwa testy K08 nie przechodziły (także na `main`).
+
+### Weryfikacja P1
+
+- `python manage.py check`: 0 problemów.
+- Pełny zestaw w terminalu na branchu przed poprawką testu: 317/319; dwa błędy `SeedDbResetTests` (kody ANSI). Te same dwa błędy na `main`. `SeedDbResetTests` z wyjściem przekierowanym do potoku: 11/11.
+- Pozostałe testy bez zmian.

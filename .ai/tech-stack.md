@@ -29,9 +29,10 @@ Na początku implementacji należy potwierdzić kompatybilne wersje:
 - PostgreSQL i adaptera Python–PostgreSQL;
 - `drf-spectacular`;
 - Faker;
-- Pillow.
+- Pillow;
+- `python-dotenv` (wczytywanie lokalnego `.env`).
 
-PRD nie ustala numerów wersji. Nie należy ich wpisywać jako zatwierdzonych, dopóki nie zostaną sprawdzone w środowisku użytkownika i zgodnie z dokumentacją tych technologii. Po wyborze wersji należy je zapisać w manifeście zależności projektu. Wersje Django REST Framework i `drf-spectacular` są zapisane w `requirements.txt`: `djangorestframework==3.18.3` i `drf-spectacular==0.30.0`.
+PRD nie ustala numerów wersji. Nie należy ich wpisywać jako zatwierdzonych, dopóki nie zostaną sprawdzone w środowisku użytkownika i zgodnie z dokumentacją tych technologii. Po wyborze wersji należy je zapisać w manifeście zależności projektu. Wersje Django REST Framework i `drf-spectacular` są zapisane w `requirements.txt`: `djangorestframework==3.18.3` i `drf-spectacular==0.30.0`. `python-dotenv==1.2.4` doszło w refaktorze P1 jako zatwierdzona decyzja użytkownika (wzorzec `load_dotenv` z prac domowych).
 
 ## 4. Konfiguracja lokalna
 
@@ -54,7 +55,8 @@ Zależności powinny ograniczać się do elementów wymaganych przez zatwierdzon
 - Django REST Framework;
 - `drf-spectacular`;
 - Faker;
-- Pillow.
+- Pillow;
+- `python-dotenv` (wczytywanie lokalnego `.env`).
 
 To lista planowana, nie zamknięty manifest. Wybór konkretnego adaptera i wersji należy potwierdzić podczas konfiguracji. Dodatkowe biblioteki można dodać tylko wtedy, gdy są uzasadnione wymaganiem PRD lub zatwierdzoną decyzją techniczną.
 
