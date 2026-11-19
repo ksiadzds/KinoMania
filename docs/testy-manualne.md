@@ -83,18 +83,24 @@ Do testów B4 i P2 potrzebne jest drugie konto widza. Załóż je w P2 (np. `tes
 ### B2. Zła liczba miejsc
 - **Warunki:** zalogowany, formularz rezerwacji wolnego seansu.
 - **Kroki:** Wyślij kolejno: puste pole, `0`, `-1`, liczbę większą od „Dostępne miejsca”.
-- **Oczekiwane:** Rezerwacja nie powstaje. Komunikaty: „Podaj liczbę miejsc.”, „Podaj liczbę miejsc większą od zera.” (dla 0 i −1), „Brak wystarczającej liczby wolnych miejsc. Dostępne: N.”
+- **Oczekiwane:** Rezerwacja nie powstaje. Pole ma `required` i `min=1`, więc przy pustym polu, `0` i `-1` przeglądarka zatrzymuje wysyłkę własnym dymkiem (np. „Wartość nie może być mniejsza niż 1.”) — to wynik poprawny. Liczbę większą od dostępnej przeglądarka przepuszcza, a serwer odpowiada: „Brak wystarczającej liczby wolnych miejsc. Dostępne: N.”
+- **Komunikaty serwera dla pustego pola, 0 i −1:** w konsoli przeglądarki (Chrome: Cmd+Opt+J) wpisz `document.querySelector('form').noValidate = true` i wyślij ponownie: „Podaj liczbę miejsc.” / „Podaj liczbę miejsc większą od zera.”
 - ☐ OK ☐ Błąd
 
 ### B3. Seans pełny i rozpoczęty
-- **Kroki:** 1. W repertuarze znajdź seans z napisem „Brak wolnych miejsc” i otwórz film. 2. Otwórz ręcznie `/rezerwacje/seans/<id pełnego seansu>/` (ID z Admina). 3. Dla seansu rozpoczętego (np. z A3) otwórz `/rezerwacje/seans/<id>/`.
+- **Kroki:** 1. W repertuarze znajdź seans z napisem „Brak wolnych miejsc” i otwórz film. 2. Otwórz ręcznie `http://127.0.0.1:8000/rezerwacje/seans/<id pełnego seansu>/`. 3. Dla seansu rozpoczętego (z A3, krok 5) otwórz `http://127.0.0.1:8000/rezerwacje/seans/<id>/`.
+- **ID pełnego seansu:** w drugim terminalu (tylko odczyt):
+  ```bash
+  python manage.py shell -c "from django.db.models import F; from repertoire.models import Seans; from repertoire.zajetosc import wyrazenie_zajetych_miejsc as z; [print(s.pk, s.czas_rozpoczecia, s.film.tytul) for s in Seans.objects.annotate(zaj=z()).filter(zaj__gte=F('ilosc_miejsc'), film__czy_archiwum=False).select_related('film').order_by('czas_rozpoczecia')]"
+  ```
+  Albo przez API: `http://127.0.0.1:8000/api/v1/screenings/?date=<RRRR-MM-DD>` i seans z `"available_seats": 0`; ID jest w polu `id`.
 - **Oczekiwane:** Strona filmu nie ma odnośnika „Zarezerwuj” przy pełnym seansie. Formularz pełnego seansu: „Brak wolnych miejsc.” bez pola liczby. Rozpoczęty: „Ten seans już się rozpoczął. Rezerwacja nie jest możliwa.” bez formularza.
 - ☐ OK ☐ Błąd
 
 ### B4. Cudze potwierdzenie
 - **Warunki:** rezerwacja `testowyuser` z P6 (zanotuj `<pk>`), konto `testowyuser2` z P2.
 - **Kroki:** 1. Zaloguj się jako `testowyuser2`. 2. Otwórz `/rezerwacje/<pk>/potwierdzenie/`. 3. Otwórz „Moje rezerwacje”.
-- **Oczekiwane:** Potwierdzenie cudzej rezerwacji: 404. Lista `testowyuser2` nie zawiera rezerwacji `testowyuser`.
+- **Oczekiwane:** Potwierdzenie cudzej rezerwacji: 404. Lista `testowyuser2` nie zawiera rezerwacji `testowyuser`. Uwaga: lista własnych rezerwacji jest pod `http://127.0.0.1:8000/konto/rezerwacje/`; sam adres `/rezerwacje` nie ma strony i daje 404.
 - ☐ OK ☐ Błąd
 
 ### B5. Błędna data w repertuarze
@@ -104,7 +110,11 @@ Do testów B4 i P2 potrzebne jest drugie konto widza. Załóż je w P2 (np. `tes
 
 ### B6. Film archiwalny i nieistniejący
 - **Warunki:** film archiwalny z seedera (ID z Admina, filtr „czy archiwum”).
-- **Kroki:** 1. Otwórz `/filmy/<id archiwalnego>/` jako gość i jako `testowyadmin`. 2. Otwórz `/filmy/999999/`.
+- **Kroki:** 1. Otwórz `http://127.0.0.1:8000/filmy/<id archiwalnego>/` jako gość i jako `testowyadmin`. 2. Otwórz `http://127.0.0.1:8000/filmy/999999/`.
+- **ID filmu archiwalnego:** w drugim terminalu (tylko odczyt):
+  ```bash
+  python manage.py shell -c "from catalog.models import Film; [print(f.pk, f.tytul) for f in Film.objects.filter(czy_archiwum=True)]"
+  ```
 - **Oczekiwane:** 404 w obu przypadkach, także dla administratora.
 - ☐ OK ☐ Błąd
 
@@ -122,11 +132,11 @@ Do testów B4 i P2 potrzebne jest drugie konto widza. Załóż je w P2 (np. `tes
 
 ### A2. Walidacja plakatu
 - **Kroki:** W `TEST Film` wgraj kolejno: plik tekstowy przemianowany na `.jpg`, obraz większy niż 5 MB, poprawny JPEG lub PNG.
-- **Oczekiwane:** Błędy przy polu: „Prześlij poprawny plik JPEG lub PNG.” / „Plik jest za duży. Maksymalny rozmiar to 5 MB.” Poprawny plik zapisuje się, plakat pojawia się na `/filmy/<id>/`.
+- **Oczekiwane:** Plik tekstowy z rozszerzeniem `.jpg` zatrzymuje już wbudowany `ImageField` Django: „Prześlij poprawny plik graficzny. Przesłany plik albo nie jest grafiką lub jest uszkodzony.” Za duży obraz: „Plik jest za duży. Maksymalny rozmiar to 5 MB.” (walidator KinoManii). Poprawny plik zapisuje się, plakat pojawia się na `/filmy/<id>/`.
 - ☐ OK ☐ Błąd
 
 ### A3. Seans, cena i kolizja sali
-- **Kroki:** 1. „Seanse” → dodaj seans `TEST Film`, sala 1, jutro 12:00, pojemność 5, cena `24,99`. 2. Dodaj drugi seans `TEST Film`, sala 1, jutro 13:00. 3. Zmień salę drugiego na 2 i zapisz. 4. Dodaj trzeci seans w sali 1 dokładnie o końcu pierwszego (jutro 13:40). 5. Dodaj seans rozpoczęty: sala 3, dziś, godzina sprzed ok. 30 minut (do B3).
+- **Kroki:** Używaj daty za 10 dni (dzień D), poza 5-dniowym oknem seedera, żeby nie trafić na jego pokazy. Godzinę wpisuj ręcznie w polu (np. `12:00`); widżet zegara w Adminie ma tylko skróty („Teraz”, „Północ”, „Południe”…). 1. „Seanse” → dodaj seans `TEST Film`, sala 1, D 12:00, pojemność 5, cena `24,99`. 2. Dodaj drugi seans `TEST Film`, sala 1, D 13:00. 3. Zmień salę drugiego na 2 i zapisz. 4. Dodaj trzeci seans w sali 1 dokładnie o końcu pierwszego (D 13:40, bo film trwa 100 min). 5. Dodaj seans rozpoczęty: sala 3, dziś, godzina sprzed ok. 30 minut (do B3).
 - **Oczekiwane:** Lista pokazuje koniec, zajęte miejsca i cenę `24,99 zł`. Krok 2 odrzucony: „Pokaz w sali 1 koliduje z: …”. Krok 3 (inna sala) i krok 4 (start w chwili końca) przechodzą. Seans z ceną `0,00` wyświetla się jako `Free`.
 - ☐ OK ☐ Błąd
 
@@ -153,17 +163,19 @@ Do testów B4 i P2 potrzebne jest drugie konto widza. Załóż je w P2 (np. `tes
 
 ## 4. API (bez logowania)
 
-Adresy otwieraj w przeglądarce albo przez `curl`.
+Adresy otwieraj w przeglądarce albo przez `curl`. ID seansu i gatunku w przykładach to wartości przykładowe — weź je z odpowiedzi API1 albo z listy gatunków na `http://127.0.0.1:8000/repertuar/`.
 
 | ID | Żądanie | Oczekiwany wynik | Wynik |
 |---|---|---|---|
-| API1 | `GET /api/v1/screenings/` | `200`, JSON `count`, `next`, `previous`, `results` (max 20); element ma `room_number`, `movie.genres` jako `{id, name}`, `price_in_grosze`, `currency: "PLN"`, `available_seats`, `bookable`. | ☐ OK ☐ Błąd |
-| API2 | `?available_only=true`, `?search=<fragment>`, `?genre=<ID>&date=<RRRR-MM-DD>` | Wyniki zawężone; filtry łączą się przez AND. `?genre=999999` → `200` i `count: 0`. | ☐ OK ☐ Błąd |
-| API3 | `?date=abc`, `?genre=0`, `?genre=1&genre=2`, `?page=999` | `400`, `{"error": {"code": "invalid_query", "message": …, "details": {…}}}` | ☐ OK ☐ Błąd |
-| API4 | `GET /api/v1/screenings/<id>/` (ID z API1) | `200`; `movie` ma `description`, `release_date`, `actors`, `directors`, `trailer_url` (`null`, gdy brak). | ☐ OK ☐ Błąd |
-| API5 | `/api/v1/screenings/0/`, `/abc/`, `/999999/`, seans filmu archiwalnego | `404`, `{"error": {"code": "not_found", …}}` bez `details`. | ☐ OK ☐ Błąd |
-| API6 | `curl -X POST http://127.0.0.1:8000/api/v1/screenings/` | `405`, kod `method_not_allowed`. | ☐ OK ☐ Błąd |
-| API7 | `/api/docs/` (Swagger UI, wymaga internetu) i `curl http://127.0.0.1:8000/api/schema/` | Swagger pokazuje oba endpointy z parametrami i błędami; „Try it out” działa. Schemat zwraca YAML. | ☐ OK ☐ Błąd |
+| API1 | `http://127.0.0.1:8000/api/v1/screenings/` oraz `http://127.0.0.1:8000/api/v1/screenings/?page=2` | `200`, JSON `count`, `next`, `previous`, `results` (max 20); element ma `room_number`, `movie.genres` jako `{id, name}`, `price_in_grosze`, `currency: "PLN"`, `available_seats`, `bookable`. | ☐ OK ☐ Błąd |
+| API2 | `http://127.0.0.1:8000/api/v1/screenings/?available_only=true`, `http://127.0.0.1:8000/api/v1/screenings/?search=a`, `http://127.0.0.1:8000/api/v1/screenings/?genre=1&date=<RRRR-MM-DD>`, `http://127.0.0.1:8000/api/v1/screenings/?genre=999999` | Wyniki zawężone; filtry łączą się przez AND. `genre=999999` → `200` i `{"count":0,"next":null,"previous":null,"results":[]}`. | ☐ OK ☐ Błąd |
+| API3 | `http://127.0.0.1:8000/api/v1/screenings/?date=abc`, `http://127.0.0.1:8000/api/v1/screenings/?genre=0`, `http://127.0.0.1:8000/api/v1/screenings/?genre=1&genre=2`, `http://127.0.0.1:8000/api/v1/screenings/?page=999` | `400`, `{"error": {"code": "invalid_query", "message": …, "details": {…}}}` | ☐ OK ☐ Błąd |
+| API4 | `http://127.0.0.1:8000/api/v1/screenings/<id>/` (ID z API1) | `200`; `movie` ma `description`, `release_date`, `actors`, `directors`, `trailer_url` (`null`, gdy brak). | ☐ OK ☐ Błąd |
+| API5 | `http://127.0.0.1:8000/api/v1/screenings/0/`, `http://127.0.0.1:8000/api/v1/screenings/abc/`, `http://127.0.0.1:8000/api/v1/screenings/999999/`, seans filmu archiwalnego (ID z Admina → Seanse) | `404`, `{"error": {"code": "not_found", "message": "Nie znaleziono zasobu."}}` bez `details`. | ☐ OK ☐ Błąd |
+| API6 | `curl -i -X POST http://127.0.0.1:8000/api/v1/screenings/` i `curl -i -X POST http://127.0.0.1:8000/api/v1/screenings/<id>/` | `405`, kod `method_not_allowed`. | ☐ OK ☐ Błąd |
+| API7 | `http://127.0.0.1:8000/api/docs/` (Swagger UI, wymaga internetu) i `curl http://127.0.0.1:8000/api/schema/` | Swagger pokazuje oba endpointy z parametrami i błędami; „Try it out” działa. Schemat zwraca YAML (opis części poniżej tabeli). | ☐ OK ☐ Błąd |
+
+**Jak czytać `/api/schema/`.** Plik ma trzy części: `info` (nazwa, wersja, jedno zdanie o API), `paths` (dwa endpointy GET z parametrami i odpowiedziami 200/400/404/405/500 z przykładami) oraz `components/schemas` (definicje obiektów, do których prowadzą `$ref`). W `components` są dane — `KopertaListy` (paginacja) → `SeansListy` → `FilmListy`, `Gatunek`, `Osoba`; szczegóły: `SeansSzczegoly`, `FilmSzczegoly` — oraz koperty błędów `Blad*`/`Tresc*` z typami `*CodeEnum`, które wiążą kod HTTP ze stałą wartością `code`. Host `testserver` w przykładach `poster_url` to tylko przykład; prawdziwe odpowiedzi mają adres serwera.
 
 ## 5. Generator danych
 
