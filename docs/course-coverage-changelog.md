@@ -1,7 +1,7 @@
 # KinoMania — changelog pokrycia materiałami kursu
 
-**Postęp:** 15/20 przyrostów ukończonych — **75%**
-`███████████████░░░░░` 75%
+**Postęp:** 16/20 przyrostów ukończonych — **80%**
+`████████████████░░░░` 80%
 
 **Legenda pokrycia**
 
@@ -714,12 +714,12 @@ Skrajne liczby miejsc (0, ujemna, pusta, nieliczbowa, ułamkowa, większa niż k
 
 ## K14 — Moje rezerwacje
 
-**Status:** zrealizowany, czeka na akceptację
+**Status:** zaakceptowany
 **Data:** 2026-11-19
 
 ### Zmiany i pliki
 
-- `accounts/views.py` dodaje `moje_rezerwacje`. Widok wymaga zalogowania, przyjmuje tylko GET i HEAD, a zapytanie jest ograniczone do `request.user` z `select_related("seans__film")`. Kolejność to najnowsza rezerwacja na górze (`-czas_utworzenia`, potem `-pk`). Kwota powstaje przez `formatuj_kwote`, tak jak na potwierdzeniu z K13. Szablon nie ma własnego filtra.
+- `accounts/views.py` dodaje `moje_rezerwacje`. Widok wymaga zalogowania, przyjmuje tylko GET i HEAD, a zapytanie jest ograniczone do `request.user` z `select_related("seans__film")`. Kolejność to najnowsza rezerwacja na górze (`-czas_utworzenia`, potem `-pk`). Kwota powstaje przez `formatuj_kwote`, tak jak na potwierdzeniu z K13. Szablon nie ma własnego filtra. Komentarz nad `@csrf_exempt` mówi, że zwolnienie jest potrzebne dla odpowiedzi 405 przy włączonym sprawdzaniu CSRF i że metoda POST wymaga usunięcia zwolnienia.
 - `accounts/urls.py` dodaje `/konto/rezerwacje/` pod nazwą `accounts:moje_rezerwacje`.
 - `accounts/templates/accounts/moje_rezerwacje.html` pokazuje tytuł, termin i datę rezerwacji w `Europe/Warsaw`, salę, liczbę miejsc, status i aktualną kwotę. Film archiwalny nie ma odnośnika do strony filmu. Pusta lista prowadzi do repertuaru. Strona nie ma formularza anulowania.
 - `templates/base.html` pokazuje „Moje rezerwacje” tylko zalogowanemu, przed formularzem wylogowania. `reservations/templates/reservations/potwierdzenie.html` dostaje ten sam odnośnik.

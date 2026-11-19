@@ -133,6 +133,7 @@ erDiagram
         int uzytkownik_id FK
         int ilosc_miejsc
         string status
+        datetime czas_utworzenia
     }
 
     FILM ||--o{ FILM_AKTOR : obsada
@@ -164,6 +165,7 @@ erDiagram
 - `cena_grosze` jest nieujemną liczbą całkowitą, np. `2499` oznacza `24,99 zł`. Wartość `0` oznacza pokaz bezpłatny.
 - W diagramie `AUTH_USER` pokazuje pola istotne dla projektu. Django Auth zarządza też własnymi polami i tabelami.
 - Godzina zakończenia seansu jest wyliczana z początku i rzeczywistego czasu trwania filmu, również przy przejściu przez północ lub zmianie czasu. Nie jest osobnym polem bazy.
+- `Rezerwacja.czas_utworzenia` jest czasem utworzenia rezerwacji i jest ustawiane automatycznie przy pierwszym zapisie (decyzja z 19 listopada 2026). Starsze rekordy mają datę z migracji `reservations.0003`, więc jest ona przybliżona.
 - Seanse w różnych salach mogą odbywać się równocześnie. W tej samej sali kolejny pokaz może rozpocząć się dokładnie w chwili zakończenia poprzedniego. Kontrola kolizji obejmuje dodanie seansu, zmianę jego filmu, godziny lub sali oraz zmianę czasu trwania filmu, z uwzględnieniem wszystkich jego seansów. System odrzuca zapis powodujący kolizję i wskazuje kolidujące pokazy. Reguła obowiązuje także przy równoczesnych zapisach.
 ## 6. Reguły biznesowe rezerwacji
 

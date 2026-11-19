@@ -13,7 +13,7 @@ Dokument opisuje strony, przepływy użytkowników i odpowiedzialności widoków
 | Szczegóły filmu | Publiczna; informacje o filmie, plakat, gatunki, obsada, reżyserzy, opcjonalny zwiastun i powiązane seanse. |
 | Formularz rezerwacji | Wymaga zalogowania; pozwala wybrać dodatnią liczbę miejsc na przyszły seans. |
 | Potwierdzenie rezerwacji | Pokazuje wynik rezerwacji, w tym liczbę miejsc i kwotę wyliczoną z aktualnej ceny seansu. |
-| Moje rezerwacje | Wymaga zalogowania; pokazuje wyłącznie rezerwacje bieżącego użytkownika. Nie umożliwia ich anulowania. |
+| Moje rezerwacje | Wymaga zalogowania; pokazuje wyłącznie rezerwacje bieżącego użytkownika pod `/konto/rezerwacje/`. Nie umożliwia ich anulowania. |
 | Rejestracja | Publiczna; tworzy konto przez Django Auth. |
 | Logowanie | Publiczne; loguje użytkownika i obsługuje bezpieczny powrót przez `next`. |
 | Wylogowanie | Dostępne dla zalogowanego użytkownika; korzysta z Django Auth. |
@@ -33,6 +33,8 @@ Administrator korzysta z tego samego konta na stronach kina i w Django Admin. Na
 - Użytkownik nie anuluje rezerwacji. Anulowanie wykonuje uprawniony administrator w Django Admin.
 
 Przyjęte w K13: potwierdzenie jest osobną stroną pod `/rezerwacje/<pk>/potwierdzenie/`, otwieraną przekierowaniem po udanym zapisie. Seans rozpoczęty i seans pełny są stronami ze statusem 200, bez formularza. Na stronie filmu pełny seans nie pokazuje odnośnika „Zarezerwuj”.
+
+Przyjęte w K14: lista „Moje rezerwacje” jest pod `/konto/rezerwacje/`, bez paginacji, z najnowszą rezerwacją na górze. Widać rezerwacje obu statusów. Tytuł filmu archiwalnego nie prowadzi do strony filmu. Metody inne niż GET i HEAD zwracają 405.
 
 ## 4. Repertuar i stany interfejsu
 
