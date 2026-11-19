@@ -257,6 +257,52 @@ logger.exception("Nieobsłużony wyjątek API")       # szczegół tylko w logu
 return Response(_tresc("internal_error", KOMUNIKAT_SERWERA), status=500)
 ```
 
+### Swagger / OpenAPI (drf-spectacular)
+
+**Pliki:** `config/settings.py:55,73,78-96`, `config/urls.py`, `repertoire/api_schema.py`, `repertoire/serializers.py:36-83`, `repertoire/api_views.py:46,77`.
+
+**Pokaż (cztery miejsca, od ogółu do szczegółu):**
+
+```python
+# 1. config/settings.py — biblioteka generuje schemat z widoków i serializerów
+INSTALLED_APPS = [..., "rest_framework", "drf_spectacular", ...]
+REST_FRAMEWORK = {"DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema", ...}
+SPECTACULAR_SETTINGS = {
+    "TITLE": "KinoMania API", "VERSION": "1.0.0",
+    "SCHEMA_PATH_PREFIX": "/api/v1",
+    "PREPROCESSING_HOOKS": [..., "repertoire.api_schema.przygotuj_sciezki"],  # seans_id -> {id}
+}
+```
+
+```python
+# 2. config/urls.py — dwa adresy: surowy schemat i interfejs Swagger UI
+path("api/schema/", SpectacularAPIView.as_view(), name="api_schema"),
+path("api/docs/", SpectacularSwaggerView.as_view(url_name="api_schema"), name="api_docs"),
+```
+
+```python
+# 3. repertoire/api_schema.py — opis operacji w jednym miejscu, widok tylko go używa
+schemat_listy = extend_schema(
+    operation_id="listScreenings", tags=["screenings"],
+    parameters=PARAMETRY_LISTY,                    # date, search, genre, page ...
+    responses={200: KopertaListySerializer, 400: BladInvalidQuerySerializer,
+               405: ..., 500: ...},                # każdy z przykładem OpenApiExample
+)
+
+# repertoire/api_views.py
+class ListaSeansow(WidokApiSeansow):
+    @schemat_listy
+    def get(self, request): ...
+```
+
+```python
+# 4. repertoire/serializers.py — typ pola liczonego w metodzie
+@extend_schema_field(OpenApiTypes.BOOL)
+def get_bookable(self, seans): ...
+```
+
+**Powiedz:** Swagger nie jest pisany ręcznie. `drf-spectacular` czyta widoki i serializery, a my tylko uzupełniamy to, czego nie da się wywnioskować: parametry zapytania, kody błędów 400/404/405/500 z przykładami i typy pól `SerializerMethodField` (`extend_schema_field`). Opisy operacji siedzą w `api_schema.py`, więc widoki zostają czyste. Hook `przygotuj_sciezki` zmienia nazwę parametru ścieżki z `seans_id` na `id`, bo kontrakt OpenAPI używa `{id}`. Na żywo: `/api/schema/` (YAML/JSON) i `/api/docs/` → „Try it out”.
+
 **Powiedz:** API nie jest wymagane w L28 dla KinoManii — to rozszerzenie na bazie L25 (DRF) i L28 (drf-spectacular). Tylko odczyt: lista z tymi samymi filtrami co strona i szczegóły seansu. Polskie nazwy w modelu, angielski kontrakt JSON przez `source=`. Błędy 400/404/405/500 mają jeden format `{"error": {"code", "message", "details"?}}`, a 500 nie zdradza szczegółów. Na żywo: `/api/docs/` → „Try it out”.
 
 ---

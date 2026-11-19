@@ -10,11 +10,11 @@ from django.views.decorators.http import require_http_methods
 from repertoire.kwoty import formatuj_kwote
 from reservations.models import Rezerwacja
 
-KOMUNIKAT_REJESTRACJI = (
-    "Konto zostało utworzone. Zaloguj się, aby korzystać z serwisu."
-)
+KOMUNIKAT_REJESTRACJI = "Konto zostało utworzone. Zaloguj się, aby korzystać z serwisu."
 
 
+# [TODO][REJESTRACJA] wystarczyłby zwykły widok z UserCreationForm, bez dekoratorów.
+# sensitive_post_parameters ukrywa hasła w raportach błędów, never_cache wyłącza cache strony.
 @sensitive_post_parameters()
 @never_cache
 def register(request):
@@ -29,7 +29,9 @@ def register(request):
     return render(request, "accounts/register.html", {"form": form})
 
 
-# Zwolnienie CSRF jest potrzebne, żeby widok zwracał 405 dla POST także przy włączonym sprawdzaniu CSRF; jeśli ktoś doda do tego widoku metodę POST, musi usunąć zwolnienie.
+# [TODO][CSRF] Kod 405 "Method Not Allowed": adres istnieje, ale ta metoda HTTP jest niedozwolona.
+# Widok przyjmuje tylko GET i HEAD (rezerwacje tylko do przeglądania), reszta dostaje 405.
+# przykład: curl -i -X POST http://127.0.0.1:8000/konto/rezerwacje/ -> 405, nagłówek Allow: GET, HEAD. zamiast 305 dla niezalogowanego
 @csrf_exempt
 @require_http_methods(["GET", "HEAD"])
 @login_required

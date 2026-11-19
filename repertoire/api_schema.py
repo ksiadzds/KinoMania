@@ -1,5 +1,10 @@
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import OpenApiExample, OpenApiParameter, OpenApiResponse, extend_schema
+from drf_spectacular.utils import (
+    OpenApiExample,
+    OpenApiParameter,
+    OpenApiResponse,
+    extend_schema,
+)
 from rest_framework import serializers
 
 from repertoire.api_bledy import (
@@ -10,7 +15,11 @@ from repertoire.api_bledy import (
 )
 from repertoire.serializers import SeansListySerializer, SeansSzczegolySerializer
 
-OPIS_404 = "Seans nie istnieje, identyfikator ma niepoprawny format albo film jest w archiwum."
+# [TODO][API] wystarczyłoby extend_schema z parameters/responses i jeden ErrorSerializer.
+
+OPIS_404 = (
+    "Seans nie istnieje, identyfikator ma niepoprawny format albo film jest w archiwum."
+)
 OPIS_405 = "Inne metody niż GET, także HEAD i OPTIONS, są odrzucane."
 
 
@@ -28,6 +37,14 @@ def przygotuj_sciezki(endpoints, **kwargs):
 
 
 class _KodInvalidQuery(serializers.ChoiceField):
+    """Pole code dla błędu 400: enum z jedną wartością "invalid_query".
+
+    Służy tylko do dokumentacji OpenAPI. Dzięki jednej dozwolonej wartości Swagger
+    pokazuje dokładny kod błędu zamiast dowolnego tekstu. Pozostałe klasy _Kod*
+    działają tak samo, każda dla innego statusu (not_found, method_not_allowed,
+    internal_error).
+    """
+
     def __init__(self, **kwargs):
         super().__init__(choices=["invalid_query"], **kwargs)
 
@@ -48,6 +65,12 @@ class _KodInternalError(serializers.ChoiceField):
 
 
 class TrescInvalidQuerySerializer(serializers.Serializer):
+    """Zawartość obiektu "error" przy błędzie 400: code, message i details.
+
+    Pole details (nazwa parametru i lista komunikatów) występuje tylko przy tym kodzie.
+    Pozostałe klasy Tresc* mają tylko code i message.
+    """
+
     code = _KodInvalidQuery()
     message = serializers.CharField()
     details = serializers.DictField(
@@ -57,6 +80,13 @@ class TrescInvalidQuerySerializer(serializers.Serializer):
 
 
 class BladInvalidQuerySerializer(serializers.Serializer):
+    """Odpowiedź API przy błędzie 400: {"error": {...}}.
+
+    Odpowiada formatowi z repertoire.api_bledy.obsluz_wyjatek. Klasy Blad* są
+    osobne dla każdego statusu (400, 404, 405, 500), żeby Swagger pokazywał
+    właściwy kształt odpowiedzi przy każdym kodzie.
+    """
+
     error = TrescInvalidQuerySerializer()
 
 
@@ -88,6 +118,12 @@ class BladInternalErrorSerializer(serializers.Serializer):
 
 
 class KopertaListySerializer(serializers.Serializer):
+    """Odpowiedź z listą seansów ze stronicowaniem: count, next, previous, results.
+
+    Używana tylko w schemacie OpenAPI, żeby opisać format zwracany przez
+    PaginacjaSeansow.
+    """
+
     count = serializers.IntegerField()
     next = serializers.URLField(allow_null=True)
     previous = serializers.URLField(allow_null=True)
@@ -242,7 +278,9 @@ schemat_listy = extend_schema(
     ),
     parameters=PARAMETRY_LISTY,
     responses={
-        200: OpenApiResponse(response=KopertaListySerializer, examples=[PRZYKLAD_LISTY]),
+        200: OpenApiResponse(
+            response=KopertaListySerializer, examples=[PRZYKLAD_LISTY]
+        ),
         400: OpenApiResponse(
             response=BladInvalidQuerySerializer,
             description="Parametry zapytania są nieprawidłowe.",
@@ -271,7 +309,9 @@ schemat_szczegolow = extend_schema(
     ),
     parameters=[PARAMETR_ID],
     responses={
-        200: OpenApiResponse(response=SeansSzczegolySerializer, examples=[PRZYKLAD_SZCZEGOLOW]),
+        200: OpenApiResponse(
+            response=SeansSzczegolySerializer, examples=[PRZYKLAD_SZCZEGOLOW]
+        ),
         404: OpenApiResponse(
             response=BladNotFoundSerializer,
             description=OPIS_404,

@@ -51,46 +51,56 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    #
+    # DRF
     "rest_framework",
+    # Generowanie schematu OpenApi - /api/schema/ i /api/docs/
     "drf_spectacular",
+    #
     "catalog.apps.CatalogConfig",
     "repertoire.apps.RepertoireConfig",
     "reservations.apps.ReservationsConfig",
     "accounts.apps.AccountsConfig",
 ]
-
+# [SWAGGER]
 REST_FRAMEWORK = {
+    # [API] Brak uwierzytelniania: API jest publiczne i tylko do odczytu (GET).
+    # Pusta lista wyłącza domyślną sesję i Basic Auth. Bez niej POST/PUT/PATCH/DELETE
+    # kończyłby się błędem CSRF (500) zamiast 405.
     "DEFAULT_AUTHENTICATION_CLASSES": [],
-    "DEFAULT_PERMISSION_CLASSES": [
-        "rest_framework.permissions.AllowAny",
-    ],
+    # [API] Odpowiedzi tylko jako JSON, bez strony "Browsable API" z DRF.
     "DEFAULT_RENDERER_CLASSES": [
         "rest_framework.renderers.JSONRenderer",
     ],
-    "DEFAULT_PARSER_CLASSES": [
-        "rest_framework.parsers.JSONParser",
-    ],
+    # [SWAGGER]
+    # schemat na bazie widoków i serializerów
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    # [API] Wyłącza parametr ?format=... (np. ?format=json); format wybiera tylko nagłówek.
     "URL_FORMAT_OVERRIDE": None,
+    # [API] Własna obsługa błędów: jednolity format {"error": {"code", "message"}}
+    # dla 400/404/405/500 (repertoire/api_bledy.py).
     "EXCEPTION_HANDLER": "repertoire.api_bledy.obsluz_wyjatek",
 }
 
+# [SWAGGER]
 SPECTACULAR_SETTINGS = {
+    # Nagłówek strony /api/docs/: tytuł, opis i wersja API.
     "TITLE": "KinoMania API",
     "DESCRIPTION": (
         "Publiczne API KinoManii służy wyłącznie do odczytu listy seansów i szczegółów jednego seansu. "
         "Błąd ma postać obiektu error z polami code i message; pole details występuje wyłącznie przy kodzie invalid_query."
     ),
     "VERSION": "1.0.0",
-    "SCHEMA_PATH_PREFIX": "/api/v1",
-    "SERVE_PERMISSIONS": ["rest_framework.permissions.AllowAny"],
-    "SERVE_AUTHENTICATION": [],
+    # Nie pokazuje samego endpointu /api/schema/ jako operacji w Swaggerze.
     "SERVE_INCLUDE_SCHEMA": False,
     # Domyślny opis wyborów dokleja angielską listę „kod - kod” do pola code.
     "ENUM_GENERATE_CHOICE_DESCRIPTION": False,
+    # Funkcje przerabiające listę endpointów przed zbudowaniem schematu.
     # Django nazywa parametr seans_id. Kontrakt OpenAPI wymaga {id}.
     "PREPROCESSING_HOOKS": [
+        # z biblioteki: usuwa z dokumentacji warianty adresów z sufiksem formatu
         "drf_spectacular.hooks.preprocess_exclude_path_format",
+        # nasza funkcja (api_schema.py): w schemacie seans_id -> id
         "repertoire.api_schema.przygotuj_sciezki",
     ],
 }
@@ -145,15 +155,19 @@ DATABASES = {
 
 AUTH_PASSWORD_VALIDATORS = [
     {
+        # Hasło nie może być zbyt podobne do loginu (i innych danych użytkownika).
         "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
     },
     {
+        # Minimalna długość hasła: domyślnie 8 znaków.
         "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
     },
     {
+        # Odrzuca popularne hasła z listy ok. 20 tys. najczęstszych (np. "password123").
         "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
     },
     {
+        # Hasło nie może składać się wyłącznie z cyfr.
         "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
     },
 ]

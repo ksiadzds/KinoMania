@@ -5,6 +5,8 @@ from .validators import validate_catalog_image
 
 
 class Aktor(models.Model):
+    """Aktor z opcjonalnym zdjęciem. Powiązany z filmami przez Film.aktorzy (wiele do wielu)."""
+
     imie_nazwisko = models.CharField("imię i nazwisko", max_length=200)
     zdjecie = models.ImageField(
         "zdjęcie",
@@ -23,6 +25,8 @@ class Aktor(models.Model):
 
 
 class Rezyser(models.Model):
+    """Reżyser z opcjonalnym zdjęciem. Powiązany z filmami przez Film.rezyserzy (wiele do wielu)."""
+
     imie_nazwisko = models.CharField("imię i nazwisko", max_length=200)
     zdjecie = models.ImageField(
         "zdjęcie",
@@ -41,6 +45,8 @@ class Rezyser(models.Model):
 
 
 class Gatunek(models.Model):
+    """ "Gatunek filmowy z unikalną nazwą (słownik wypełniany migracją). Film.gatunki (wiele do wielu)."""
+
     nazwa = models.CharField("nazwa", max_length=100, unique=True)
 
     class Meta:
@@ -52,6 +58,12 @@ class Gatunek(models.Model):
 
 
 class Film(models.Model):
+    """Film w katalogu. Powiązany wiele do wielu z aktorami, reżyserami i gatunkami.
+
+    czy_archiwum ukrywa film w repertuarze i API, ale zostawia go w bazie.
+    Film z seansami nie da się usunąć (Seans.film ma PROTECT).
+    """
+
     tytul = models.CharField("tytuł", max_length=200)
     # Zatwierdzone: pusty opis jest niedozwolony.
     opis = models.TextField("opis", blank=False)

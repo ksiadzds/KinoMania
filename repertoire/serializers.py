@@ -3,13 +3,15 @@ from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+# [TODO] - Sie zapędził model i zamiast najprościej zrobić przez:
+# request.query_params.ge albo przez forms.Form a tu mi logike zdublowało z repertoire/forms.py.
+
+
 SCIEZKA_GRAFIKI_ZASTEPCZEJ = "catalog/grafika-zastepcza.png"
 
 OPIS_SALI = "Numer sali. Liczba całkowita 1, 2 lub 3."
 OPIS_CENY = "Cena w groszach. Liczba całkowita; 0 oznacza pokaz bezpłatny."
-OPIS_PLAKATU = (
-    "Bezwzględny adres plakatu. Gdy pliku nie ma, wskazuje wspólną statyczną grafikę zastępczą."
-)
+OPIS_PLAKATU = "Bezwzględny adres plakatu. Gdy pliku nie ma, wskazuje wspólną statyczną grafikę zastępczą."
 OPIS_POCZATKU = "Początek seansu z przesunięciem strefy Europe/Warsaw."
 OPIS_KONCA = "Koniec seansu z przesunięciem strefy Europe/Warsaw."
 OPIS_WOLNYCH = "Liczba wolnych miejsc. Liczone są tylko rezerwacje potwierdzone."
@@ -59,13 +61,32 @@ class FilmSzczegolySerializer(FilmListySerializer):
 
 
 class SeansListySerializer(serializers.Serializer):
+    """Seans na liście API. Serializer tylko prezentuje dane, nie filtruje.
+
+    Filtry z zapytania (?date=, ?search=, ?genre=, ?available_only=,
+    ?min_duration_minutes=, ?max_duration_minutes=, ?page=) są sprawdzane w
+    api_filtry.odczytaj_filtry i stosowane w repertuar.seanse_repertuaru.
+    Pola odpowiedzi, których te filtry dotyczą:
+      - date                  -> starts_at (seanse z danego dnia; bez daty tylko przyszłe)
+      - search                -> movie.title (fragment tytułu filmu)
+      - genre                 -> movie.genres (jedno ID gatunku)
+      - min/max_duration_minutes -> duration_minutes (czas trwania filmu)
+      - available_only        -> available_seats i bookable (tylko przyszłe seanse
+                                 z wolnym miejscem; bookable liczy to samo na wyjściu)
+      - page                  -> brak pola; stronicowanie robi PaginacjaSeansow
+    """
+
     id = serializers.IntegerField()
     room_number = serializers.IntegerField(source="numer_sali", help_text=OPIS_SALI)
     movie = FilmListySerializer(source="film")
-    starts_at = serializers.DateTimeField(source="czas_rozpoczecia", help_text=OPIS_POCZATKU)
+    starts_at = serializers.DateTimeField(
+        source="czas_rozpoczecia", help_text=OPIS_POCZATKU
+    )
     ends_at = serializers.DateTimeField(source="czas_zakonczenia", help_text=OPIS_KONCA)
     duration_minutes = serializers.IntegerField(source="film.czas_trwania_minut")
-    price_in_grosze = serializers.IntegerField(source="cena_grosze", help_text=OPIS_CENY)
+    price_in_grosze = serializers.IntegerField(
+        source="cena_grosze", help_text=OPIS_CENY
+    )
     currency = serializers.SerializerMethodField()
     capacity = serializers.IntegerField(source="ilosc_miejsc")
     available_seats = serializers.SerializerMethodField(help_text=OPIS_WOLNYCH)
