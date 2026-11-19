@@ -8,13 +8,13 @@ Szacowany czas części „kod”: 12–15 minut. Punkty oznaczone ★ to minimu
 
 ## 1. ★ Model danych — relacje z lekcji 28
 
-**Pliki:** `catalog/models.py:54-98` (`Film`), `repertoire/models.py:7-58` (`Seans`), `reservations/models.py:6-59` (`Rezerwacja`).
+**Pliki:** `catalog/models.py:54-98` (`Film`), `repertoire/models.py:8-63` (`Seans`), `reservations/models.py:6-59` (`Rezerwacja`).
 
 **Pokaż:**
 - `Film` ma trzy `ManyToManyField`: `aktorzy`, `rezyserzy`, `gatunki` (l. 72–89) — dokładnie ERD z L28 („Co przećwiczysz: złożone relacje ManyToMany”).
-- `Seans.film` to `ForeignKey(..., on_delete=models.PROTECT)` (l. 14–19): filmu z seansami nie da się usunąć.
+- `Seans.film` to `ForeignKey(..., on_delete=models.PROTECT)` (l. 15–20): filmu z seansami nie da się usunąć.
 - `Rezerwacja` ma dwa `ForeignKey` z `CASCADE` — do seansu i do `settings.AUTH_USER_MODEL` (wbudowany użytkownik Django).
-- `Seans.Meta.constraints` (l. 37–51): trzy `CheckConstraint` — pojemność ≥ 1, cena ≥ 0, sala ∈ {1, 2, 3}. Reguły pilnuje sama baza, nie tylko formularz.
+- `Seans.Meta.constraints` (l. 38–52): trzy `CheckConstraint` — pojemność ≥ 1, cena ≥ 0, sala ∈ {1, 2, 3}. Reguły pilnuje sama baza, nie tylko formularz.
 
 ```python
 # repertoire/models.py
@@ -152,7 +152,7 @@ rezerwacja = get_object_or_404(..., pk=pk, uzytkownik=request.user)
 
 ## 6. ★ Panel administracyjny — wymagania z L28
 
-**Pliki:** `catalog/admin.py:10-30` (inline'y), `:65-79` (`FilmAdmin`), `repertoire/admin.py:30-77` (`SeansAdminForm.clean`), `:104-140` (`SeansAdmin`), `reservations/admin.py:14-121` (`RezerwacjaAdmin`).
+**Pliki:** `catalog/admin.py:10-30` (inline'y), `:65-79` (`FilmAdmin`), `repertoire/admin.py:34-86` (`SeansAdminForm` z `clean`), `:113-148` (`SeansAdmin`), `reservations/admin.py:14-121` (`RezerwacjaAdmin`).
 
 **Pokaż:**
 
@@ -186,7 +186,7 @@ def get_urls(self):          # osobny adres „Anuluj” (POST)
     ...
 ```
 
-**Powiedz:** wszystkie cztery wymagania L28 dla panelu: `search_fields`, `list_filter`, inline'y (obsada, reżyserzy, gatunki na stronie filmu) i własne metody w `list_display` (`@admin.display`). Ponad wymagania: walidacja pojemności pod tą samą blokadą co rezerwacja, kontrola kolizji sal i archiwum. Rezerwacji nie da się dodać, edytować ani usunąć — tylko anulować całą przyciskiem, a anulowany rekord zostaje.
+**Powiedz:** wszystkie cztery wymagania L28 dla panelu: `search_fields`, `list_filter`, inline'y (obsada, reżyserzy, gatunki na stronie filmu) i własne metody w `list_display` (`@admin.display`). Ponad wymagania: walidacja pojemności pod tą samą blokadą co rezerwacja, kontrola kolizji sal i archiwum. W formularzu seansu filmy archiwalne są na końcu listy z dopiskiem „(archiwum)”, a seans pokazuje godzinę warszawską. Rezerwacji nie da się dodać, edytować ani usunąć — tylko anulować całą przyciskiem, a anulowany rekord zostaje.
 
 ---
 
