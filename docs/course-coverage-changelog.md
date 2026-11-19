@@ -1,7 +1,7 @@
 # KinoMania — changelog pokrycia materiałami kursu
 
-**Postęp:** 14/20 przyrostów ukończonych — **70%**
-`██████████████░░░░░░` 70%
+**Postęp:** 15/20 przyrostów ukończonych — **75%**
+`███████████████░░░░░` 75%
 
 **Legenda pokrycia**
 
@@ -657,7 +657,7 @@ L18, s. 21–24, i L29, s. 13. Kotwica mapy: „Transakcje, blokowanie rekordu i
 
 ## K13 — Formularz i potwierdzenie rezerwacji
 
-**Status:** zrealizowany, czeka na akceptację
+**Status:** zaakceptowany
 **Data:** 2026-11-19
 
 ### Zmiany i pliki
@@ -676,9 +676,10 @@ L18, s. 21–24, i L29, s. 13. Kotwica mapy: „Transakcje, blokowanie rekordu i
 | `python manage.py test reservations catalog.test_views -v 1` | 67/67 OK w 17,597 s |
 | `python manage.py check` | 0 problemów |
 | `python manage.py makemigrations --check --dry-run` | Brak zmian |
-| `python manage.py test -v 1` | 236/236 OK w 61,741 s |
+| `python manage.py test reservations catalog -v 1` | 130/130 OK w 39,576 s |
+| `python manage.py test -v 1` | 236/236 OK w 59,827 s |
 
-Do istniejących 214 testów doszło 22. `git diff --check` nie zgłosił błędów białych znaków. Modeli ani migracji nie zmieniano. Serwer deweloperski i `seed_db` nie były uruchamiane.
+Do istniejących 214 testów doszło 22. Po poprawce z przeglądu ponowiono testy widoków rezerwacji i katalogu oraz pełny zestaw. `git diff --check` nie zgłosił błędów białych znaków. Modeli ani migracji nie zmieniano. Serwer deweloperski i `seed_db` nie były uruchamiane.
 
 Skrajne liczby miejsc (0, ujemna, pusta, nieliczbowa, ułamkowa, większa niż kolumna `integer`, powtórzony parametr POST) dają 200 i nie tworzą rezerwacji. Nieistniejący oraz skrajny identyfikator dają 404, a seans rozpoczęty dokładnie o bieżącej chwili pokazuje stronę bez formularza. Żaden z tych przypadków nie daje odpowiedzi 500.
 
