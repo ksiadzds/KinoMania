@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% load tz %}
 
 {% block title %}Moje rezerwacje — KinoMania{% endblock %}
 
@@ -14,16 +13,12 @@
           {% else %}
             <a href="{% url 'catalog:film' rezerwacja.seans.film.pk %}">{{ rezerwacja.seans.film.tytul }}</a>
           {% endif %}
-          {% timezone "Europe/Warsaw" %}
-            <time datetime="{{ rezerwacja.seans.czas_rozpoczecia|date:'c' }}">{{ rezerwacja.seans.czas_rozpoczecia|date:"d.m.Y, H:i" }}</time>
-          {% endtimezone %}
+          <time datetime="{{ rezerwacja.seans.czas_rozpoczecia|date:'c' }}">{{ rezerwacja.seans.czas_rozpoczecia|date:"d.m.Y, H:i" }}</time>
           <span>{{ rezerwacja.seans.get_numer_sali_display }}</span>
           <span>Liczba miejsc: {{ rezerwacja.ilosc_miejsc }}</span>
           <span>Status: {{ rezerwacja.get_status_display }}</span>
           <span>Kwota: {{ rezerwacja.kwota }}</span>
-          {% timezone "Europe/Warsaw" %}
-            <time datetime="{{ rezerwacja.czas_utworzenia|date:'c' }}">Zarezerwowano: {{ rezerwacja.czas_utworzenia|date:"d.m.Y, H:i" }}</time>
-          {% endtimezone %}
+          <time datetime="{{ rezerwacja.czas_utworzenia|date:'c' }}">Zarezerwowano: {{ rezerwacja.czas_utworzenia|date:"d.m.Y, H:i" }}</time>
         </li>
       {% endfor %}
     </ul>

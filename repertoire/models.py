@@ -1,8 +1,7 @@
-from datetime import UTC, timedelta
-
 from django.core.validators import MinValueValidator
 from django.db import models
-from django.utils import timezone
+
+from repertoire.harmonogram import koniec_pokazu
 
 
 class Seans(models.Model):
@@ -56,10 +55,4 @@ class Seans(models.Model):
 
     @property
     def czas_zakonczenia(self):
-        # Czas trwania to rzeczywiste minuty. Przy zmianie czasu lokalne
-        # dodanie timedelta pomija albo powtarza godzinę.
-        start = self.czas_rozpoczecia
-        trwanie = timedelta(minutes=self.film.czas_trwania_minut)
-        if timezone.is_naive(start):
-            return start + trwanie
-        return (start.astimezone(UTC) + trwanie).astimezone(start.tzinfo)
+        return koniec_pokazu(self.czas_rozpoczecia, self.film.czas_trwania_minut)

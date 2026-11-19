@@ -3,7 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
-from django.views.decorators.csrf import csrf_exempt, csrf_protect
+from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
 
@@ -17,7 +17,6 @@ KOMUNIKAT_REJESTRACJI = (
 
 @sensitive_post_parameters()
 @never_cache
-@csrf_protect
 def register(request):
     if request.method == "POST":
         form = UserCreationForm(request.POST)

@@ -1,14 +1,11 @@
 {% extends "base.html" %}
-{% load tz %}
 
 {% block title %}Potwierdzenie rezerwacji — KinoMania{% endblock %}
 
 {% block content %}
   <h1>Potwierdzenie rezerwacji</h1>
   <p>Film: <a href="{% url 'catalog:film' rezerwacja.seans.film.pk %}">{{ rezerwacja.seans.film.tytul }}</a></p>
-  {% timezone "Europe/Warsaw" %}
-    <p>Termin: <time datetime="{{ rezerwacja.seans.czas_rozpoczecia|date:'c' }}">{{ rezerwacja.seans.czas_rozpoczecia|date:"d.m.Y, H:i" }}</time></p>
-  {% endtimezone %}
+  <p>Termin: <time datetime="{{ rezerwacja.seans.czas_rozpoczecia|date:'c' }}">{{ rezerwacja.seans.czas_rozpoczecia|date:"d.m.Y, H:i" }}</time></p>
   <p>{{ rezerwacja.seans.get_numer_sali_display }}</p>
   <p>Liczba miejsc: {{ rezerwacja.ilosc_miejsc }}</p>
   <p>Status: {{ rezerwacja.get_status_display }}</p>
