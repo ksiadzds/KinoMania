@@ -19,11 +19,18 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 urlpatterns = [
     path("", include("catalog.urls")),
     path("repertuar/", include("repertoire.urls")),
     path("api/v1/", include("repertoire.api_urls")),
+    path("api/schema/", SpectacularAPIView.as_view(), name="api_schema"),
+    path(
+        "api/docs/",
+        SpectacularSwaggerView.as_view(url_name="api_schema"),
+        name="api_docs",
+    ),
     path("rezerwacje/", include("reservations.urls")),
     path("admin/", admin.site.urls),
     path("konto/", include("accounts.urls")),

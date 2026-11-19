@@ -41,7 +41,7 @@ def obsluz_wyjatek(exc, context):
         else:
             dozwolone = "GET"
         return Response(
-            _tresc("method_not_allowed", KOMUNIKAT_METODY, {}),
+            _tresc("method_not_allowed", KOMUNIKAT_METODY),
             status=405,
             headers={"Allow": dozwolone},
         )

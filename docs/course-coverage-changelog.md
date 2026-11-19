@@ -817,8 +817,55 @@ Skrajne dane nie dają 500: puste i powtórzone parametry, NUL w `search`, ciąg
 
 ## K16 — API — szczegóły i dokumentacja
 
-**Status:** czeka na realizację  
-**Data:** -
+**Status:** zrealizowany, czeka na akceptację
+**Data:** 2026-11-19
+
+### Zmiany i pliki
+
+- `requirements.txt` dopina `drf-spectacular==0.30.0`. Wydanie nie deklaruje Django 6.1 ani DRF 3.18. Testy projektu i `spectacular --validate --fail-on-warn` przechodzą na Django 6.1.3 i DRF 3.18.3.
+- `config/settings.py` usuwa globalną negocjację JSON. Zostaje ona na widokach listy i szczegółów. Dochodzi `drf_spectacular`, `DEFAULT_SCHEMA_CLASS` i `SPECTACULAR_SETTINGS`.
+- `config/urls.py` dodaje `/api/schema/` i `/api/docs/`. Swagger UI ładuje zasoby z CDN.
+- `repertoire/api_urls.py` dodaje `api_v1:screening-detail` (`/api/v1/screenings/<seans_id>/`). Parametr jest tekstem.
+- `repertoire/api_views.py` ma wspólną klasę widoków, odczyt identyfikatora i szczegóły seansu. Identyfikator większy niż `BigAutoField` nie trafia do bazy.
+- `repertoire/serializers.py` dokłada serializery szczegółów dziedziczące z listy. Pusty zwiastun daje `null`.
+- `repertoire/api_schema.py` trzyma opisy OpenAPI, błędy, kopertę paginacji i przykłady. Hak zamienia `{seans_id}` na `{id}`.
+- `repertoire/repertuar.py` wydziela `filmy_spoza_archiwum()`, `seanse_z_zajetoscia()` i `seans_publiczny()`.
+- `repertoire/api_bledy.py` zostawia pole `details` tylko przy `invalid_query`.
+- `repertoire/api_filtry.py` bierze wspólne komunikaty i granice dat z `repertoire.forms`.
+- Testy: `repertoire/test_api.py`, `repertoire/test_api_szczegoly.py`, `repertoire/test_openapi.py`.
+- Modele, migracje, `forms.py`, widoki HTML, Admin i seeder bez zmian.
+
+### Weryfikacja
+
+Wyniki na Django 6.1.3, Django REST Framework 3.18.3, `drf-spectacular` 0.30.0 i PostgreSQL, branch `feat/K16-screening-detail-openapi`:
+
+| Polecenie | Wynik |
+|---|---|
+| `python manage.py test repertoire.test_api repertoire.test_api_szczegoly repertoire.test_openapi -v 1` | 50/50 OK w 1,304 s |
+| `pip check` | Brak uszkodzonych wymagań |
+| `python manage.py check` | 0 problemów |
+| `python manage.py makemigrations --check --dry-run` | Brak zmian |
+| `python manage.py spectacular --file /tmp/kinomania-schema.yml --validate --fail-on-warn` | Bez ostrzeżeń |
+| `python manage.py test -v 1` | 306/306 OK w 65,337 s |
+
+Do 280 testów z `main` po K15 doszło 26: jeden w `repertoire/test_api.py`, 17 w `repertoire/test_api_szczegoly.py` i 8 w `repertoire/test_openapi.py`. Plik schematu jest poza repozytorium. Serwer deweloperski i `seed_db` nie były uruchamiane.
+
+Skrajne dane nie dają 500: niepoprawny i zbyt długi identyfikator, maksimum `BigAutoField`, seans w chwili `teraz`, seans rozpoczęty i sprzed miesiąca, nadrezerwowanie, film bez gatunków, aktorów i reżyserów, wszystkie metody HTTP oraz schemat i Swagger dla gościa i zalogowanego. Znany `OverflowError` dla seansu w ostatniej godzinie roku 9999 nie wystąpił w tych testach i nie był naprawiany.
+
+### Pokrycie materiałami kursu
+
+| Kategoria | Mechanizm i miejsce w kodzie | Odniesienie |
+|---|---|---|
+| A | `drf-spectacular`: ustawienia w `config/settings.py`, schemat i Swagger w `config/urls.py`, opisy w `repertoire/api_schema.py`. | L28, s. 1–7 |
+| A | Widok szczegółów w `repertoire/api_views.py` i serializery w `repertoire/serializers.py`. Ścieżka wskazuje jeden seans. | L25, s. 1–10 |
+| B | `select_related("film")` oraz `Prefetch` gatunków, aktorów i reżyserów w `repertoire/repertuar.py` (`seans_publiczny`). | L18, s. 14–15 |
+| C | `django.test.TestCase` i `rest_framework.test.APIClient` w `repertoire/test_api_szczegoly.py` i `repertoire/test_openapi.py`. | Brak przykładu w lekcjach 1–34 |
+
+### Baza wiedzy
+
+- **L28, s. 1–7.** Kotwica mapy (tabela kotwic: L28, s. 1–9) „OpenAPI i Swagger UI; wspólne wymagania dotyczące testów oraz mediów.” `GET /api/schema/` oddaje schemat obu endpointów, a `GET /api/docs/` stronę Swagger UI.
+- **L25, s. 1–10.** Kotwica „DRF i serializery; parametry zapytania służą do filtrowania, ścieżka wskazuje konkretny obiekt.” `GET /api/v1/screenings/{id}/` serializuje jeden seans. Lista nadal filtruje queryset parametrami zapytania.
+- **L18, s. 14–15.** Kotwica „Problem N+1 i ładowanie powiązanych danych.” Szczegóły dociągają film, gatunki, aktorów i reżyserów zapytaniami niezależnymi od liczby powiązań. Test porównuje film z jedną relacją i film z wieloma.
 
 ---
 
