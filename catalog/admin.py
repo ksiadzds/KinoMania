@@ -66,6 +66,7 @@ class FilmAdminForm(forms.ModelForm):
 class FilmAdmin(admin.ModelAdmin):
     form = FilmAdminForm
     list_display = ("tytul", "data_premiery", "czas_trwania", "czy_archiwum")
+    list_per_page = 10
     list_filter = ("gatunki", "data_premiery", "czy_archiwum")
     search_fields = ("tytul",)
     # Relacje są edytowane w inline. Ten sam formularz nie pokazuje drugiego edytora.
@@ -80,10 +81,12 @@ class FilmAdmin(admin.ModelAdmin):
 @admin.register(Aktor)
 class AktorAdmin(admin.ModelAdmin):
     list_display = ("imie_nazwisko",)
+    list_per_page = 10
     search_fields = ("imie_nazwisko",)
 
 
 @admin.register(Rezyser)
 class RezyserAdmin(admin.ModelAdmin):
     list_display = ("imie_nazwisko",)
+    list_per_page = 10
     search_fields = ("imie_nazwisko",)
