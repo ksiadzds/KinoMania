@@ -312,12 +312,12 @@ class _TymczasoweMedia:
 
     def wywolaj_seed(self):
         wyjscie = StringIO()
-        call_command("seed_db", stdout=wyjscie)
+        call_command("seed_db", stdout=wyjscie, no_color=True)
         return wyjscie.getvalue()
 
     def wywolaj_reset(self):
         wyjscie = StringIO()
-        call_command("seed_db", "--reset", "--yes", stdout=wyjscie)
+        call_command("seed_db", "--reset", "--yes", stdout=wyjscie, no_color=True)
         return wyjscie.getvalue()
 
 
