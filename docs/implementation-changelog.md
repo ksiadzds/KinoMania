@@ -897,9 +897,11 @@ Refaktor po K08, poza roadmapą K00–K17. Upraszcza kod do wzorców z materiał
 - `register` w `accounts/views.py` nie ma już `csrf_protect`; ochronę daje `CsrfViewMiddleware`.
 - Szablony (`film.html`, `_karta_filmu.html`, `rezerwuj.html`, `potwierdzenie.html`, `moje_rezerwacje.html`) nie mają `{% timezone "Europe/Warsaw" %}`, a `repertoire/repertuar.py` liczy granice dnia przez `timezone.make_aware` zamiast jawnego `ZoneInfo`. Strefę daje `TIME_ZONE = "Europe/Warsaw"`; kod nigdzie nie aktywuje innej strefy, więc wynik jest ten sam.
 - `catalog/test_seed.py`: pomocnicze `wywolaj_seed` i `wywolaj_reset` przekazują `no_color=True`. `self.style.SUCCESS` dodawał kody ANSI, gdy testy szły w kolorowym terminalu, i dwa testy K08 nie przechodziły (także na `main`).
+- `repertoire/test_api_szczegoly.py` i `repertoire/test_openapi.py`: wywołania z celowym błędem 500 są w `assertLogs("repertoire.api_bledy", level="ERROR")`, tak jak test listy w `repertoire/test_api.py`. Wyjście testów nie zawiera już śladów „Nieobsłużony wyjątek API”, a test szczegółów sprawdza dodatkowo, że szczegół trafia do logu serwera.
 
 ### Weryfikacja P1
 
 - `python manage.py check`: 0 problemów.
 - Pełny zestaw w terminalu na branchu przed poprawką testu: 317/319; dwa błędy `SeedDbResetTests` (kody ANSI). Te same dwa błędy na `main`. `SeedDbResetTests` z wyjściem przekierowanym do potoku: 11/11.
 - Pozostałe testy bez zmian.
+- Po poprawce testu (`d47dc9c`), 19 listopada 2026, w kolorowym terminalu na PostgreSQL: `check` 0 problemów, pełny zestaw 319/319 w 76,986 s. Po przechwyceniu logów w testach błędu 500: `repertoire.test_api_szczegoly` i `repertoire.test_openapi` 26/26 w 0,491 s, pełny zestaw 319/319 w 75,964 s, bez śladów błędu w wyjściu.

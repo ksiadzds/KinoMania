@@ -1,6 +1,29 @@
 # KinoMania
 
-KinoMania to aplikacja Django do przeglądania repertuaru kina i rezerwowania miejsc na seanse. Obecnie projekt zawiera konfigurację Django z PostgreSQL, modele katalogu (film, aktor, reżyser i gatunek), model seansu, panel administracyjny, lokalne pliki multimedialne, publiczną stronę repertuaru, formularz i potwierdzenie rezerwacji, stronę „Moje rezerwacje” oraz publiczne API seansów: listę, szczegóły jednego seansu, schemat OpenAPI i Swagger UI.
+KinoMania to aplikacja Django z PostgreSQL do przeglądania repertuaru kina i rezerwowania miejsc na seanse. Projekt końcowy kursu, temat 1 z lekcji 28.
+
+Co działa:
+
+- strona główna, szczegóły filmu z obsadą, reżyserami, plakatem lub grafiką zastępczą i przyszłymi seansami;
+- repertuar z filtrami (data, tytuł, gatunek, dostępność, czas trwania) i paginacją po 12 kart;
+- rejestracja, logowanie i wylogowanie (Django Auth);
+- rezerwacja liczby miejsc dla zalogowanych, w transakcji z blokadą wiersza seansu, potwierdzenie i lista „Moje rezerwacje”;
+- Django Admin: katalog z inline'ami, seanse w salach 1–3 z kontrolą kolizji, archiwum filmów, podgląd i anulowanie rezerwacji;
+- komenda `seed_db` z Fakerem oraz tryb `--reset --yes`;
+- publiczne API tylko do odczytu: lista i szczegóły seansów, schemat OpenAPI i Swagger UI.
+
+Stan kodu: przyrosty K00–K16 oraz pierwszy etap refaktoru P1 (branch `refactor/drobne-uproszczenia`). Zestaw automatyczny liczy 319 testów na PostgreSQL.
+
+## Dokumentacja
+
+| Plik | Zawartość |
+|---|---|
+| [docs/project-guide.md](docs/project-guide.md) | Przewodnik: co sprawdzić ręcznie, mapa kodu, model danych, rezerwacja, testy |
+| [docs/testy-manualne.md](docs/testy-manualne.md) | Przypadki testów manualnych |
+| [docs/implementation-changelog.md](docs/implementation-changelog.md) | Zaakceptowane przyrosty K00–K16 i refaktor |
+| [docs/course-coverage-changelog.md](docs/course-coverage-changelog.md) | Pokrycie materiałów kursu |
+| [docs/implementation-dependencies.md](docs/implementation-dependencies.md) | Graf i macierz zależności przyrostów |
+| [.ai/KinoMania_PRD_MVP.md](.ai/KinoMania_PRD_MVP.md) | Wymagania produktu (PRD) |
 
 ## Wersje użyte w projekcie
 
@@ -32,7 +55,7 @@ python -m pip install -r requirements.txt
 
 Na Windows w PowerShell środowisko aktywujesz poleceniem `.\.venv\Scripts\Activate.ps1`.
 
-Gdy w repozytorium zmieni się `requirements.txt`, powtórz `python -m pip install -r requirements.txt` w aktywnym środowisku. Po pobraniu zmian z API wykonaj to polecenie: lista zawiera Django REST Framework 3.18.3 i `drf-spectacular` 0.30.0. Od modeli katalogu lista zawiera też Pillow, potrzebne przy `ImageField`. Od refaktoru P1 lista zawiera `python-dotenv` 1.2.4, które wczytuje plik `.env`.
+Gdy w repozytorium zmieni się `requirements.txt`, powtórz `python -m pip install -r requirements.txt` w aktywnym środowisku. Od refaktoru P1 lista zawiera `python-dotenv` 1.2.4, które wczytuje plik `.env`; po przejściu na ten branch zainstaluj zależności ponownie.
 
 ### 2. Przygotuj bazę PostgreSQL
 
