@@ -169,6 +169,23 @@ class OpenApiTests(TestCase):
         self.assertEqual(blad.status_code, 500)
         self._te_same_klucze(self._przyklad(szczegoly["responses"]["500"]), blad.json())
 
+    def test_nieobslugiwany_accept_w_dokumentacji_daje_406_nie_500(self):
+        klient = APIClient()
+        klient.raise_request_exception = False
+        for accept in ("text/html", "application/xml", "text/plain"):
+            with self.subTest(sciezka="/api/schema/", accept=accept):
+                odpowiedz = klient.get("/api/schema/", HTTP_ACCEPT=accept)
+                self.assertEqual(odpowiedz.status_code, 406)
+                self.assertNotEqual(odpowiedz.status_code, 500)
+        for accept in ("application/json", "application/xml", "text/plain"):
+            with self.subTest(sciezka="/api/docs/", accept=accept):
+                odpowiedz = klient.get("/api/docs/", HTTP_ACCEPT=accept)
+                self.assertEqual(odpowiedz.status_code, 406)
+                self.assertNotEqual(odpowiedz.status_code, 500)
+        self.assertEqual(klient.get("/api/schema/").status_code, 200)
+        self.assertEqual(klient.get("/api/schema/", HTTP_ACCEPT="*/*").status_code, 200)
+        self.assertEqual(klient.get("/api/docs/").status_code, 200)
+
     def test_swagger_dla_goscia_i_zalogowanego(self):
         gosc = self.klient.get("/api/docs/")
         zalogowany = APIClient()

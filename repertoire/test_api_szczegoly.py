@@ -335,7 +335,7 @@ class SzczegolySeansuApiTests(TestCase):
     def test_odpowiedz_nie_ujawnia_rezerwujacych_i_jest_taka_sama(self):
         film = self._film()
         seans = self._seans(film, self.teraz + timedelta(hours=2), miejsca=8)
-        rezerwacja = seans.rezerwacje.create(
+        seans.rezerwacje.create(
             uzytkownik=self.widz,
             ilosc_miejsc=1,
             status=Rezerwacja.Status.POTWIERDZONA,
@@ -349,22 +349,22 @@ class SzczegolySeansuApiTests(TestCase):
         self.assertNotIn(self.widz.username, tresc)
         self.assertNotIn(self.widz.email, tresc)
         self.assertNotIn("tajny", tresc)
-        liczby = set()
+        klucze = set()
 
-        def zbierz(wartosc):
-            if isinstance(wartosc, bool):
-                return
-            if isinstance(wartosc, int):
-                liczby.add(wartosc)
-            elif isinstance(wartosc, dict):
+        def zbierz_klucze(wartosc):
+            if isinstance(wartosc, dict):
+                klucze.update(wartosc)
                 for pozycja in wartosc.values():
-                    zbierz(pozycja)
+                    zbierz_klucze(pozycja)
             elif isinstance(wartosc, list):
                 for pozycja in wartosc:
-                    zbierz(pozycja)
+                    zbierz_klucze(pozycja)
 
-        zbierz(gosc.json())
-        self.assertNotIn(rezerwacja.pk, liczby)
+        zbierz_klucze(gosc.json())
+        self.assertTrue(klucze <= KLUCZE_SEANSU | KLUCZE_FILMU | {"id", "name"})
+        for klucz in klucze:
+            for fragment in ("rezerw", "reserv", "user", "uzytkownik", "email"):
+                self.assertNotIn(fragment, klucz)
 
     def test_parametry_zapytania_sa_ignorowane(self):
         seans = self._seans(self._film(), self.teraz + timedelta(hours=2))

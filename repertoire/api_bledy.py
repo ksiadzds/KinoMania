@@ -2,8 +2,9 @@ import logging
 
 from django.core.exceptions import TooManyFieldsSent
 from django.http import Http404
-from rest_framework.exceptions import APIException, MethodNotAllowed, NotFound
+from rest_framework.exceptions import APIException, MethodNotAllowed, NotAcceptable, NotFound
 from rest_framework.response import Response
+from rest_framework.views import exception_handler
 
 logger = logging.getLogger(__name__)
 
@@ -50,6 +51,8 @@ def obsluz_wyjatek(exc, context):
             _tresc("invalid_query", KOMUNIKAT_ZAPYTANIA, {}),
             status=400,
         )
+    if isinstance(exc, NotAcceptable):
+        return exception_handler(exc, context)
     logger.exception("Nieobsłużony wyjątek API")
     return Response(
         _tresc("internal_error", KOMUNIKAT_SERWERA),
