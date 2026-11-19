@@ -753,9 +753,10 @@ Szablony, formularz GET, filtrowanie QuerySet i paginacja mają kategorię A. Sz
 
 **Data akceptacji:** 2026-11-19
 **Wersja:** `v0.15.0`
+**Tag:** `v0.15.0` wskazuje `cb7b518`, commit scalenia PR #20 do `main`.
 **Branch:** `feat/K13-reservation-form`
 **Status:** ukończony i zaakceptowany
-**Implementacja:** `6c167bc`, `2af1a6d` i `6598765` na branchu `feat/K13-reservation-form`.
+**Implementacja:** `6c167bc`, `2af1a6d`, `6598765` i `c25cb91` w [PR #20](https://github.com/ksiadzds/KinoMania/pull/20).
 
 ### Co działa
 
