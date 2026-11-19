@@ -1,7 +1,7 @@
 # KinoMania — changelog pokrycia materiałami kursu
 
-**Postęp:** 13/20 przyrostów ukończonych — **65%**
-`█████████████░░░░░░░` 65%
+**Postęp:** 14/20 przyrostów ukończonych — **70%**
+`██████████████░░░░░░` 70%
 
 **Legenda pokrycia**
 
@@ -578,7 +578,7 @@ Gość otwierający stronę filmu generuje pięć zapytań zarówno przy jednym,
 
 ## K11 — HTML-owy repertuar
 
-**Status:** zrealizowany, czeka na akceptację
+**Status:** zaakceptowany
 **Data:** 2026-11-19
 
 ### Zmiany i pliki

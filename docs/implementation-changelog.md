@@ -687,7 +687,7 @@ PR [#12](https://github.com/ksiadzds/KinoMania/pull/12) scalono do `main` w comm
 - Gość i zalogowany widz mają dostęp do strony głównej pod `/` i szczegółów filmu pod `/filmy/<id>/`. Dla archiwalnego filmu wszystkie role otrzymują 404.
 - Szczegóły zawierają plakat, opis, datę premiery, czas trwania, gatunki, obsadę, reżyserów i opcjonalny zwiastun. W razie braku plakatu lub portretu szablon pobiera wspólną grafikę zastępczą.
 - Przyszłe seanse filmu są uporządkowane po godzinie. Widz widzi datę i czas w Warszawie, salę, cenę i informację o pełnym seansie. Anulowane rezerwacje zwalniają miejsca.
-- Wspólna nawigacja prowadzi na stronę główną i pod `/repertuar/`. Widok repertuaru dostarczy K11, a rezerwację przy seansie K13. Po logowaniu użytkownik trafia na stronę główną albo pod bezpieczny adres z `next`.
+- Wspólna nawigacja prowadzi na stronę główną i pod `/repertuar/`. Działający widok repertuaru dostarczył K11, a rezerwację przy seansie dostarczy K13. Po logowaniu użytkownik trafia na stronę główną albo pod bezpieczny adres z `next`.
 
 ### Pliki i weryfikacja
 
@@ -723,4 +723,28 @@ Użycie Django staticfiles do wyświetlenia grafiki zastępczej ma kategorię A.
 ### Pokrycie kursu
 
 Faker i własna komenda Django mają kategorię A (L22, s. 6–7). Szczegóły zawiera [wpis K07](course-coverage-changelog.md#k07--zwykły-seed_db).
+
+## K11 — HTML-owy repertuar
+
+**Data akceptacji:** 2026-11-19
+**Wersja:** `v0.14.0`
+**Branch:** `feat/K11-repertoire-page`
+**Status:** ukończony i zaakceptowany
+**Implementacja:** `4968079`, `7a0f9b7` i `aa19b0f`. Linię `Tag` uzupełni osobny PR po scaleniu i utworzeniu tagu.
+
+### Co działa
+
+- Gość i zalogowany użytkownik otwierają `/repertuar/` z nawigacji i ze strony głównej. Oba odnośniki „Repertuar” używają `{% url 'repertoire:repertuar' %}`.
+- Filtry GET mają nazwy jak w API: data, tytuł, jeden gatunek, dostępność oraz minimalny i maksymalny czas trwania. Pusta wartość oznacza brak filtra. Bez daty lista pokazuje przyszłe seanse. Wybrana data to doba `Europe/Warsaw`, łącznie z już rozpoczętymi seansami.
+- Błędny filtr zwraca 200 z błędem przy polu i bez listy. Data musi pochodzić z lat 1900–2999; `9999-12-31` nie kończy się błędem serwera. Zły numer strony zwraca 404.
+- Jedna karta odpowiada jednemu filmowi i pokazuje tylko pasujące seanse, z godziną warszawską i numerem sali. Karty są sortowane według najwcześniejszego pasującego seansu. Strona mieści 12 kart i zachowuje filtry. Archiwum jest wykluczone, także dla administratora i daty przeszłej. Nie ma ceny ani akcji rezerwacji.
+
+### Pliki i weryfikacja
+
+- Implementacja: `repertoire/views.py`, `repertoire/forms.py`, `repertoire/repertuar.py`, `repertoire/urls.py`, `repertoire/templates/repertoire/`, trasa w `config/urls.py` oraz odnośniki w `templates/base.html` i `catalog/templates/catalog/strona_glowna.html`.
+- `repertoire/test_views.py` zawiera 18 nowych testów strony. Przy odbiorze na PostgreSQL 17.11 pełny zestaw przeszedł 214/214 (196 poprzednich oraz te 18). `python manage.py test repertoire` przeszedł 94/94. Check i kontrola migracji nie wykazały problemów.
+
+### Pokrycie kursu
+
+Szablony, formularz GET, filtrowanie QuerySet i paginacja mają kategorię A. Szczegóły zawiera [wpis K11](course-coverage-changelog.md#k11--html-owy-repertuar).
 
