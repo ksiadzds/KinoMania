@@ -681,17 +681,14 @@ class SeedDbResetTests(_TymczasoweMedia, TestCase):
 
 
 class SeedDbResetTransakcjaTests(_TymczasoweMedia, TransactionTestCase):
-    serialized_rollback = True
-
-    def _fixture_teardown(self):
-        super()._fixture_teardown()
-        # Flush czyści także słownik z migracji. Przywrócenie stanu po migracji
-        # zostawia gatunki kolejnym testom TestCase.
-        for alias in self._databases_names(include_mirrors=False):
-            polaczenie = connections[alias]
-            tresc = getattr(polaczenie, "_test_serialized_contents", None)
-            if tresc:
-                polaczenie.creation.deserialize_db_from_string(tresc)
+    def setUp(self):
+        super().setUp()
+        # TransactionTestCase czyści tabele po każdym teście, więc słownik
+        # tworzymy w teście, a kolejność testów jest dowolna.
+        if not Gatunek.objects.exists():
+            Gatunek.objects.bulk_create(
+                [Gatunek(nazwa=nazwa) for nazwa in NAZWY_GATUNKOW]
+            )
 
     def test_komenda_resetu_bierze_blokade_w_transakcji(self):
         self.assertEqual(Gatunek.objects.count(), 13)
