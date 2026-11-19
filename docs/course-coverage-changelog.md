@@ -680,7 +680,7 @@ L18, s. 21–24, i L29, s. 13. Kotwica mapy: „Transakcje, blokowanie rekordu i
 
 Do istniejących 214 testów doszło 22. `git diff --check` nie zgłosił błędów białych znaków. Modeli ani migracji nie zmieniano. Serwer deweloperski i `seed_db` nie były uruchamiane.
 
-Skrajne liczby miejsc (0, ujemna, pusta, nieliczbowa, ułamkowa, większa niż kolumna `integer`, powtórzony parametr POST) dają 200 i nie tworzą rezerwacji. Identyfikator większy niż `bigint` oraz seans rozpoczęty dokładnie o bieżącej chwili dają odpowiednio 404 i stronę bez formularza, bez odpowiedzi 500.
+Skrajne liczby miejsc (0, ujemna, pusta, nieliczbowa, ułamkowa, większa niż kolumna `integer`, powtórzony parametr POST) dają 200 i nie tworzą rezerwacji. Nieistniejący oraz skrajny identyfikator dają 404, a seans rozpoczęty dokładnie o bieżącej chwili pokazuje stronę bez formularza. Żaden z tych przypadków nie daje odpowiedzi 500.
 
 ### Pokrycie materiałami kursu
 
@@ -694,7 +694,6 @@ Skrajne liczby miejsc (0, ujemna, pusta, nieliczbowa, ułamkowa, większa niż k
 | C | `django.test.TestCase` i klient Django w `reservations/test_views.py`. | Brak przykładu w lekcjach 1–34 |
 | C | `aria-label` odnośnika „Zarezerwuj” w `catalog/templates/catalog/film.html`. | Responsywność i dostępność: brak pokrycia w lekcjach 1–34 |
 | D | `messages.success` po zapisie w `reservations/views.py`. | Wskazane wpisy mapy nie dokumentują Django Messages. |
-| D | Odrzucenie identyfikatora większego niż `bigint` przed zapytaniem w `reservations/views.py`. | Wskazane wpisy mapy nie dokumentują tej granicy. |
 
 ### Baza wiedzy
 

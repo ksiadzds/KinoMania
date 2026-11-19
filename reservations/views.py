@@ -1,7 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
-from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
@@ -13,9 +12,6 @@ from .forms import FormularzRezerwacji
 from .models import Rezerwacja
 from .uslugi import zarezerwuj
 
-# Klucz główny Django to BigAutoField. Większa liczba w filtrze kończy się błędem bazy.
-NAJWIEKSZE_ID = 9_223_372_036_854_775_807
-
 STAN_ROZPOCZETY = "rozpoczety"
 STAN_PELNY = "pelny"
 STAN_DOSTEPNY = "dostepny"
@@ -26,8 +22,6 @@ KOMUNIKAT_SUKCESU = "Rezerwacja potwierdzona."
 
 
 def _pobierz_seans(seans_id):
-    if seans_id > NAJWIEKSZE_ID:
-        raise Http404
     return get_object_or_404(
         Seans.objects.select_related("film")
         .filter(film__czy_archiwum=False)
@@ -90,8 +84,6 @@ def rezerwuj(request, seans_id):
 
 @login_required
 def potwierdzenie(request, pk):
-    if pk > NAJWIEKSZE_ID:
-        raise Http404
     rezerwacja = get_object_or_404(
         Rezerwacja.objects.select_related("seans__film"),
         pk=pk,

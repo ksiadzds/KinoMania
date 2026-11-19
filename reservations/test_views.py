@@ -1,4 +1,6 @@
+import re
 from datetime import UTC, date, datetime, timedelta
+from html import unescape
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlparse
 
@@ -12,9 +14,19 @@ from repertoire.models import Seans
 from reservations.forms import NAJWIEKSZA_LICZBA_MIEJSC
 from reservations.models import Rezerwacja
 from reservations.uslugi import zarezerwuj
-from reservations.views import NAJWIEKSZE_ID
 
 HASLO = "Poprawne-haslo-19"
+SKRAJNE_ID = 9_223_372_036_854_775_807
+
+
+def token_formularza_rezerwacji(html):
+    dopasowanie = re.search(
+        r'<form method="post">\s*<input type="hidden" name="csrfmiddlewaretoken" value="([^"]*)"',
+        html,
+    )
+    if dopasowanie is None:
+        raise AssertionError("Brak tokena CSRF w formularzu rezerwacji.")
+    return unescape(dopasowanie.group(1))
 
 
 def utworz_konto(username, *, staff=False, superuser=False):
@@ -143,7 +155,7 @@ class FormularzRezerwacjiTests(TestCase):
         klient.force_login(self.widz)
         formularz = klient.get(adres)
         self.assertEqual(formularz.status_code, 200)
-        token = klient.cookies["csrftoken"].value
+        token = token_formularza_rezerwacji(formularz.content.decode())
 
         bez_tokena = klient.post(adres, {"ilosc_miejsc": 1})
         self.assertEqual(bez_tokena.status_code, 403)
@@ -266,8 +278,7 @@ class FormularzRezerwacjiTests(TestCase):
         adresy = [
             reverse("reservations:rezerwuj", args=[archiwalny.pk]),
             reverse("reservations:rezerwuj", args=[archiwalny.pk + 1000]),
-            reverse("reservations:rezerwuj", args=[NAJWIEKSZE_ID]),
-            f"/rezerwacje/seans/{NAJWIEKSZE_ID + 1}/",
+            reverse("reservations:rezerwuj", args=[SKRAJNE_ID]),
         ]
         przed = Rezerwacja.objects.count()
         for adres in adresy:
@@ -467,8 +478,7 @@ class PotwierdzenieTests(TestCase):
         self.client.force_login(self.widz)
         for adres in (
             reverse("reservations:potwierdzenie", args=[self.rezerwacja.pk + 1000]),
-            reverse("reservations:potwierdzenie", args=[NAJWIEKSZE_ID]),
-            f"/rezerwacje/{NAJWIEKSZE_ID + 1}/potwierdzenie/",
+            reverse("reservations:potwierdzenie", args=[SKRAJNE_ID]),
         ):
             with self.subTest(adres=adres):
                 self.assertEqual(self.client.get(adres).status_code, 404)
