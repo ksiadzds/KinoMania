@@ -33,7 +33,7 @@ Lista zawsze wyklucza seanse zarchiwizowanych filmów przed filtrami, count i pa
 
 Gdy `min_duration_minutes` jest większe od `max_duration_minutes`, API zwraca `400` z błędem dotyczącym obu parametrów. Wszystkie aktywne filtry łączą się przez `AND`.
 
-Przyjęte przy odbiorze K15: powtórzony znany parametr daje `400`, nieznane parametry są ignorowane, `date` przyjmuje lata 1900–2999, znak NUL w `search` daje `400`, a nagłówek `Accept` jest ignorowany.
+Przyjęte przy odbiorze K15: powtórzony znany parametr daje `400`, nieznane parametry są ignorowane, `date` przyjmuje lata 1900–2999, znak NUL w `search` daje `400`, nagłówek `Accept` jest ignorowany, a więcej niż 1000 parametrów zapytania daje `400` `invalid_query` (`TooManyFieldsSent`).
 
 Wyniki są domyślnie sortowane od najwcześniejszego seansu. Jeśli `date` nie podano, API zwraca przyszłe seanse. Paginacja DRF zwraca 20 seansów na stronę i pola `count`, `next`, `previous`, `results`. Linki kolejnych stron zachowują aktywne filtry.
 
@@ -75,6 +75,8 @@ Każdy element `results` zawiera dane seansu oraz obiekt `movie`. Pole `movie.ge
 
 `genres`, `actors` i `directors` są listami obiektów `{id, name}`. Jeśli zwiastun nie jest ustawiony, `trailer_url` ma wartość `null`. Nieistniejący seans i seans zarchiwizowanego filmu zwracają standardowy `404`. Szczegół rozpoczętego seansu filmu spoza archiwum daje `200` i `bookable=false`, niezależnie od domyślnego filtra przyszłych seansów na liście.
 
+Identyfikator seansu w adresie musi mieć postać dodatniej liczby bez zer wiodących. Inna postać daje JSON-owe `404`. Parametry zapytania w szczegółach są ignorowane.
+
 ## 6. Format błędów
 
 Błędy używają wspólnej struktury JSON:
@@ -98,12 +100,12 @@ Błędy używają wspólnej struktury JSON:
 | `405` | `method_not_allowed` | Niedozwolona metoda HTTP. |
 | `500` | `internal_error` | Błąd serwera; odpowiedź nie ujawnia szczegółów technicznych. |
 
-Dla błędu `min_duration_minutes > max_duration_minutes` szczegóły błędu wskazują oba parametry.
+Dla błędu `min_duration_minutes > max_duration_minutes` szczegóły błędu wskazują oba parametry. Pole `details` występuje wyłącznie w błędzie `invalid_query`.
 
 ## 7. OpenAPI i wydajność
 
-- Schemat OpenAPI: `/api/schema/`.
-- Swagger UI: `/api/docs/`.
+- Schemat OpenAPI: `/api/schema/`. Domyślnie zwraca YAML. JSON jest dostępny przez `Accept: application/vnd.oai.openapi+json`.
+- Swagger UI: `/api/docs/`. Zasoby interfejsu ładują się z CDN.
 - Swagger dokumentuje oba endpointy, parametry, odpowiedzi i kody błędów.
 - Zapytania listy powinny pobierać potrzebne relacje seansu, filmu i gatunków bez problemu N+1.
 
