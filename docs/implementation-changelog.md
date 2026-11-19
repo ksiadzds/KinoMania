@@ -898,6 +898,7 @@ Refaktor po K08, poza roadmapą K00–K17. Upraszcza kod do wzorców z materiał
 - Szablony (`film.html`, `_karta_filmu.html`, `rezerwuj.html`, `potwierdzenie.html`, `moje_rezerwacje.html`) nie mają `{% timezone "Europe/Warsaw" %}`, a `repertoire/repertuar.py` liczy granice dnia przez `timezone.make_aware` zamiast jawnego `ZoneInfo`. Strefę daje `TIME_ZONE = "Europe/Warsaw"`; kod nigdzie nie aktywuje innej strefy, więc wynik jest ten sam.
 - `catalog/test_seed.py`: pomocnicze `wywolaj_seed` i `wywolaj_reset` przekazują `no_color=True`. `self.style.SUCCESS` dodawał kody ANSI, gdy testy szły w kolorowym terminalu, i dwa testy K08 nie przechodziły (także na `main`).
 - `repertoire/test_api_szczegoly.py` i `repertoire/test_openapi.py`: wywołania z celowym błędem 500 są w `assertLogs("repertoire.api_bledy", level="ERROR")`, tak jak test listy w `repertoire/test_api.py`. Wyjście testów nie zawiera już śladów „Nieobsłużony wyjątek API”, a test szczegółów sprawdza dodatkowo, że szczegół trafia do logu serwera.
+- Poprawki po testach manualnych (`00d648d`): `Seans.__str__` pokazuje czas lokalny (`timezone.localtime`) zamiast surowej wartości UTC, np. w Adminie rezerwacji. W formularzu seansu w Adminie filmy archiwalne są na końcu listy z dopiskiem „(archiwum)”; zapis seansu filmu archiwalnego nadal blokuje `sprawdz_seans`. Nowe `templates/404.html` i `templates/403.html` dziedziczą po `base.html` i pokazują polski komunikat, gdy `DEBUG=False`. API zachowuje własny format błędów JSON.
 
 ### Weryfikacja P1
 
@@ -905,3 +906,5 @@ Refaktor po K08, poza roadmapą K00–K17. Upraszcza kod do wzorców z materiał
 - Pełny zestaw w terminalu na branchu przed poprawką testu: 317/319; dwa błędy `SeedDbResetTests` (kody ANSI). Te same dwa błędy na `main`. `SeedDbResetTests` z wyjściem przekierowanym do potoku: 11/11.
 - Pozostałe testy bez zmian.
 - Po poprawce testu (`d47dc9c`), 19 listopada 2026, w kolorowym terminalu na PostgreSQL: `check` 0 problemów, pełny zestaw 319/319 w 76,986 s. Po przechwyceniu logów w testach błędu 500: `repertoire.test_api_szczegoly` i `repertoire.test_openapi` 26/26 w 0,491 s, pełny zestaw 319/319 w 75,964 s, bez śladów błędu w wyjściu.
+- Po poprawkach z testów manualnych (`00d648d`): `check` 0 problemów, pełny zestaw 319/319 w 72,156 s. Ręcznie sprawdzone: godzina warszawska w Adminie, oznaczenie „(archiwum)” w formularzu seansu, polska strona 404 przy `DEBUG=False`.
+- Testy manualne z `docs/testy-manualne.md`: przeszły P1–P8, B1–B7, A1–A3, A5–A7 i API1–API7. A4 pominięty. S1 przeszedł; S2 (`--reset` bez `--yes`) niesprawdzony, bazę zresetowano przez `seed_db --reset --yes`.
