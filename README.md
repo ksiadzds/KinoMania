@@ -91,7 +91,15 @@ python manage.py createsuperuser
 python manage.py seed_db
 ~~~
 
-Komenda korzysta z Fakera (`pl_PL`, stałe ziarno) i tworzy albo aktualizuje stały zestaw: 19 filmów (w tym 3 archiwalne z zakończonymi pokazami), aktorów, reżyserów, część lokalnych plakatów i zdjęć JPEG/PNG oraz seanse na najbliższe 5 dni we wszystkich trzech salach, z pokazami równoległymi, pełnymi i z wolnymi miejscami. Komendę można uruchamiać wielokrotnie: nie tworzy duplikatów i nie zmienia rekordów spoza zestawu, np. dodanych w panelu. Uruchomienie w kolejnym dniu dodaje pokazy na nowe dni okna. Rezerwacje demonstracyjne należą do konta `widz_demo`, na które nie da się zalogować. Tryb `--reset --yes` dostarczy K08.
+Komenda korzysta z Fakera (`pl_PL`, stałe ziarno) i tworzy albo aktualizuje stały zestaw: 19 filmów (w tym 3 archiwalne z zakończonymi pokazami), aktorów, reżyserów, część lokalnych plakatów i zdjęć JPEG/PNG oraz seanse na najbliższe 5 dni we wszystkich trzech salach, z pokazami równoległymi, pełnymi i z wolnymi miejscami. Komendę można uruchamiać wielokrotnie: nie tworzy duplikatów i nie zmienia rekordów spoza zestawu, np. dodanych w panelu. Uruchomienie w kolejnym dniu dodaje pokazy na nowe dni okna. Rezerwacje demonstracyjne należą do konta `widz_demo`, na które nie da się zalogować.
+
+#### Reset danych (tylko lokalnie)
+
+~~~bash
+python manage.py seed_db --reset --yes
+~~~
+
+Reset kasuje dane domenowe KinoManii, także rekordy dodane ręcznie w panelu, i od razu odtwarza zestaw testowy. Jest przeznaczony wyłącznie do lokalnego środowiska. Przed uruchomieniem sprawdź nazwę bazy w `.env` (`DB_NAME`). Komenda wypisuje nazwę bazy, na której wykonała reset. Zostają konta Django, słownik 13 gatunków i pliki w katalogu `media/`. Identyfikatory rekordów nie wracają do 1. Samo `--reset`, bez `--yes`, odmawia i nic nie usuwa.
 
 ### 6. Uruchom serwer
 
@@ -123,7 +131,7 @@ Testy uruchamiaj w aktywnym środowisku, w katalogu z `manage.py`, przy działaj
 python manage.py test
 ~~~
 
-Testy generatora danych w `catalog/test_seed.py` sprawdzają m.in. idempotencję, progi paginacji, sale, archiwum i plakaty. Testy stron katalogu w `catalog/test_views.py` sprawdzają m.in. media, archiwum, przyszłe seanse i liczbę zapytań ORM. Testy widoków rezerwacji są w `reservations/test_views.py`. Lista własnych rezerwacji jest w `accounts/test_rezerwacje.py`. Lista API jest w `repertoire/test_api.py`, szczegóły seansu w `repertoire/test_api_szczegoly.py`, a schemat i Swagger w `repertoire/test_openapi.py`. Pozostałe testy obejmują m.in. modele katalogu, seansu i rezerwacji, walidację obrazów oraz panele katalogu, seansów i rezerwacji w Django Admin.
+Testy generatora danych w `catalog/test_seed.py` sprawdzają m.in. idempotencję, progi paginacji, sale, archiwum, plakaty i tryb resetu `--reset --yes`. Testy stron katalogu w `catalog/test_views.py` sprawdzają m.in. media, archiwum, przyszłe seanse i liczbę zapytań ORM. Testy widoków rezerwacji są w `reservations/test_views.py`. Lista własnych rezerwacji jest w `accounts/test_rezerwacje.py`. Lista API jest w `repertoire/test_api.py`, szczegóły seansu w `repertoire/test_api_szczegoly.py`, a schemat i Swagger w `repertoire/test_openapi.py`. Pozostałe testy obejmują m.in. modele katalogu, seansu i rezerwacji, walidację obrazów oraz panele katalogu, seansów i rezerwacji w Django Admin.
 
 ## Pliki multimedialne
 
