@@ -27,6 +27,10 @@ def _forma_miejsc(liczba):
     return "miejsc"
 
 
+def _etykieta_filmu(film):
+    return f"{film} (archiwum)" if film.czy_archiwum else str(film)
+
+
 class SeansAdminForm(forms.ModelForm):
     # Administrator wpisuje złote, baza zapisuje grosze (cena_grosze).
     cena_zl = forms.DecimalField(
@@ -45,6 +49,11 @@ class SeansAdminForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        pole_filmu = self.fields.get("film")
+        if pole_filmu is not None:
+            # Filmy archiwalne na końcu listy i z dopiskiem; zapis i tak sprawdza sprawdz_seans.
+            pole_filmu.queryset = pole_filmu.queryset.order_by("czy_archiwum", "tytul", "pk")
+            pole_filmu.label_from_instance = _etykieta_filmu
         if self.instance.pk is not None:
             self.initial["cena_zl"] = grosze_na_zlote(self.instance.cena_grosze)
 
