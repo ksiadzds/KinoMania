@@ -1,9 +1,13 @@
+import os
+import subprocess
+import sys
 from datetime import UTC, date, datetime, timedelta
 from io import BytesIO
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 from zoneinfo import ZoneInfo
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connection
@@ -742,6 +746,20 @@ class ListaSeansowApiTests(TestCase):
                 odpowiedz = getattr(zalogowany, metoda)(self.adres)
                 self.assertEqual(odpowiedz.status_code, 405)
                 self.assertNotEqual(odpowiedz.status_code, 403)
+
+    def test_import_widokow_drf_przed_api_views_nie_zrywa_konfiguracji(self):
+        kod = (
+            "import django; django.setup(); "
+            "import rest_framework.views; import rest_framework.generics"
+        )
+        wynik = subprocess.run(
+            [sys.executable, "-c", kod],
+            cwd=settings.BASE_DIR,
+            env={**os.environ, "DJANGO_SETTINGS_MODULE": "config.settings"},
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(wynik.returncode, 0, wynik.stderr)
 
     def test_negocjacja_zawsze_zwraca_json(self):
         self._seans(self._film("JSON"), self.teraz + timedelta(hours=1))

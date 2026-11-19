@@ -1,21 +1,6 @@
 from django.core.paginator import InvalidPage
 from django.db.models import Prefetch
 from django.utils import timezone
-from rest_framework.negotiation import BaseContentNegotiation
-
-# Klasa musi powstać przed importem APIView. Wczytanie widoku DRF od razu
-# importuje DEFAULT_CONTENT_NEGOTIATION_CLASS, a to wskazuje ten moduł.
-class NegocjacjaJson(BaseContentNegotiation):
-    """Ignoruje nagłówek Accept i parametr format. Kontrakt przewiduje tylko JSON."""
-
-    def select_parser(self, request, parsers):
-        return parsers[0]
-
-    def select_renderer(self, request, renderers, format_suffix=None):
-        renderer = renderers[0]
-        return (renderer, renderer.media_type)
-
-
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.views import APIView
 
