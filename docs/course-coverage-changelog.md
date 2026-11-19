@@ -767,8 +767,50 @@ Skrajne dane nie dają 500: pusta lista, cena `0` (`Free`), iloczyn `3 × NAJWIE
 
 ## K15 — API — konfiguracja i lista
 
-**Status:** czeka na realizację  
-**Data:** -
+**Status:** zrealizowany, czeka na akceptację
+**Data:** 2026-11-19
+
+### Zmiany i pliki
+
+- `requirements.txt` dopina `djangorestframework==3.18.3`. Klasyfikatory PyPI tej wersji wymieniają Django 6.1 i Pythona 3.12. Wersja 3.17.2 kończy listę na Django 6.0.
+- `config/settings.py` dodaje `rest_framework` i słownik `REST_FRAMEWORK`: puste uwierzytelnianie, `AllowAny`, tylko JSON, `URL_FORMAT_OVERRIDE` wyłączone, własna negocjacja treści i handler wyjątków.
+- `config/urls.py` dołącza `repertoire.api_urls` pod `api/v1/`. `repertoire/api_urls.py` nazywa listę `api_v1:screenings` (`/api/v1/screenings/`). Szczegółów seansu nie ma.
+- `repertoire/api_filtry.py` sprawdza parametry przed zapytaniem i zbiera błędy naraz. Wzorce używają `re.fullmatch` i `[0-9]`. Granice kolumn pochodzą z `NAJWIEKSZE_ID_GATUNKU` i `NAJWIEKSZY_CZAS_MINUT`.
+- `repertoire/api_views.py` woła `seanse_repertuaru` raz na żądanie, z jednym `timezone.now()`. Dokłada `select_related("film")` i `Prefetch` gatunków. Strona poza zakresem daje `400`, nie `404`. Widok przyjmuje tylko GET.
+- `repertoire/serializers.py` buduje element listy. Brak plakatu wskazuje `catalog/grafika-zastepcza.png` przez `static()`, potem adres bezwzględny. Czasy idą w `Europe/Warsaw`.
+- `repertoire/api_bledy.py` zwraca JSON dla `invalid_query`, `not_found`, `method_not_allowed` i `internal_error`. Błąd 500 nie zawiera treści wyjątku. Wyjątek trafia do logu.
+- Testy są w `repertoire/test_api.py`. Modele, migracje, `repertuar.py`, `forms.py`, widoki HTML, Admin i seeder bez zmian.
+
+### Weryfikacja
+
+Wyniki na Django 6.1.3, Django REST Framework 3.18.3 i PostgreSQL, branch `feat/K15-screenings-list-api`:
+
+| Polecenie | Wynik |
+|---|---|
+| `python manage.py test repertoire.test_api -v 1` | 22/22 OK |
+| `python manage.py check` | 0 problemów |
+| `python manage.py makemigrations --check --dry-run` | Brak zmian |
+| `python manage.py test -v 1` | 278/278 OK w 65,259 s |
+
+Do 256 testów z `main` po K14 doszły 22 w `repertoire/test_api.py`. `git diff --check` nie zgłosił błędów białych znaków. Serwer deweloperski i `seed_db` nie były uruchamiane. Baza `kinomania` nie była migrowana.
+
+Skrajne dane nie dają 500: puste i powtórzone parametry, NUL w `search`, ciąg 5001 cyfr, ID i czas większe niż kolumna, daty spoza 1900–2999 i niepoprawne kalendarzowo, cyfry spoza ASCII, polskie znaki i znaki specjalne w `search`, seans w chwili `teraz` i na granicy doby lokalnej, seans nadrezerwowany, film bez gatunków oraz metody inne niż GET. Znany `OverflowError` dla seansu w ostatniej godzinie roku 9999 nie wystąpił w tych testach i nie był naprawiany.
+
+### Pokrycie materiałami kursu
+
+| Kategoria | Mechanizm i miejsce w kodzie | Odniesienie |
+|---|---|---|
+| A | Django REST Framework: konfiguracja w `config/settings.py`, serializery w `repertoire/serializers.py`, parametry zapytania w `repertoire/api_filtry.py`, widok i paginacja w `repertoire/api_views.py`. | L25, s. 1–10 |
+| B | `select_related("film")` i `Prefetch("film__gatunki")` w `repertoire/api_views.py`. | L18, s. 14–15 |
+| B | `starts_at` i `ends_at` w strefie `Europe/Warsaw` w `repertoire/serializers.py`. Dzień filtra `date` liczy istniejące `seanse_repertuaru`. | Projekt L28, s. 10 |
+| C | `django.test.TestCase` i `rest_framework.test.APIClient` w `repertoire/test_api.py`. | Brak przykładu w lekcjach 1–34 |
+| D | `logging.exception` w `repertoire/api_bledy.py`. | Mapa nie opisuje logowania wyjątków API. |
+
+### Baza wiedzy
+
+- **L25, s. 1–10.** Kotwica „DRF i serializery; parametry zapytania służą do filtrowania, ścieżka wskazuje konkretny obiekt.” Lista `GET /api/v1/screenings/` filtruje queryset parametrami zapytania i serializuje każdy seans. Ścieżka szczegółów należy do K16.
+- **L18, s. 14–15.** Kotwica „Problem N+1 i ładowanie powiązanych danych.” Film jest dociągany `select_related`, a gatunki jednym `Prefetch`. Test porównuje liczbę zapytań dla 1 i dla 20 seansów i wymaga tej samej liczby.
+- **Projekt L28, s. 10.** Mapa: praca z datą i czasem jest kategorią A, a reguła strefy `Europe/Warsaw` jest rozszerzeniem B. Serializer oddaje początek i koniec seansu z przesunięciem tej strefy, także zimą, latem i przy zmianie czasu.
 
 ---
 
