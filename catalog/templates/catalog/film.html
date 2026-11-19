@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static tz %}
+{% load static %}
 
 {% block title %}{{ film.tytul }} — KinoMania{% endblock %}
 
@@ -25,23 +25,21 @@
 
     <h2>Najbliższe seanse</h2>
     {% if seanse %}
-      {% timezone "Europe/Warsaw" %}
-        <ul class="seanse">
-          {% for seans in seanse %}
-            <li>
-              <time datetime="{{ seans.czas_rozpoczecia|date:'c' }}">{{ seans.czas_rozpoczecia|date:"d.m.Y, H:i" }}</time>
-              <span>{{ seans.get_numer_sali_display }}</span>
-              <span>{{ seans.cena_do_wyswietlenia }}</span>
-              {% if seans.zajete_miejsca >= seans.ilosc_miejsc %}
-                <strong>Brak wolnych miejsc</strong>
-              {% else %}
-                <a href="{% url 'reservations:rezerwuj' seans.pk %}"
-                   aria-label="Zarezerwuj {{ film.tytul }}, {{ seans.czas_rozpoczecia|date:'d.m.Y, H:i' }}">Zarezerwuj</a>
-              {% endif %}
-            </li>
-          {% endfor %}
-        </ul>
-      {% endtimezone %}
+      <ul class="seanse">
+        {% for seans in seanse %}
+          <li>
+            <time datetime="{{ seans.czas_rozpoczecia|date:'c' }}">{{ seans.czas_rozpoczecia|date:"d.m.Y, H:i" }}</time>
+            <span>{{ seans.get_numer_sali_display }}</span>
+            <span>{{ seans.cena_do_wyswietlenia }}</span>
+            {% if seans.zajete_miejsca >= seans.ilosc_miejsc %}
+              <strong>Brak wolnych miejsc</strong>
+            {% else %}
+              <a href="{% url 'reservations:rezerwuj' seans.pk %}"
+                 aria-label="Zarezerwuj {{ film.tytul }}, {{ seans.czas_rozpoczecia|date:'d.m.Y, H:i' }}">Zarezerwuj</a>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
     {% else %}
       <p>Brak zaplanowanych seansów</p>
     {% endif %}

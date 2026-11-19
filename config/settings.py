@@ -14,29 +14,10 @@ import os
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-
-
-def _load_env_file(path):
-    """Wczytuje lokalny plik KEY=VALUE bez dodatkowej biblioteki.
-
-    Zmienne już obecne w środowisku zostają bez zmian.
-    """
-    if not path.is_file():
-        return
-    for raw_line in path.read_text(encoding="utf-8").splitlines():
-        line = raw_line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, value = line.split("=", 1)
-        key = key.strip()
-        value = value.strip()
-        if len(value) >= 2 and value[0] == value[-1] and value[0] in {'"', "'"}:
-            value = value[1:-1]
-        if key:
-            os.environ.setdefault(key, value)
 
 
 def _require_env(name):
@@ -48,7 +29,8 @@ def _require_env(name):
     return value
 
 
-_load_env_file(BASE_DIR / ".env")
+# Zmienne już obecne w środowisku zostają bez zmian (override=False).
+load_dotenv(BASE_DIR / ".env")
 
 SECRET_KEY = _require_env("SECRET_KEY")
 
@@ -199,13 +181,3 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "catalog:strona_glowna"
-
-
-# Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
-
-MAILERS = {
-    "default": {
-        "BACKEND": "django.core.mail.backends.console.EmailBackend",
-    },
-}

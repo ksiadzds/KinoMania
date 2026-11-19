@@ -1,20 +1,18 @@
 from datetime import datetime, time, timedelta
-from zoneinfo import ZoneInfo
 
 from django.db.models import F, Min, Prefetch, Q
+from django.utils import timezone
 
 from catalog.models import Aktor, Film, Gatunek, Rezyser
 from repertoire.models import Seans
 from repertoire.zajetosc import wyrazenie_zajetych_miejsc
 
-# Północ liczona w tej strefie, nie jako stałe 24 godziny od UTC.
-STREFA_REPERTUARU = ZoneInfo("Europe/Warsaw")
-
 
 def _granice_dnia(dzien):
-    # Doba zmiany czasu ma 23 albo 25 godzin, więc koniec to następna północ.
-    poczatek = datetime.combine(dzien, time.min, tzinfo=STREFA_REPERTUARU)
-    koniec = datetime.combine(dzien + timedelta(days=1), time.min, tzinfo=STREFA_REPERTUARU)
+    # Północ w strefie TIME_ZONE. Doba zmiany czasu ma 23 albo 25 godzin,
+    # więc koniec to następna północ, nie start + 24 godziny.
+    poczatek = timezone.make_aware(datetime.combine(dzien, time.min))
+    koniec = timezone.make_aware(datetime.combine(dzien + timedelta(days=1), time.min))
     return poczatek, koniec
 
 
