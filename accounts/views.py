@@ -30,6 +30,7 @@ def register(request):
     return render(request, "accounts/register.html", {"form": form})
 
 
+# Zwolnienie CSRF jest potrzebne, żeby widok zwracał 405 dla POST także przy włączonym sprawdzaniu CSRF; jeśli ktoś doda do tego widoku metodę POST, musi usunąć zwolnienie.
 @csrf_exempt
 @require_http_methods(["GET", "HEAD"])
 @login_required
