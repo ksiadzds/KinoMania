@@ -21,6 +21,8 @@ Stan kodu: przyrosty K00–K16 oraz pierwszy etap refaktoru P1 (branch `refactor
 | [docs/project-guide.md](docs/project-guide.md) | Przewodnik: co sprawdzić ręcznie, mapa kodu, model danych, rezerwacja, testy |
 | [docs/testy-manualne.md](docs/testy-manualne.md) | Przypadki testów manualnych |
 | [docs/prezentacja-kod.md](docs/prezentacja-kod.md) | Kluczowe fragmenty kodu do prezentacji |
+| [docs/mapa-plikow.md](docs/mapa-plikow.md) | Mapa plików: funkcjonalność → pliki → kluczowe funkcje |
+| [docs/diagram-bazy.md](docs/diagram-bazy.md) | Diagram bazy danych (Mermaid), relacje, ograniczenia, wartości wyliczane |
 | [docs/implementation-changelog.md](docs/implementation-changelog.md) | Zaakceptowane przyrosty K00–K16 i refaktor |
 | [docs/course-coverage-changelog.md](docs/course-coverage-changelog.md) | Pokrycie materiałów kursu |
 | [docs/implementation-dependencies.md](docs/implementation-dependencies.md) | Graf i macierz zależności przyrostów |
@@ -39,6 +41,59 @@ Stan kodu: przyrosty K00–K16 oraz pierwszy etap refaktoru P1 (branch `refactor
 | Django REST Framework | 3.18.3 |
 | drf-spectacular | 0.30.0 |
 | python-dotenv | 1.2.4 |
+
+## Struktura projektu
+
+| Katalog | Odpowiada za |
+|---|---|
+| `config/` | ustawienia (baza z `.env`, DRF, OpenAPI, strefa czasu, media) i główne adresy URL |
+| `catalog/` | filmy, aktorzy, reżyserzy, gatunki; strona główna i strona filmu; walidacja obrazów; seeder (`seed_db`) |
+| `repertoire/` | seanse, repertuar z filtrami, harmonogram sal i blokada, publiczne API tylko do odczytu |
+| `reservations/` | rezerwacje miejsc: formularz, usługa `zarezerwuj`, potwierdzenie, anulowanie w Adminie |
+| `accounts/` | rejestracja, logowanie, wylogowanie, „Moje rezerwacje” |
+| `templates/` | wspólny `base.html` oraz strony błędów 403 i 404 |
+| `docs/` | dokumentacja projektu (tabela wyżej) |
+| `.ai/` | wymagania (PRD) i plany implementacji |
+
+Szczegółowa mapa plików z kluczowymi funkcjami: [docs/mapa-plikow.md](docs/mapa-plikow.md).
+
+## Adresy aplikacji
+
+| Adres | Co tam jest |
+|---|---|
+| `/` | strona główna |
+| `/repertuar/` | repertuar z filtrami i paginacją |
+| `/filmy/<id>/` | szczegóły filmu (film z archiwum daje 404) |
+| `/rezerwacje/seans/<id>/` | formularz rezerwacji (tylko zalogowani) |
+| `/rezerwacje/<pk>/potwierdzenie/` | potwierdzenie własnej rezerwacji |
+| `/konto/rejestracja/`, `/konto/logowanie/`, `/konto/wylogowanie/` | konta |
+| `/konto/rezerwacje/` | „Moje rezerwacje” |
+| `/admin/` | panel administracyjny Django |
+| `/api/v1/screenings/`, `/api/v1/screenings/<id>/` | publiczne API seansów (tylko GET) |
+| `/api/docs/`, `/api/schema/` | Swagger UI i schemat OpenAPI |
+
+## Model danych
+
+Pełny diagram z polami i ograniczeniami: [docs/diagram-bazy.md](docs/diagram-bazy.md). Relacje w skrócie:
+
+~~~mermaid
+erDiagram
+    FILM }o--o{ AKTOR : obsada
+    FILM }o--o{ REZYSER : rezyseria
+    FILM }o--o{ GATUNEK : gatunki
+    FILM ||--o{ SEANS : ma_seanse
+    SEANS ||--o{ REZERWACJA : ma_rezerwacje
+    AUTH_USER ||--o{ REZERWACJA : tworzy
+~~~
+
+## Najważniejsze mechanizmy
+
+- **Rezerwacja miejsc.** `reservations/uslugi.py` (`zarezerwuj`) w jednej transakcji blokuje wiersz seansu (`select_for_update`), liczy zajęte miejsca (suma potwierdzonych rezerwacji) i zapisuje rezerwację. Formularz sprawdza tylko format liczby, dostępność i czas seansu sprawdza usługa.
+- **Harmonogram sal.** `repertoire/harmonogram.py` pilnuje, żeby pokazy w jednej sali się nie nakładały (koniec jednego może być początkiem następnego). Zapisy biorą jedną blokadę doradczą PostgreSQL, więc zachowanie jest poprawne także przy równoczesnych zapisach. Filmu z seansami nie da się usunąć, a archiwizacja jest możliwa tylko bez trwających i przyszłych pokazów.
+- **Czas.** `TIME_ZONE = "Europe/Warsaw"`, a koniec seansu jest liczony w UTC, więc zmiana czasu nie przesuwa końca pokazu.
+- **Ceny.** Cena seansu jest w groszach (`cena_grosze`), `0` oznacza pokaz bezpłatny (wyświetlany jako `Free`). Kwota rezerwacji jest liczona, a nie zapisana.
+- **API.** Publiczne, tylko do odczytu. Błędy `400`, `404`, `405` i `500` mają jeden format `{"error": {"code", "message"}}`, a `details` występuje tylko przy `invalid_query`. Dokumentacja OpenAPI jest generowana przez drf-spectacular.
+- **Seeder.** `seed_db` działa na stałym ziarnie Fakera i jest idempotentny. Seanse i rezerwacje przechodzą przez te same reguły co Admin i strony kina.
 
 ## Uruchomienie lokalne
 
