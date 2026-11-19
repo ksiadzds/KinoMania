@@ -87,7 +87,7 @@ REST_FRAMEWORK = {
     "DEFAULT_PARSER_CLASSES": [
         "rest_framework.parsers.JSONParser",
     ],
-    "DEFAULT_CONTENT_NEGOTIATION_CLASS": "repertoire.api_views.NegocjacjaJson",
+    "DEFAULT_CONTENT_NEGOTIATION_CLASS": "repertoire.api_negocjacja.NegocjacjaJson",
     "URL_FORMAT_OVERRIDE": None,
     "EXCEPTION_HANDLER": "repertoire.api_bledy.obsluz_wyjatek",
 }
