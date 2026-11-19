@@ -486,7 +486,7 @@ Etap A zaakceptowano wcześniej (commit d860e8c). Etapy B–D (harmonogram, arch
 
 - `catalog/seed.py` — `usun_dane_domenowe()` usuwa w kolejności rezerwacje, seanse, filmy, aktorów i reżyserów. Liczy rekordy przed `delete()`. `zresetuj_baze()` obejmuje blokadę harmonogramu, sprawdzenie słownika gatunków, usunięcie i `wypelnij_baze()` jedną transakcją `transaction.atomic()`. Brak gatunków podnosi `BladSeedera` przed usunięciem. `Statystyki.podsumowanie()` dopisuje wiersz „Usunięto” tylko przy resecie.
 - `catalog/management/commands/seed_db.py` — flagi `--reset` i `--yes`. Samo `--reset` albo samo `--yes` kończy się `CommandError` i nic nie kasuje. Po resecie wynik podaje nazwę bazy. Zwykłe `seed_db` woła dalej tylko `wypelnij_baze()`.
-- `catalog/test_seed.py` — klasa `SeedDbResetTests` i `SeedDbResetTransakcjaTests` (`TransactionTestCase`, `serialized_rollback`). Istniejące testy K07 bez zmian zachowania.
+- `catalog/test_seed.py` — klasa `SeedDbResetTests` i `SeedDbResetTransakcjaTests` (`TransactionTestCase`; słownik gatunków tworzony w `setUp`, bez `serialized_rollback`). Istniejące testy K07 bez zmian zachowania.
 - Modele, migracje, repertuar, rezerwacje, konta, szablony i zależności bez zmian. Pliki w `MEDIA_ROOT` nie są kasowane. Sekwencje identyfikatorów nie są zerowane. Nie ma straży `DEBUG`.
 
 ### Weryfikacja
