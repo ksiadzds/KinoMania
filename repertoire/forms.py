@@ -22,11 +22,15 @@ NAJPOZNIEJSZA_DATA = date(2999, 12, 31)
 
 
 def waliduj_zakres_daty(wartosc):
+    """Odrzuca daty spoza zakresu 1900–2999 (górna granica wynika z liczenia następnej północy)."""
     if wartosc < NAJWCZESNIEJSZA_DATA or wartosc > NAJPOZNIEJSZA_DATA:
         raise ValidationError(KOMUNIKAT_ZAKRESU_DATY)
 
 
+# [TODO] mozna bylo użyć forms.BooleanFiel
 class FiltrDostepnosci(forms.CharField):
+    """Pole „tylko z wolnymi miejscami”: puste to False, "true" to True, "false" to False, reszta błąd."""
+
     def clean(self, value):
         value = super().clean(value)
         if value in ("", None):
@@ -38,7 +42,10 @@ class FiltrDostepnosci(forms.CharField):
         raise ValidationError(KOMUNIKAT_DOSTEPNOSCI)
 
 
+# [TODO] Prościej -> forms.Form/html
 class RepertuarFiltrForm(forms.Form):
+    """Filtry repertuaru z GET: data, tytuł, gatunek, dostępność i zakres czasu trwania. Wszystkie opcjonalne."""
+
     # Puste pole GET oznacza brak filtra. API w K15 odrzuca pustą wartość,
     # więc to parsowanie zostaje przy formularzu HTML.
     date = forms.DateField(
@@ -95,6 +102,8 @@ class RepertuarFiltrForm(forms.Form):
     )
 
     def clean_genre(self):
+        """Odrzuca powtórzony parametr genre (dozwolony jeden gatunek).
+        np: /repertuar/?genre=1&genre=2"""
         if hasattr(self.data, "getlist") and len(self.data.getlist("genre")) > 1:
             raise ValidationError(KOMUNIKAT_JEDNEGO_GATUNKU)
         return self.cleaned_data["genre"]

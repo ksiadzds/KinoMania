@@ -24,6 +24,7 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 urlpatterns = [
     path("", include("catalog.urls")),
     path("repertuar/", include("repertoire.urls")),
+    # [SWAGER][API]
     path("api/v1/", include("repertoire.api_urls")),
     path("api/schema/", SpectacularAPIView.as_view(), name="api_schema"),
     path(

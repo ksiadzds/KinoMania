@@ -6,6 +6,11 @@ from repertoire.harmonogram import koniec_pokazu
 
 
 class Seans(models.Model):
+    """Pokaz filmu w sali 1–3 o danej godzinie, z pojemnością i ceną w groszach.
+
+    Koniec pokazu jest liczony (czas_zakonczenia), kolizje sal pilnuje harmonogram.py.
+    """
+
     class Sala(models.IntegerChoices):
         PIERWSZA = 1, "Sala 1"
         DRUGA = 2, "Sala 2"

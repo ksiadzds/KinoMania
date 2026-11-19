@@ -4,16 +4,19 @@ from django.core.exceptions import ValidationError
 from django.db import connection, transaction
 from django.utils import timezone
 
-# Jeden stały klucz blokady doradczej PostgreSQL dla całego harmonogramu.
-# Pusta sala nie ma wiersza do zablokowania, a koniec seansu jest wyliczany,
-# więc ograniczenie wykluczające w bazie nie wchodzi w grę. Dlatego każdy zapis
-# zmieniający harmonogram (seans, czas trwania filmu, archiwum) najpierw bierze
-# tę samą blokadę. Cena: krótkie uszeregowanie edycji także dla różnych sal.
+# Przykład wyścigu bez blokady: dwaj administratorzy jednocześnie dodają nakładające się pokazy
+# do pustej sali. Oba sprawdzenia nie widzą kolizji, oba zapisy przechodzą. Z blokadą drugi
+# zapis czeka, a po zatwierdzeniu pierwszego sprawdza już stan po nim i dostaje "kolizja_sali".
 KLUCZ_BLOKADY_HARMONOGRAMU = 4_006_002
 
 
 def zablokuj_harmonogram():
-    """Czeka na blokadę harmonogramu. Zwalnia ją koniec transakcji."""
+    """Czeka na blokadę harmonogramu. Zwalnia ją koniec transakcji.
+
+    To blokada doradcza PostgreSQL (pg_advisory_xact_lock), jedna dla całego harmonogramu.
+    Bez transakcji rzuca RuntimeError. Rezerwacje miejsc używają innego mechanizmu
+    (select_for_update na wierszu seansu).
+    """
     if not connection.in_atomic_block:
         raise RuntimeError("Blokadę harmonogramu wolno brać tylko w transakcji.")
     with connection.cursor() as kursor:
@@ -21,7 +24,16 @@ def zablokuj_harmonogram():
 
 
 def koniec_pokazu(start, minuty):
-    # Rzeczywiste minuty liczone w UTC, żeby zmiana czasu nie przesuwała końca.
+    # Koniec = start + czas trwania filmu. Przedziały pokazów są półotwarte [start, koniec),
+    # więc koniec jednego pokazu może być początkiem następnego.
+    # Używane w:
+    #  - znajdz_kolizje: koniec nowego pokazu i każdego pokazu w tej samej sali (wykrywanie nakładania),
+    #  - sprawdz_seans: czy zakończył się pokaz archiwalnego filmu (czy wolno go edytować),
+    #  - sprawdz_film: końce pokazów po zmianie długości filmu oraz czy pokaz jeszcze trwa
+    #    (blokuje archiwizację),
+    #  - _opis: godziny w komunikacie o kolizji,
+    #  - Seans.czas_zakonczenia (models.py): pole czas_zakonczenia, z którego korzystają API (ends_at)
+    #    i lista seansów w Adminie.
     trwanie = timedelta(minutes=minuty)
     if timezone.is_naive(start):
         return start + trwanie
@@ -123,8 +135,13 @@ def sprawdz_film(film, nowe_minuty, nowe_archiwum, teraz=None):
                     or inny.czas_rozpoczecia >= koniec
                 ):
                     continue
-                minuty_innego = nadpisane.get(inny.film_id, inny.film.czas_trwania_minut)
-                if koniec_pokazu(inny.czas_rozpoczecia, minuty_innego) <= seans.czas_rozpoczecia:
+                minuty_innego = nadpisane.get(
+                    inny.film_id, inny.film.czas_trwania_minut
+                )
+                if (
+                    koniec_pokazu(inny.czas_rozpoczecia, minuty_innego)
+                    <= seans.czas_rozpoczecia
+                ):
                     continue
                 para = frozenset((seans.pk, inny.pk))
                 opisy[para] = (
@@ -140,9 +157,7 @@ def sprawdz_film(film, nowe_minuty, nowe_archiwum, teraz=None):
     if nowe_archiwum:
         # Koniec równy chwili sprawdzenia oznacza pokaz zakończony.
         aktywne = [
-            s
-            for s in seanse
-            if koniec_pokazu(s.czas_rozpoczecia, nowe_minuty) > teraz
+            s for s in seanse if koniec_pokazu(s.czas_rozpoczecia, nowe_minuty) > teraz
         ]
         if aktywne:
             opisy = "; ".join(_opis(s, nowe_minuty) for s in aktywne)
@@ -172,8 +187,6 @@ def zapisz_seans_w_harmonogramie(seans):
             raise ValidationError(
                 {"film": "Ten film został już usunięty."}, code="film_usuniety"
             ) from None
-        sprawdz_seans(
-            film, seans.czas_rozpoczecia, seans.numer_sali, seans_pk=seans.pk
-        )
+        sprawdz_seans(film, seans.czas_rozpoczecia, seans.numer_sali, seans_pk=seans.pk)
         seans.save()
     return seans

@@ -16,6 +16,10 @@ from repertoire.api_schema import schemat_listy, schemat_szczegolow
 from repertoire.repertuar import seans_publiczny, seanse_repertuaru
 from repertoire.serializers import SeansListySerializer, SeansSzczegolySerializer
 
+# [TODO][API] Wwystarczyłobu PageNumberPagination z page_size i domyślne
+# zachowanie DRF (np 404). A mi nadpisało paginate_queryset bo mi w api-plan zle model odczytal
+
+
 # Górna granica BigAutoField, czyli klucza głównego Seans. Większa wartość nie jest rekordem.
 MAKSYMALNE_ID_SEANSU = 9_223_372_036_854_775_807
 WZOR_ID_SEANSU = re.compile(r"[1-9][0-9]*")

@@ -4,6 +4,12 @@ from django.db import models
 
 
 class Rezerwacja(models.Model):
+    """Rezerwacja miejsc użytkownika na seans, ze statusem potwierdzona/anulowana.
+
+    Kwota jest liczona (kwota_grosze), nie zapisana. Zajęte miejsca seansu to suma
+    potwierdzonych rezerwacji.
+    """
+
     class Status(models.TextChoices):
         POTWIERDZONA = "potwierdzona"
         ANULOWANA = "anulowana"

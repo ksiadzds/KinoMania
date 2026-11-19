@@ -44,6 +44,7 @@ ZIARNO = 20261118
 LOKALIZACJA = "pl_PL"
 STREFA = ZoneInfo("Europe/Warsaw")
 
+ZWIASTUN_DEMO = "https://www.youtube.com/watch?v=YL3wxMrKld0"
 LICZBA_FILMOW = 16
 LICZBA_ARCHIWALNYCH = 3
 LICZBA_AKTOROW = 36
@@ -174,7 +175,12 @@ def przygotuj_zestaw(nazwy_gatunkow):
             date_start=date(1995, 1, 1), date_end=date(2026, 6, 30)
         )
         czas_trwania = fake.random_int(min=80, max=180)
-        zwiastun = fake.url() if i % 2 == 0 else ""
+        if i % 2 == 0:
+            # Wywołanie zostaje, żeby nie zmienić ciągu losowych danych (stałe ziarno).
+            fake.url()
+            zwiastun = ZWIASTUN_DEMO
+        else:
+            zwiastun = ""
         kolor = _kolor(fake)
         gatunki = tuple(
             fake.random_elements(

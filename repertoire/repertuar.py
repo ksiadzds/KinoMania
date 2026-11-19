@@ -17,10 +17,12 @@ def _granice_dnia(dzien):
 
 
 def filmy_spoza_archiwum():
+    """Filmy, które nie są oznaczone jako archiwalne."""
     return Film.objects.filter(czy_archiwum=False)
 
 
 def seanse_z_zajetoscia():
+    """Wszystkie seanse z adnotacją zajete_miejsca (suma potwierdzonych rezerwacji)."""
     return Seans.objects.annotate(zajete_miejsca=wyrazenie_zajetych_miejsc())
 
 
@@ -48,7 +50,9 @@ def seans_publiczny(identyfikator):
     )
 
 
-def seanse_repertuaru(*, data, fraza, gatunek_id, tylko_dostepne, min_minut, max_minut, teraz):
+def seanse_repertuaru(
+    *, data, fraza, gatunek_id, tylko_dostepne, min_minut, max_minut, teraz
+):
     """Zwraca seanse repertuaru dla już sprawdzonych filtrów.
 
     Pusta fraza, brak ID gatunku i puste granice czasu nie zawężają wyniku.
@@ -71,7 +75,9 @@ def seanse_repertuaru(*, data, fraza, gatunek_id, tylko_dostepne, min_minut, max
         seanse = seanse.filter(czas_rozpoczecia__gt=teraz)
     else:
         poczatek, koniec = _granice_dnia(data)
-        seanse = seanse.filter(czas_rozpoczecia__gte=poczatek, czas_rozpoczecia__lt=koniec)
+        seanse = seanse.filter(
+            czas_rozpoczecia__gte=poczatek, czas_rozpoczecia__lt=koniec
+        )
 
     seanse = seanse.annotate(zajete_miejsca=wyrazenie_zajetych_miejsc())
     if tylko_dostepne:

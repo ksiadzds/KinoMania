@@ -22,6 +22,10 @@ KOMUNIKAT_SUKCESU = "Rezerwacja potwierdzona."
 
 
 def _pobierz_seans(seans_id):
+    """Zwraca seans z filmem i liczbą zajętych miejsc (zajete_miejsca).
+
+    Seans filmu z archiwum nie istnieje dla użytkownika: wynik to 404.
+    """
     return get_object_or_404(
         Seans.objects.select_related("film")
         .filter(film__czy_archiwum=False)
@@ -31,6 +35,10 @@ def _pobierz_seans(seans_id):
 
 
 def _stan(seans):
+    """Określa status seansu: rozpoczęty, pełny albo dostępny (w tej kolejności sprawdzania).
+
+    Na tej podstawie szablon pokazuje formularz albo komunikat.
+    """
     if seans.czas_rozpoczecia <= timezone.now():
         return STAN_ROZPOCZETY
     if seans.zajete_miejsca >= seans.ilosc_miejsc:
@@ -39,6 +47,11 @@ def _stan(seans):
 
 
 def _renderuj_formularz(request, seans, formularz):
+    """Renderuje stronę rezerwacji.
+
+    Przekazuje do szablonu stan seansu i komunikat (dla statusów "rozpoczety" i "pelny" - brak wolnych miejsc),
+    cenę za miejsce i liczbę wolnych miejsc.
+    """
     stan = _stan(seans)
     komunikaty = {
         STAN_ROZPOCZETY: KOMUNIKAT_ROZPOCZECIA,
@@ -60,6 +73,14 @@ def _renderuj_formularz(request, seans, formularz):
 
 @login_required
 def rezerwuj(request, seans_id):
+    """Rezerwacja miejsc na seans (tylko zalogowani, gość trafia na logowanie).
+
+    GET pokazuje pusty formularz. POST sprawdza format liczby w formularzu, a dostępność
+    miejsc i czas seansu sprawdza dopiero zarezerwuj() w transakcji. Błąd z usługi wraca
+    do formularza, a sukces kończy się komunikatem i przekierowaniem na potwierdzenie.
+    Po nieudanym POST seans jest pobierany ponownie, żeby pokazać aktualną liczbę wolnych miejsc.
+    """
+
     seans = _pobierz_seans(seans_id)
     if request.method == "POST":
         formularz = FormularzRezerwacji(request.POST)
@@ -84,6 +105,10 @@ def rezerwuj(request, seans_id):
 
 @login_required
 def potwierdzenie(request, pk):
+    """Pokazuje potwierdzenie rezerwacji z kwotą.
+
+    Widoczne tylko dla zalogowanego usera.
+    """
     rezerwacja = get_object_or_404(
         Rezerwacja.objects.select_related("seans__film"),
         pk=pk,
