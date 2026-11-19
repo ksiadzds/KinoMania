@@ -10,7 +10,8 @@ Seanse i rezerwacje przechodzą przez tę samą logikę co Admin i strony kina:
 `zapisz_seans_w_harmonogramie` (blokada, kolizje, archiwum) oraz `zarezerwuj`
 (blokada wiersza, pojemność, seans rozpoczęty).
 
-K08 może wywołać `wypelnij_baze()` po wyczyszczeniu danych domenowych.
+K08 woła ten sam `wypelnij_baze()` z `zresetuj_baze()` po usunięciu danych
+domenowych. Gatunki, konta i pliki w MEDIA_ROOT zostają.
 """
 
 from dataclasses import dataclass, field
@@ -36,6 +37,7 @@ from repertoire.harmonogram import (
 )
 from repertoire.models import Seans
 from repertoire.zajetosc import policz_zajete_miejsca, wyrazenie_zajetych_miejsc
+from reservations.models import Rezerwacja
 from reservations.uslugi import zarezerwuj
 
 ZIARNO = 20261118
@@ -106,6 +108,8 @@ class Statystyki:
     zaktualizowane: dict = field(default_factory=dict)
     pominiete_kolizje: int = 0
     ostrzezenia: list = field(default_factory=list)
+    # Puste przy zwykłym seedzie. Reset wpisuje tu liczby usuniętych rekordów.
+    usuniete: dict = field(default_factory=dict)
 
     def utworzono(self, rodzaj):
         self.utworzone[rodzaj] = self.utworzone.get(rodzaj, 0) + 1
@@ -115,11 +119,15 @@ class Statystyki:
 
     def podsumowanie(self):
         rodzaje = ("filmy", "aktorzy", "reżyserzy", "seanse", "rezerwacje", "konto demo")
-        wiersze = [
+        wiersze = []
+        if self.usuniete:
+            opis = ", ".join(f"{rodzaj} {liczba}" for rodzaj, liczba in self.usuniete.items())
+            wiersze.append(f"Usunięto: {opis}")
+        wiersze.extend(
             f"{rodzaj}: utworzono {self.utworzone.get(rodzaj, 0)}, "
             f"zaktualizowano {self.zaktualizowane.get(rodzaj, 0)}"
             for rodzaj in rodzaje
-        ]
+        )
         if self.pominiete_kolizje:
             wiersze.append(
                 f"Pominięte pokazy z powodu kolizji z istniejącymi seansami: "
@@ -507,4 +515,43 @@ def wypelnij_baze(teraz=None):
         _przyszle_pokazy(harmonogram, widoczne, teraz)
         _pokaz_zastepczy(harmonogram, widoczne, teraz)
         _archiwum(harmonogram, archiwalne, teraz, stat)
+    return stat
+
+
+def usun_dane_domenowe():
+    """Usuwa rezerwacje, seanse, filmy, aktorów i reżyserów.
+
+    Kolejność omija PROTECT na `Seans.film`. Liczymy przed `delete()`,
+    bo wynik `delete()` wlicza tabele łącznikowe ManyToMany.
+    """
+    modele = (
+        ("rezerwacje", Rezerwacja),
+        ("seanse", Seans),
+        ("filmy", Film),
+        ("aktorzy", Aktor),
+        ("reżyserzy", Rezyser),
+    )
+    usuniete = {}
+    for nazwa, model in modele:
+        usuniete[nazwa] = model.objects.count()
+        model.objects.all().delete()
+    return usuniete
+
+
+def zresetuj_baze(teraz=None):
+    """Usuwa dane domenowe i odtwarza zestaw w jednej transakcji.
+
+    Brak słownika gatunków przerywa reset przed usunięciem. Błąd odtwarzania
+    wycofuje także usunięcie. Konta, gatunki i pliki w MEDIA_ROOT zostają.
+    Sekwencje identyfikatorów nie są zerowane.
+    """
+    with transaction.atomic():
+        zablokuj_harmonogram()
+        if not Gatunek.objects.exists():
+            raise BladSeedera(
+                "Brak słownika gatunków. Uruchom najpierw `python manage.py migrate`."
+            )
+        usuniete = usun_dane_domenowe()
+        stat = wypelnij_baze(teraz)
+        stat.usuniete = usuniete
     return stat
