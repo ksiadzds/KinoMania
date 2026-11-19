@@ -776,9 +776,10 @@ Skrajne dane nie dają 500: pusta lista, cena `0` (`Free`), iloczyn `3 × NAJWIE
 - `config/settings.py` dodaje `rest_framework` i słownik `REST_FRAMEWORK`: puste uwierzytelnianie, `AllowAny`, tylko JSON, `URL_FORMAT_OVERRIDE` wyłączone, własna negocjacja treści i handler wyjątków.
 - `config/urls.py` dołącza `repertoire.api_urls` pod `api/v1/`. `repertoire/api_urls.py` nazywa listę `api_v1:screenings` (`/api/v1/screenings/`). Szczegółów seansu nie ma.
 - `repertoire/api_filtry.py` sprawdza parametry przed zapytaniem i zbiera błędy naraz. Wzorce używają `re.fullmatch` i `[0-9]`. Granice kolumn pochodzą z `NAJWIEKSZE_ID_GATUNKU` i `NAJWIEKSZY_CZAS_MINUT`.
-- `repertoire/api_views.py` woła `seanse_repertuaru` raz na żądanie, z jednym `timezone.now()`. Dokłada `select_related("film")` i `Prefetch` gatunków. Strona poza zakresem daje `400`, nie `404`. Widok przyjmuje tylko GET.
+- `repertoire/api_negocjacja.py` trzyma klasę negocjacji treści. Ignoruje nagłówek `Accept` i parametr `format`.
+- `repertoire/api_views.py` zostawia widok i paginację. Woła `seanse_repertuaru` raz na żądanie, z jednym `timezone.now()`. Dokłada `select_related("film")` i `Prefetch` gatunków. Strona poza zakresem daje `400`, nie `404`. Widok przyjmuje tylko GET.
 - `repertoire/serializers.py` buduje element listy. Brak plakatu wskazuje `catalog/grafika-zastepcza.png` przez `static()`, potem adres bezwzględny. Czasy idą w `Europe/Warsaw`.
-- `repertoire/api_bledy.py` zwraca JSON dla `invalid_query`, `not_found`, `method_not_allowed` i `internal_error`. Błąd 500 nie zawiera treści wyjątku. Wyjątek trafia do logu.
+- `repertoire/api_bledy.py` zwraca JSON dla `invalid_query`, `not_found`, `method_not_allowed` i `internal_error`. Błąd 500 nie zawiera treści wyjątku. Wyjątek trafia do logu. `TooManyFieldsSent` daje `400` `invalid_query`.
 - Testy są w `repertoire/test_api.py`. Modele, migracje, `repertuar.py`, `forms.py`, widoki HTML, Admin i seeder bez zmian.
 
 ### Weryfikacja
@@ -787,12 +788,12 @@ Wyniki na Django 6.1.3, Django REST Framework 3.18.3 i PostgreSQL, branch `feat/
 
 | Polecenie | Wynik |
 |---|---|
-| `python manage.py test repertoire.test_api -v 1` | 22/22 OK |
+| `python manage.py test repertoire.test_api -v 1` | 24/24 OK |
 | `python manage.py check` | 0 problemów |
 | `python manage.py makemigrations --check --dry-run` | Brak zmian |
-| `python manage.py test -v 1` | 278/278 OK w 65,259 s |
+| `python manage.py test -v 1` | 280/280 OK w 65,509 s |
 
-Do 256 testów z `main` po K14 doszły 22 w `repertoire/test_api.py`. `git diff --check` nie zgłosił błędów białych znaków. Serwer deweloperski i `seed_db` nie były uruchamiane. Baza `kinomania` nie była migrowana.
+Do 256 testów z `main` po K14 doszły 24 w `repertoire/test_api.py`. `git diff --check` nie zgłosił błędów białych znaków. Serwer deweloperski i `seed_db` nie były uruchamiane. Baza `kinomania` nie była migrowana.
 
 Skrajne dane nie dają 500: puste i powtórzone parametry, NUL w `search`, ciąg 5001 cyfr, ID i czas większe niż kolumna, daty spoza 1900–2999 i niepoprawne kalendarzowo, cyfry spoza ASCII, polskie znaki i znaki specjalne w `search`, seans w chwili `teraz` i na granicy doby lokalnej, seans nadrezerwowany, film bez gatunków oraz metody inne niż GET. Znany `OverflowError` dla seansu w ostatniej godzinie roku 9999 nie wystąpił w tych testach i nie był naprawiany.
 
