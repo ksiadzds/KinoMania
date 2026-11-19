@@ -728,9 +728,10 @@ Faker i własna komenda Django mają kategorię A (L22, s. 6–7). Szczegóły z
 
 **Data akceptacji:** 2026-11-19
 **Wersja:** `v0.14.0`
+**Tag:** `v0.14.0` wskazuje `8f58e3a`, commit scalenia PR #18 do `main`.
 **Branch:** `feat/K11-repertoire-page`
 **Status:** ukończony i zaakceptowany
-**Implementacja:** `4968079`, `7a0f9b7` i `aa19b0f`. Linię `Tag` uzupełni osobny PR po scaleniu i utworzeniu tagu.
+**Implementacja:** `4968079`, `7a0f9b7`, `aa19b0f` i `31f8d46` w [PR #18](https://github.com/ksiadzds/KinoMania/pull/18).
 
 ### Co działa
 

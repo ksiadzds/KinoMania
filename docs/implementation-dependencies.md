@@ -2,7 +2,7 @@
 
 ## 1. Źródła i aktualizacja
 
-Źródłem zakresu i zależności jest [roadmapa](../.ai/implementation-roadmap.md). Status ukończenia potwierdza [changelog zaakceptowanych przyrostów](implementation-changelog.md). Dokument odzwierciedla PRD 1.1 i stan po akceptacji oraz scaleniu K06A (PR #10), K12 (PR #13), K09 (PR #12) i K06B (PR #11). Uwzględnia akceptację K10 w PR #15 i K07 w PR #16 z 18 listopada 2026 oraz akceptację K11 z 19 listopada 2026 na branchu `feat/K11-repertoire-page`.
+Źródłem zakresu i zależności jest [roadmapa](../.ai/implementation-roadmap.md). Status ukończenia potwierdza [changelog zaakceptowanych przyrostów](implementation-changelog.md). Dokument odzwierciedla PRD 1.1 i stan po akceptacji oraz scaleniu K06A (PR #10), K12 (PR #13), K09 (PR #12) i K06B (PR #11). Uwzględnia akceptację K10 w PR #15 i K07 w PR #16 z 18 listopada 2026 oraz akceptację K11 w PR #18 z 19 listopada 2026.
 
 Przy zmianie zakresu, zależności, identyfikatorów lub statusu przyrostu aktualizować graf, macierz, uzasadnienia oraz listę gotowych zadań w tym samym PR. Po akceptacji i scaleniu przyrostu oznaczyć go jako ukończony i ponownie sprawdzić gotowość jego następców. Zasada obowiązuje w pracy nad kolejnymi przyrostami, a aktualizacja jest częścią ich przeglądu.
 
