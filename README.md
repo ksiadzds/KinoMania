@@ -14,6 +14,7 @@ KinoMania to aplikacja Django do przeglądania repertuaru kina i rezerwowania mi
 | Faker | 40.54.0 |
 | Django REST Framework | 3.18.3 |
 | drf-spectacular | 0.30.0 |
+| python-dotenv | 1.2.4 |
 
 ## Uruchomienie lokalne
 
@@ -31,7 +32,7 @@ python -m pip install -r requirements.txt
 
 Na Windows w PowerShell środowisko aktywujesz poleceniem `.\.venv\Scripts\Activate.ps1`.
 
-Gdy w repozytorium zmieni się `requirements.txt`, powtórz `python -m pip install -r requirements.txt` w aktywnym środowisku. Po pobraniu zmian z API wykonaj to polecenie: lista zawiera Django REST Framework 3.18.3 i `drf-spectacular` 0.30.0. Od modeli katalogu lista zawiera też Pillow, potrzebne przy `ImageField`.
+Gdy w repozytorium zmieni się `requirements.txt`, powtórz `python -m pip install -r requirements.txt` w aktywnym środowisku. Po pobraniu zmian z API wykonaj to polecenie: lista zawiera Django REST Framework 3.18.3 i `drf-spectacular` 0.30.0. Od modeli katalogu lista zawiera też Pillow, potrzebne przy `ImageField`. Od refaktoru P1 lista zawiera `python-dotenv` 1.2.4, które wczytuje plik `.env`.
 
 ### 2. Przygotuj bazę PostgreSQL
 
