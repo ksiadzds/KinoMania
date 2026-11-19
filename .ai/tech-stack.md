@@ -31,7 +31,7 @@ Na początku implementacji należy potwierdzić kompatybilne wersje:
 - Faker;
 - Pillow.
 
-PRD nie ustala numerów wersji. Nie należy ich wpisywać jako zatwierdzonych, dopóki nie zostaną sprawdzone w środowisku użytkownika i zgodnie z dokumentacją tych technologii. Po wyborze wersji należy je zapisać w manifeście zależności projektu.
+PRD nie ustala numerów wersji. Nie należy ich wpisywać jako zatwierdzonych, dopóki nie zostaną sprawdzone w środowisku użytkownika i zgodnie z dokumentacją tych technologii. Po wyborze wersji należy je zapisać w manifeście zależności projektu. Wersja Django REST Framework jest zapisana w `requirements.txt`: `djangorestframework==3.18.3`.
 
 ## 4. Konfiguracja lokalna
 

@@ -1,7 +1,7 @@
 # KinoMania — changelog pokrycia materiałami kursu
 
-**Postęp:** 16/20 przyrostów ukończonych — **80%**
-`████████████████░░░░` 80%
+**Postęp:** 17/20 przyrostów ukończonych — **85%**
+`█████████████████░░░` 85%
 
 **Legenda pokrycia**
 
@@ -767,7 +767,7 @@ Skrajne dane nie dają 500: pusta lista, cena `0` (`Free`), iloczyn `3 × NAJWIE
 
 ## K15 — API — konfiguracja i lista
 
-**Status:** zrealizowany, czeka na akceptację
+**Status:** zaakceptowany
 **Data:** 2026-11-19
 
 ### Zmiany i pliki

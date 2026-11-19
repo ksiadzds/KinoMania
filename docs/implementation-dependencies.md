@@ -2,7 +2,7 @@
 
 ## 1. Źródła i aktualizacja
 
-Źródłem zakresu i zależności jest [roadmapa](../.ai/implementation-roadmap.md). Status ukończenia potwierdza [changelog zaakceptowanych przyrostów](implementation-changelog.md). Dokument odzwierciedla PRD 1.1 i stan po akceptacji oraz scaleniu K06A (PR #10), K12 (PR #13), K09 (PR #12) i K06B (PR #11). Uwzględnia akceptację K10 w PR #15 i K07 w PR #16 z 18 listopada 2026, akceptację K11 w PR #18 z 19 listopada 2026, akceptację K13 z 19 listopada 2026 na branchu `feat/K13-reservation-form` oraz akceptację K14 z 19 listopada 2026 na branchu `feat/K14-my-reservations`.
+Źródłem zakresu i zależności jest [roadmapa](../.ai/implementation-roadmap.md). Status ukończenia potwierdza [changelog zaakceptowanych przyrostów](implementation-changelog.md). Dokument odzwierciedla PRD 1.1 i stan po akceptacji oraz scaleniu K06A (PR #10), K12 (PR #13), K09 (PR #12) i K06B (PR #11). Uwzględnia akceptację K10 w PR #15 i K07 w PR #16 z 18 listopada 2026, akceptację K11 w PR #18 z 19 listopada 2026, akceptację K13 z 19 listopada 2026 na branchu `feat/K13-reservation-form`, akceptację K14 z 19 listopada 2026 na branchu `feat/K14-my-reservations` oraz akceptację K15 z 19 listopada 2026 na branchu `feat/K15-screenings-list-api`.
 
 Przy zmianie zakresu, zależności, identyfikatorów lub statusu przyrostu aktualizować graf, macierz, uzasadnienia oraz listę gotowych zadań w tym samym PR. Po akceptacji i scaleniu przyrostu oznaczyć go jako ukończony i ponownie sprawdzić gotowość jego następców. Zasada obowiązuje w pracy nad kolejnymi przyrostami, a aktualizacja jest częścią ich przeglądu.
 
@@ -69,16 +69,16 @@ flowchart TD
     classDef done fill:#dcfce7,stroke:#15803d,color:#14532d
     classDef ready fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
     classDef pending fill:#f3f4f6,stroke:#9ca3af,color:#374151
-    class K00,K01,K02,K03,K04,K05,K06,K06A,K06B,K07,K09,K10,K11,K12,K13,K14 done
-    class K08,K15 ready
-    class K16,K17 pending
+    class K00,K01,K02,K03,K04,K05,K06,K06A,K06B,K07,K09,K10,K11,K12,K13,K14,K15 done
+    class K08,K16 ready
+    class K17 pending
 ```
 
 ## 3. Macierz zależności
 
 Wiersz wskazuje zadanie, a kolumna jego poprzednika. D oznacza zależność wymienioną w roadmapie, P zależność pośrednią wynikającą z łańcucha poprzedników, W kolejność pomocną do demonstracji, — brak wymaganej relacji, a · przecięcie zadania z samym sobą. Jeśli roadmapa wymienia także zależność wynikającą z łańcucha, komórka zachowuje D. W nie wpływa na gotowość rozpoczęcia.
 
-Macierz jest podzielona na dwa bloki kolumn dla czytelności. Oba bloki mają te same 20 wierszy. Symbol ✓ przy K06A, K06B, K07, K09, K10, K11, K12, K13 i K14 oznacza ukończenie i akceptację przyrostu.
+Macierz jest podzielona na dwa bloki kolumn dla czytelności. Oba bloki mają te same 20 wierszy. Symbol ✓ przy K06A, K06B, K07, K09, K10, K11, K12, K13, K14 i K15 oznacza ukończenie i akceptację przyrostu.
 
 ### Poprzednicy K00–K06B
 
@@ -101,13 +101,13 @@ Macierz jest podzielona na dwa bloki kolumn dla czytelności. Oba bloki mają te
 | K12 ✓ | P | P | D | D | P | P | D | — | — |
 | K13 ✓ | P | P | P | P | P | P | P | P | P |
 | K14 ✓ | P | P | P | D | P | P | P | P | P |
-| K15 | P | P | P | D | P | P | P | D | D |
+| K15 ✓ | P | P | P | D | P | P | P | D | D |
 | K16 | P | P | P | P | P | P | P | P | P |
 | K17 | D | D | D | D | D | D | D | D | D |
 
 ### Poprzednicy K07–K17
 
-| Zadanie potrzebuje → | K07 ✓ | K08 | K09 ✓ | K10 ✓ | K11 ✓ | K12 ✓ | K13 ✓ | K14 ✓ | K15 | K16 | K17 |
+| Zadanie potrzebuje → | K07 ✓ | K08 | K09 ✓ | K10 ✓ | K11 ✓ | K12 ✓ | K13 ✓ | K14 ✓ | K15 ✓ | K16 | K17 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | K00 | — | — | — | — | — | — | — | — | — | — | — |
 | K01 | — | — | — | — | — | — | — | — | — | — | — |
@@ -126,7 +126,7 @@ Macierz jest podzielona na dwa bloki kolumn dla czytelności. Oba bloki mają te
 | K12 ✓ | — | — | — | — | — | · | — | — | — | — | — |
 | K13 ✓ | — | — | D | D | — | D | · | — | — | — | — |
 | K14 ✓ | — | — | D | D | — | — | W | · | — | — | — |
-| K15 | — | — | — | — | — | — | — | — | · | — | — |
+| K15 ✓ | — | — | — | — | — | — | — | — | · | — | — |
 | K16 | — | — | — | — | — | — | — | — | D | · | — |
 | K17 | D | D | D | D | D | D | D | D | D | D | · |
 
@@ -150,7 +150,7 @@ Macierz jest podzielona na dwa bloki kolumn dla czytelności. Oba bloki mają te
 | K12 ✓ | K02, K03, K06 | Operacja tworzenia wykorzystuje modele i tę samą blokadę seansu oraz sumowanie zajętości co Admin K06. |
 | K13 ✓ | K09, K10, K12 | Formularz wymaga logowania, interfejsu i transakcyjnej operacji zapisu. |
 | K14 ✓ | K03, K09, K10 | Lista wykorzystuje model rezerwacji, ochronę logowania i szablon z prezentacją sal/kwot. K13 umożliwia demonstrację pełnego przepływu. |
-| K15 | K03, K06A, K06B | API używa rezerwacji do dostępności oraz docelowego katalogu, sal, archiwum i grafiki zastępczej. |
+| K15 ✓ | K03, K06A, K06B | API używa rezerwacji do dostępności oraz docelowego katalogu, sal, archiwum i grafiki zastępczej. |
 | K16 | K15 | Szczegóły współdzielą pola, obliczenia i błędy z listą. OpenAPI obejmuje oba endpointy. |
 | K17 | K00, K01, K02, K03, K04, K05, K06, K06A, K06B, K07, K08, K09, K10, K11, K12, K13, K14, K15, K16 | Odbiór wymaga wszystkich przyrostów i sprawdza ich integrację. |
 
@@ -160,8 +160,8 @@ K00 wymaga repozytorium i zatwierdzonych instrukcji projektu. Numeracja przyrost
 
 | Status | Przyrosty |
 |---|---|
-| Ukończone i zaakceptowane | K00, K01, K02, K03, K04, K05, K06, K06A, K06B, K07, K09, K10, K11, K12, K13, K14 |
-| Nierozpoczęte ze spełnionymi zależnościami | K08, K15 |
-| Nierozpoczęte oczekujące na poprzedników | K16, K17 |
+| Ukończone i zaakceptowane | K00, K01, K02, K03, K04, K05, K06, K06A, K06B, K07, K09, K10, K11, K12, K13, K14, K15 |
+| Nierozpoczęte ze spełnionymi zależnościami | K08, K16 |
+| Nierozpoczęte oczekujące na poprzedników | K17 |
 
-Gotowość wynika z ukończenia wymaganych poprzedników. Praca równoległa wymaga osobnego sprawdzenia wspólnych plików, migracji, kontraktów i baz testowych. Akceptacja K14 z 19 listopada 2026 na branchu `feat/K14-my-reservations` zamyka „Moje rezerwacje”. Kolejność pomocnicza K13 przed K14 jest spełniona. Gotowe do startu są K08 i K15. Akceptacja K13 z 19 listopada 2026 na branchu `feat/K13-reservation-form` zamyka formularz i potwierdzenie rezerwacji. Akceptacja K11 z 19 listopada 2026 zamyka repertuar HTML. Akceptacja K10 spełnia wymaganą zależność K14. K07 i K15 były gotowe wcześniej. Akceptacja K07 (PR #16) spełnia jedyną zależność K08 i dostarcza zestaw danych do demonstracji repertuaru. K16 czeka na K15, a odbiór K17 na wszystkie pozostałe przyrosty.
+Gotowość wynika z ukończenia wymaganych poprzedników. Praca równoległa wymaga osobnego sprawdzenia wspólnych plików, migracji, kontraktów i baz testowych. Akceptacja K15 z 19 listopada 2026 na branchu `feat/K15-screenings-list-api` zamyka listę API. Gotowe do startu są K08 i K16. Akceptacja K14 z 19 listopada 2026 na branchu `feat/K14-my-reservations` zamyka „Moje rezerwacje”. Kolejność pomocnicza K13 przed K14 jest spełniona. Akceptacja K13 z 19 listopada 2026 na branchu `feat/K13-reservation-form` zamyka formularz i potwierdzenie rezerwacji. Akceptacja K11 z 19 listopada 2026 zamyka repertuar HTML. Akceptacja K10 spełnia wymaganą zależność K14. Akceptacja K07 (PR #16) spełnia jedyną zależność K08 i dostarcza zestaw danych do demonstracji repertuaru. Odbiór K17 czeka na K08, K16 i pozostałe niezamknięte przyrosty.
