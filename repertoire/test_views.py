@@ -106,7 +106,12 @@ class RepertuarHtmlTests(TestCase):
                 self.assertNotContains(odpowiedz, "10.06.2027, 12:00")
                 self.assertNotContains(odpowiedz, "10.06.2027, 14:00")
                 self.assertNotContains(odpowiedz, samo_przeszle.tytul)
-                self.assertNotContains(odpowiedz, "rezerw")
+                # Odnośnik „Moje rezerwacje” w nawigacji zalogowanego zawiera „rezerw”.
+                tresc_kart = odpowiedz.content.decode().replace(
+                    f'href="{reverse("accounts:moje_rezerwacje")}">Moje rezerwacje',
+                    "",
+                )
+                self.assertNotIn("rezerw", tresc_kart)
                 self.assertNotContains(odpowiedz, "zł")
                 self.assertNotContains(odpowiedz, "Free")
                 self.assertContains(odpowiedz, "Wyloguj" if konto else "Logowanie")

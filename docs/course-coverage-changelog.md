@@ -714,8 +714,54 @@ Skrajne liczby miejsc (0, ujemna, pusta, nieliczbowa, ułamkowa, większa niż k
 
 ## K14 — Moje rezerwacje
 
-**Status:** czeka na realizację  
-**Data:** -
+**Status:** zrealizowany, czeka na akceptację
+**Data:** 2026-11-19
+
+### Zmiany i pliki
+
+- `accounts/views.py` dodaje `moje_rezerwacje`. Widok wymaga zalogowania, przyjmuje tylko GET i HEAD, a zapytanie jest ograniczone do `request.user` z `select_related("seans__film")`. Kolejność to najnowsza rezerwacja na górze (`-czas_utworzenia`, potem `-pk`). Kwota powstaje przez `formatuj_kwote`, tak jak na potwierdzeniu z K13. Szablon nie ma własnego filtra.
+- `accounts/urls.py` dodaje `/konto/rezerwacje/` pod nazwą `accounts:moje_rezerwacje`.
+- `accounts/templates/accounts/moje_rezerwacje.html` pokazuje tytuł, termin i datę rezerwacji w `Europe/Warsaw`, salę, liczbę miejsc, status i aktualną kwotę. Film archiwalny nie ma odnośnika do strony filmu. Pusta lista prowadzi do repertuaru. Strona nie ma formularza anulowania.
+- `templates/base.html` pokazuje „Moje rezerwacje” tylko zalogowanemu, przed formularzem wylogowania. `reservations/templates/reservations/potwierdzenie.html` dostaje ten sam odnośnik.
+- `reservations/models.py` dodaje `czas_utworzenia` (`auto_now_add`). Migracja `reservations/migrations/0003_rezerwacja_czas_utworzenia.py` nadaje istniejącym wierszom czas wykonania migracji i zdejmuje domyślną wartość (`preserve_default=False`). Starsze rezerwacje mają więc datę przybliżoną. Indeksu nie dodano.
+- Pięć klas Admina (`Film`, `Aktor`, `Rezyser`, `Seans`, `Rezerwacja`) ma `list_per_page = 10`. Lista rezerwacji w Adminie pokazuje też kolumnę `czas_utworzenia`. Reguły anulowania i blokad bez zmian.
+- Testy: `accounts/test_rezerwacje.py`, `reservations/test_admin_stronicowanie.py`, pole i migracja w `reservations/tests.py`. Asercja K13 o braku odnośnika na potwierdzeniu sprawdza teraz jego obecność. Asercja repertuaru o braku słowa „rezerw” pomija odnośnik w nawigacji.
+
+### Weryfikacja
+
+Wyniki na Django 6.1.3 i PostgreSQL, branch `feat/K14-my-reservations`:
+
+| Polecenie | Wynik |
+|---|---|
+| `python manage.py test accounts reservations -v 1` | 92/92 OK w 27,800 s |
+| `python manage.py check` | 0 problemów |
+| `python manage.py makemigrations --check --dry-run` | Brak zmian |
+| `python manage.py test -v 1` | 256/256 OK w 65,721 s |
+
+Do 236 testów z `main` po K13 doszło 20. `git diff --check` nie zgłosił błędów białych znaków. `sqlmigrate reservations 0003` pokazuje `ADD COLUMN ... NOT NULL` i `DROP DEFAULT`; nie nakłada migracji. Test `MigracjaCzasuUtworzeniaTests` cofa migrację na bazie testowej, wstawia rezerwację bez kolumny i nakłada `0003`: wiersz dostaje znacznik z chwili migracji, kolumna jest `NOT NULL`. Baza `kinomania` nie była migrowana. Serwer deweloperski i `seed_db` nie były uruchamiane.
+
+Skrajne dane nie dają 500: pusta lista, cena `0` (`Free`), iloczyn `3 × NAJWIEKSZA_CENA_GROSZE`, tytuł ze znakami specjalnymi, film archiwalny, powtórzone i puste parametry GET oraz seans rozpoczęty w chwili odczytu.
+
+### Pokrycie materiałami kursu
+
+| Kategoria | Mechanizm i miejsce w kodzie | Odniesienie |
+|---|---|---|
+| A | `login_required` na `moje_rezerwacje` w `accounts/views.py`. Gość wraca przez `next` istniejącego logowania. | L24, s. 2–8 |
+| A | Szablon listy i filtrowanie `Rezerwacja.objects.filter(uzytkownik=request.user)` w `accounts/views.py` oraz `accounts/templates/accounts/moje_rezerwacje.html`. | L20, s. 10–13; L21, s. 3 i 8 |
+| A | Pole `czas_utworzenia` i migracja `0003` w `reservations/models.py`. | L19, s. 6 i 10; L20, s. 7 i 15; L22, s. 2–3 |
+| B | `select_related("seans__film")` w `accounts/views.py`. | L18, s. 14–15 |
+| B | `{% timezone "Europe/Warsaw" %}` dla terminu seansu i daty rezerwacji w `accounts/templates/accounts/moje_rezerwacje.html`. | Projekt L28, s. 10 |
+| C | `django.test.TestCase` i klient Django w `accounts/test_rezerwacje.py`. | Brak przykładu w lekcjach 1–34 |
+| D | `list_per_page = 10` w pięciu klasach Admina. | Mapa opisuje `list_display` i filtry, nie rozmiar strony listy. |
+| D | `require_http_methods` i `csrf_exempt` na widoku listy. | Wskazane wpisy mapy nie nazywają tych dekoratorów. |
+
+### Baza wiedzy
+
+- **L24, s. 2–8.** Kotwica „`UserCreationForm`, `LoginView`, `LogoutView`, sesja i `login_required`.” Widok listy ma `login_required`. Gość dostaje `/konto/logowanie/?next=/konto/rezerwacje/` i po zalogowaniu wraca na listę.
+- **L20, s. 10–13 oraz L21, s. 3 i 8.** Kotwica „Szablony i formularze Django, `{% csrf_token %}`, filtrowanie QuerySet i paginacja.” Szablon rozszerza bazę, a QuerySet jest ograniczony do bieżącego użytkownika. Lista własnych rezerwacji nie ma paginacji.
+- **L19, s. 6 i 10; L20, s. 7 i 15; L22, s. 2–3.** Kotwica „Modele, migracje i `models.ForeignKey(...)`; relacje ORM.” `DateTimeField` z `auto_now_add` i migracja `AddField` zapisują czas utworzenia rezerwacji.
+- **L18, s. 14–15.** Kotwica „Problem N+1 i ładowanie powiązanych danych.” `select_related("seans__film")` pobiera seans i film razem z rezerwacją. Liczba zapytań jest taka sama dla 1 i dla 12 rezerwacji.
+- **Projekt L28, s. 10.** Mapa: praca z datą i czasem jest kategorią A, a reguła strefy `Europe/Warsaw` jest rozszerzeniem B. Szablon pokazuje termin seansu i datę rezerwacji w tej strefie, także gdy zapis w bazie jest w UTC.
 
 ---
 

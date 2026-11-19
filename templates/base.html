@@ -105,6 +105,7 @@
       <a href="{% url 'catalog:strona_glowna' %}">Strona główna</a>
       <a href="{% url 'repertoire:repertuar' %}">Repertuar</a>
       {% if user.is_authenticated %}
+        <a href="{% url 'accounts:moje_rezerwacje' %}">Moje rezerwacje</a>
         <form method="post" action="{% url 'accounts:logout' %}">
           {% csrf_token %}
           <button type="submit">Wyloguj</button>

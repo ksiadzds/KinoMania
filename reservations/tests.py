@@ -275,8 +275,38 @@ class ModelRezerwacjiTests(TestCase):
         kolumny = {opis.name for opis in opisy}
         self.assertEqual(
             kolumny,
-            {"id", "ilosc_miejsc", "seans_id", "status", "uzytkownik_id"},
+            {
+                "id",
+                "ilosc_miejsc",
+                "seans_id",
+                "status",
+                "uzytkownik_id",
+                "czas_utworzenia",
+            },
         )
+
+    def test_czas_utworzenia_ustawia_sie_raz_i_nie_wchodzi_do_formularza(self):
+        from reservations.forms import FormularzRezerwacji
+
+        przed = timezone.now()
+        rezerwacja = zapisz_rezerwacje(
+            zapisz_seans(zapisz_film(), przyszly_seans(2)),
+            zapisz_uzytkownika("anna"),
+        )
+        po = timezone.now()
+        self.assertGreaterEqual(rezerwacja.czas_utworzenia, przed)
+        self.assertLessEqual(rezerwacja.czas_utworzenia, po)
+        pole = Rezerwacja._meta.get_field("czas_utworzenia")
+        self.assertTrue(pole.auto_now_add)
+        self.assertFalse(pole.editable)
+        self.assertNotIn("czas_utworzenia", FormularzRezerwacji().fields)
+
+        zapamietany = rezerwacja.czas_utworzenia
+        rezerwacja.ilosc_miejsc = 2
+        rezerwacja.save()
+        odczytana = Rezerwacja.objects.get(pk=rezerwacja.pk)
+        self.assertEqual(odczytana.czas_utworzenia, zapamietany)
+        self.assertEqual(odczytana.ilosc_miejsc, 2)
 
     def test_usuniecie_przyszlego_seansu_usuwa_rezerwacje_obu_statusow(self):
         film = zapisz_film()
@@ -1072,3 +1102,69 @@ class WspolbiezneRezerwacjeTests(TransactionTestCase):
                 finally:
                     kontynuuj.set()
                 self.assertIsNotNone(pierwsza.result(timeout=5).pk)
+
+
+class MigracjaCzasuUtworzeniaTests(TransactionTestCase):
+    def test_istniejace_rezerwacje_dostaja_date_przy_migracji(self):
+        from django.db.migrations.executor import MigrationExecutor
+
+        self.assertEqual(connection.vendor, "postgresql")
+        film = zapisz_film(tytul="Przed znacznikiem")
+        seans = zapisz_seans(film, przyszly_seans(3))
+        uzytkownik = zapisz_uzytkownika("przed")
+        try:
+            MigrationExecutor(connection).migrate(
+                [("reservations", "0002_admin_labels")]
+            )
+            executor = MigrationExecutor(connection)
+            executor.loader.build_graph()
+            stary = executor.loader.project_state(
+                ("reservations", "0002_admin_labels")
+            ).apps.get_model("reservations", "Rezerwacja")
+            utworzona = stary.objects.create(
+                seans_id=seans.pk,
+                uzytkownik_id=uzytkownik.pk,
+                ilosc_miejsc=2,
+                status="potwierdzona",
+            )
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    SELECT column_name FROM information_schema.columns
+                    WHERE table_name = 'reservations_rezerwacja'
+                      AND column_name = 'czas_utworzenia'
+                    """
+                )
+                self.assertIsNone(cursor.fetchone())
+
+            przed = timezone.now()
+            executor.loader.build_graph()
+            executor.migrate([("reservations", "0003_rezerwacja_czas_utworzenia")])
+            po = timezone.now()
+
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    SELECT czas_utworzenia FROM reservations_rezerwacja
+                    WHERE id = %s
+                    """,
+                    [utworzona.pk],
+                )
+                (znacznik,) = cursor.fetchone()
+                cursor.execute(
+                    """
+                    SELECT is_nullable FROM information_schema.columns
+                    WHERE table_name = 'reservations_rezerwacja'
+                      AND column_name = 'czas_utworzenia'
+                    """
+                )
+                (nullable,) = cursor.fetchone()
+            self.assertIsNotNone(znacznik)
+            self.assertGreaterEqual(znacznik, przed - timedelta(seconds=5))
+            self.assertLessEqual(znacznik, po + timedelta(seconds=5))
+            self.assertEqual(nullable, "NO")
+        finally:
+            connection.rollback()
+            MigrationExecutor(connection).migrate(
+                MigrationExecutor(connection).loader.graph.leaf_nodes()
+            )
