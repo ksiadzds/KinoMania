@@ -20,6 +20,7 @@ Stan kodu: przyrosty K00–K16 oraz pierwszy etap refaktoru P1 (branch `refactor
 |---|---|
 | [docs/project-guide.md](docs/project-guide.md) | Przewodnik: co sprawdzić ręcznie, mapa kodu, model danych, rezerwacja, testy |
 | [docs/testy-manualne.md](docs/testy-manualne.md) | Przypadki testów manualnych |
+| [docs/prezentacja-kod.md](docs/prezentacja-kod.md) | Kluczowe fragmenty kodu do prezentacji |
 | [docs/implementation-changelog.md](docs/implementation-changelog.md) | Zaakceptowane przyrosty K00–K16 i refaktor |
 | [docs/course-coverage-changelog.md](docs/course-coverage-changelog.md) | Pokrycie materiałów kursu |
 | [docs/implementation-dependencies.md](docs/implementation-dependencies.md) | Graf i macierz zależności przyrostów |
