@@ -161,11 +161,12 @@ class OpenApiTests(TestCase):
             self.assertEqual(odpowiedz.status_code, int(status), odpowiedz.content)
             self._te_same_klucze(self._przyklad(operacja["responses"][status]), odpowiedz.json())
 
-        with patch(
-            "repertoire.api_views.seans_publiczny",
-            side_effect=RuntimeError("tajny szczegół"),
-        ):
-            blad = klient.get(f"/api/v1/screenings/{self.seans.pk}/")
+        with self.assertLogs("repertoire.api_bledy", level="ERROR"):
+            with patch(
+                "repertoire.api_views.seans_publiczny",
+                side_effect=RuntimeError("tajny szczegół"),
+            ):
+                blad = klient.get(f"/api/v1/screenings/{self.seans.pk}/")
         self.assertEqual(blad.status_code, 500)
         self._te_same_klucze(self._przyklad(szczegoly["responses"]["500"]), blad.json())
 
