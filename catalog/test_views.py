@@ -33,6 +33,8 @@ class StronyKataloguTests(TestCase):
 
     def test_strona_glowna_i_nawigacja_dla_goscia_i_widza(self):
         self.assertEqual(reverse("catalog:strona_glowna"), "/")
+        adres_repertuaru = reverse("repertoire:repertuar")
+        self.assertEqual(adres_repertuaru, "/repertuar/")
         for konto in (None, self.widz):
             with self.subTest(konto=konto):
                 if konto:
@@ -44,7 +46,7 @@ class StronyKataloguTests(TestCase):
                 self.assertContains(
                     odpowiedz, '<a href="/">Strona główna</a>', html=True
                 )
-                self.assertContains(odpowiedz, 'href="/repertuar/"', count=2)
+                self.assertContains(odpowiedz, f'href="{adres_repertuaru}"', count=2)
                 self.assertContains(odpowiedz, "Wyloguj" if konto else "Logowanie")
 
     def test_dane_filmu_i_puste_sekcje(self):
