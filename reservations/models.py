@@ -32,6 +32,8 @@ class Rezerwacja(models.Model):
         choices=Status.choices,
         default=Status.POTWIERDZONA,
     )
+    # Ustawiane przy pierwszym zapisie. Lista „Moje rezerwacje” sortuje po tym polu.
+    czas_utworzenia = models.DateTimeField("czas utworzenia", auto_now_add=True)
 
     class Meta:
         verbose_name = "rezerwacja"

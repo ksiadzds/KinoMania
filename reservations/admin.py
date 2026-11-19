@@ -19,7 +19,9 @@ class RezerwacjaAdmin(admin.ModelAdmin):
         "ilosc_miejsc",
         "status_rezerwacji",
         "kwota",
+        "czas_utworzenia",
     )
+    list_per_page = 10
     list_filter = ("status", "seans__czas_rozpoczecia")
     search_fields = ("uzytkownik__username", "seans__film__tytul")
     ordering = ("pk",)
