@@ -34,11 +34,17 @@
     .pole { margin-bottom: 0.9rem; }
     main { padding-bottom: 2rem; }
     label { display: block; font-weight: 600; }
-    input {
+    input, select {
       box-sizing: border-box;
       width: 100%;
       max-width: 24rem;
       padding: 0.4rem 0.5rem;
+    }
+    select { font: inherit; }
+    input[type="checkbox"] {
+      width: auto;
+      max-width: none;
+      padding: 0;
     }
     button, nav a {
       font: inherit;
@@ -68,9 +74,23 @@
       padding-block: 0.65rem;
       border-top: 1px solid #c9cdd2;
     }
+    .karta-filmu {
+      display: grid;
+      gap: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #c9cdd2;
+    }
+    .karta-filmu .plakat { width: 8rem; }
+    .akcje-filtrow, .paginacja {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1rem;
+      align-items: center;
+    }
     @media (min-width: 42rem) {
       .opis-filmu { grid-template-columns: 14rem minmax(0, 1fr); }
       .opis-filmu p:first-child { margin-top: 0; }
+      .karta-filmu { grid-template-columns: 8rem minmax(0, 1fr); }
     }
     :focus-visible {
       outline: 3px solid #1d4e89;
@@ -83,8 +103,7 @@
     <p>KinoMania</p>
     <nav>
       <a href="{% url 'catalog:strona_glowna' %}">Strona główna</a>
-      {# K11 zastąpi stałą ścieżkę tagiem url. #}
-      <a href="/repertuar/">Repertuar</a>
+      <a href="{% url 'repertoire:repertuar' %}">Repertuar</a>
       {% if user.is_authenticated %}
         <form method="post" action="{% url 'accounts:logout' %}">
           {% csrf_token %}
