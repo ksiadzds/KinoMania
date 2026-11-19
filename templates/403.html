@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block title %}Brak dostępu — KinoMania{% endblock %}
+
+{% block content %}
+  <h1>Brak dostępu</h1>
+  <p>Nie masz uprawnień do tej strony.</p>
+  <p><a href="{% url 'catalog:strona_glowna' %}">Strona główna</a> · <a href="{% url 'repertoire:repertuar' %}">Repertuar</a></p>
+{% endblock %}

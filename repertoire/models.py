@@ -1,5 +1,6 @@
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.utils import timezone
 
 from repertoire.harmonogram import koniec_pokazu
 
@@ -51,7 +52,11 @@ class Seans(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.film} ({self.czas_rozpoczecia})"
+        # Czas lokalny (TIME_ZONE), jak na stronach kina. Surowa wartość pola jest w UTC.
+        if self.czas_rozpoczecia is None:
+            return str(self.film)
+        start = timezone.localtime(self.czas_rozpoczecia)
+        return f"{self.film} ({start:%d.%m.%Y %H:%M}, sala {self.numer_sali})"
 
     @property
     def czas_zakonczenia(self):
