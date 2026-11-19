@@ -3,7 +3,7 @@ from zoneinfo import ZoneInfo
 
 from django.db.models import F, Min, Prefetch, Q
 
-from catalog.models import Film, Gatunek
+from catalog.models import Aktor, Film, Gatunek, Rezyser
 from repertoire.models import Seans
 from repertoire.zajetosc import wyrazenie_zajetych_miejsc
 
@@ -18,6 +18,38 @@ def _granice_dnia(dzien):
     return poczatek, koniec
 
 
+def filmy_spoza_archiwum():
+    return Film.objects.filter(czy_archiwum=False)
+
+
+def seanse_z_zajetoscia():
+    return Seans.objects.annotate(zajete_miejsca=wyrazenie_zajetych_miejsc())
+
+
+def seans_publiczny(identyfikator):
+    """Seans filmu spoza archiwum, z zajętością i osobami, albo None.
+
+    Nie ogranicza wyniku do przyszłych pokazów.
+    """
+    return (
+        seanse_z_zajetoscia()
+        .filter(pk=identyfikator, film__in=filmy_spoza_archiwum())
+        .select_related("film")
+        .prefetch_related(
+            Prefetch("film__gatunki", queryset=Gatunek.objects.order_by("nazwa")),
+            Prefetch(
+                "film__aktorzy",
+                queryset=Aktor.objects.order_by("imie_nazwisko", "pk"),
+            ),
+            Prefetch(
+                "film__rezyserzy",
+                queryset=Rezyser.objects.order_by("imie_nazwisko", "pk"),
+            ),
+        )
+        .first()
+    )
+
+
 def seanse_repertuaru(*, data, fraza, gatunek_id, tylko_dostepne, min_minut, max_minut, teraz):
     """Zwraca seanse repertuaru dla już sprawdzonych filtrów.
 
@@ -26,7 +58,7 @@ def seanse_repertuaru(*, data, fraza, gatunek_id, tylko_dostepne, min_minut, max
     """
     # Filtry filmu idą podzapytaniem. Join gatunku przy Sumie rezerwacji
     # zwielokrotniłby zajęte miejsca.
-    filmy = Film.objects.filter(czy_archiwum=False)
+    filmy = filmy_spoza_archiwum()
     if fraza:
         filmy = filmy.filter(tytul__icontains=fraza)
     if gatunek_id is not None:

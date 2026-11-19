@@ -2,23 +2,25 @@ import re
 from dataclasses import dataclass
 from datetime import date
 
-from repertoire.forms import NAJWIEKSZE_ID_GATUNKU, NAJWIEKSZY_CZAS_MINUT
+from repertoire.forms import (
+    KOMUNIKAT_CZASU,
+    KOMUNIKAT_DATY,
+    KOMUNIKAT_DOSTEPNOSCI,
+    KOMUNIKAT_GATUNKU,
+    KOMUNIKAT_JEDNEGO_GATUNKU,
+    KOMUNIKAT_MIN_MAX,
+    KOMUNIKAT_ZAKRESU_DATY,
+    NAJWIEKSZE_ID_GATUNKU,
+    NAJWIEKSZY_CZAS_MINUT,
+    NAJPOZNIEJSZA_DATA,
+    NAJWCZESNIEJSZA_DATA,
+)
 
-# Te same komunikaty co w formularzu HTML repertuaru.
-KOMUNIKAT_CZASU = "Podaj nieujemną liczbę całkowitą."
-KOMUNIKAT_MIN_MAX = "Minimalny czas nie może być większy od maksymalnego."
-KOMUNIKAT_GATUNKU = "Podaj dodatnie ID gatunku."
-KOMUNIKAT_JEDNEGO_GATUNKU = "Wybierz jeden gatunek."
-KOMUNIKAT_DATY = "Podaj datę w formacie RRRR-MM-DD."
-KOMUNIKAT_ZAKRESU_DATY = "Podaj datę z lat 1900–2999."
-KOMUNIKAT_DOSTEPNOSCI = "Dozwolona wartość to true albo false."
+# Komunikaty wspólne z formularzem HTML są importowane powyżej i reeksportowane.
 KOMUNIKAT_POWTORZENIA = "Podaj ten parametr tylko raz."
 KOMUNIKAT_NUL = "Fraza wyszukiwania zawiera niedozwolony znak."
 KOMUNIKAT_STRONY = "Podaj dodatni numer strony."
 KOMUNIKAT_STRONY_POZA_ZAKRESEM = "Podaj numer istniejącej strony."
-
-NAJWCZESNIEJSZA_DATA = date(1900, 1, 1)
-NAJPOZNIEJSZA_DATA = date(2999, 12, 31)
 
 # [0-9], nie \d: \d obejmuje cyfry spoza ASCII. fullmatch odrzuca też znak nowej linii.
 WZOR_DATY = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")

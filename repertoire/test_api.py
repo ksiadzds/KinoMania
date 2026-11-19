@@ -1,4 +1,5 @@
 import os
+import shutil
 import subprocess
 import sys
 from datetime import UTC, date, datetime, timedelta
@@ -14,7 +15,7 @@ from django.db import connection
 from django.templatetags.static import static
 from django.test import TestCase
 from django.test.utils import CaptureQueriesContext, override_settings
-from django.urls import Resolver404, resolve, reverse
+from django.urls import reverse
 from PIL import Image
 from rest_framework.exceptions import NotFound
 from rest_framework.test import APIClient
@@ -40,7 +41,7 @@ from repertoire.api_filtry import (
     KOMUNIKAT_STRONY_POZA_ZAKRESEM,
     KOMUNIKAT_ZAKRESU_DATY,
 )
-from repertoire.forms import NAJWIEKSZE_ID_GATUNKU, NAJWIEKSZY_CZAS_MINUT
+from repertoire.forms import NAJWIEKSZE_ID_GATUNKU, NAJWIEKSZY_CZAS_MINUT, RepertuarFiltrForm
 from repertoire.models import Seans
 from repertoire.serializers import SCIEZKA_GRAFIKI_ZASTEPCZEJ
 from reservations.models import Rezerwacja
@@ -142,13 +143,25 @@ class ListaSeansowApiTests(TestCase):
                 self.assertEqual(blad["details"][klucz], [komunikat])
         return blad
 
-    def test_trasa_listy_i_brak_szczegolow(self):
+    def test_trasa_listy_i_szczegolow(self):
         self.assertEqual(reverse("api_v1:screenings"), "/api/v1/screenings/")
-        with self.assertRaises(Resolver404):
-            resolve("/api/v1/screenings/1/")
-        odpowiedz = self.klient.get("/api/v1/screenings/1/")
-        self.assertEqual(odpowiedz.status_code, 404)
-        self.assertIn("text/html", odpowiedz["Content-Type"])
+        self.assertEqual(
+            reverse("api_v1:screening-detail", kwargs={"seans_id": 5}),
+            "/api/v1/screenings/5/",
+        )
+
+    def test_komunikaty_filtrow_api_rowne_komunikatom_formularza(self):
+        formularz = RepertuarFiltrForm({"date": "abc", "min_duration_minutes": "-1"})
+        self.assertFalse(formularz.is_valid())
+        blad = self._assert_invalid(
+            self.get({"date": "abc", "min_duration_minutes": "-1"}),
+            ["date", "min_duration_minutes"],
+        )
+        self.assertEqual(blad["details"]["date"], list(formularz.errors["date"]))
+        self.assertEqual(
+            blad["details"]["min_duration_minutes"],
+            list(formularz.errors["min_duration_minutes"]),
+        )
 
     def test_element_ma_pola_typy_gatunki_sale_i_cene_zero(self):
         dramat = self._gatunek("Dramat testowy")
@@ -187,6 +200,8 @@ class ListaSeansowApiTests(TestCase):
             sale.append(element["room_number"])
             for gatunek in element["movie"]["genres"]:
                 self.assertEqual(set(gatunek), {"id", "name"})
+            nazwy = [gatunek["name"] for gatunek in element["movie"]["genres"]]
+            self.assertEqual(nazwy, sorted(nazwy))
         self.assertEqual(sale, [2, 1, 3])
         pierwszy = dane["results"][0]
         self.assertEqual(
@@ -229,7 +244,7 @@ class ListaSeansowApiTests(TestCase):
         from tempfile import mkdtemp
 
         katalog = mkdtemp()
-        self.addCleanup(lambda: __import__("shutil").rmtree(katalog, ignore_errors=True))
+        self.addCleanup(lambda: shutil.rmtree(katalog, ignore_errors=True))
         return katalog
 
     def test_czasy_w_warszawie_przez_polnoc_i_zmiane_czasu(self):
@@ -733,6 +748,7 @@ class ListaSeansowApiTests(TestCase):
                 dane = odpowiedz.json()
                 self.assertEqual(dane["error"]["code"], "method_not_allowed")
                 self.assertEqual(dane["error"]["message"], KOMUNIKAT_METODY)
+                self.assertNotIn("details", dane["error"])
                 self.assertNotIn("Traceback", odpowiedz.content.decode())
         glowa = self.klient.head(self.adres)
         self.assertEqual(glowa.status_code, 405)
@@ -746,6 +762,7 @@ class ListaSeansowApiTests(TestCase):
                 odpowiedz = getattr(zalogowany, metoda)(self.adres)
                 self.assertEqual(odpowiedz.status_code, 405)
                 self.assertNotEqual(odpowiedz.status_code, 403)
+                self.assertNotIn("details", odpowiedz.json()["error"])
 
     def test_import_widokow_drf_przed_api_views_nie_zrywa_konfiguracji(self):
         kod = (

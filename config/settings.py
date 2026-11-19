@@ -70,6 +70,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
+    "drf_spectacular",
     "catalog.apps.CatalogConfig",
     "repertoire.apps.RepertoireConfig",
     "reservations.apps.ReservationsConfig",
@@ -87,9 +88,29 @@ REST_FRAMEWORK = {
     "DEFAULT_PARSER_CLASSES": [
         "rest_framework.parsers.JSONParser",
     ],
-    "DEFAULT_CONTENT_NEGOTIATION_CLASS": "repertoire.api_negocjacja.NegocjacjaJson",
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "URL_FORMAT_OVERRIDE": None,
     "EXCEPTION_HANDLER": "repertoire.api_bledy.obsluz_wyjatek",
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "KinoMania API",
+    "DESCRIPTION": (
+        "Publiczne API KinoManii służy wyłącznie do odczytu listy seansów i szczegółów jednego seansu. "
+        "Błąd ma postać obiektu error z polami code i message; pole details występuje wyłącznie przy kodzie invalid_query."
+    ),
+    "VERSION": "1.0.0",
+    "SCHEMA_PATH_PREFIX": "/api/v1",
+    "SERVE_PERMISSIONS": ["rest_framework.permissions.AllowAny"],
+    "SERVE_AUTHENTICATION": [],
+    "SERVE_INCLUDE_SCHEMA": False,
+    # Domyślny opis wyborów dokleja angielską listę „kod - kod” do pola code.
+    "ENUM_GENERATE_CHOICE_DESCRIPTION": False,
+    # Django nazywa parametr seans_id. Kontrakt OpenAPI wymaga {id}.
+    "PREPROCESSING_HOOKS": [
+        "drf_spectacular.hooks.preprocess_exclude_path_format",
+        "repertoire.api_schema.przygotuj_sciezki",
+    ],
 }
 
 MIDDLEWARE = [

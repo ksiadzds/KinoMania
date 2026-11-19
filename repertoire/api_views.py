@@ -1,14 +1,24 @@
+import re
+
 from django.core.paginator import InvalidPage
 from django.db.models import Prefetch
 from django.utils import timezone
+from rest_framework.exceptions import NotFound
 from rest_framework.pagination import PageNumberPagination
+from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from catalog.models import Gatunek
 from repertoire.api_bledy import BladZapytania
 from repertoire.api_filtry import KOMUNIKAT_STRONY_POZA_ZAKRESEM, odczytaj_filtry
-from repertoire.repertuar import seanse_repertuaru
-from repertoire.serializers import SeansListySerializer
+from repertoire.api_negocjacja import NegocjacjaJson
+from repertoire.api_schema import schemat_listy, schemat_szczegolow
+from repertoire.repertuar import seans_publiczny, seanse_repertuaru
+from repertoire.serializers import SeansListySerializer, SeansSzczegolySerializer
+
+# Górna granica BigAutoField, czyli klucza głównego Seans. Większa wartość nie jest rekordem.
+MAKSYMALNE_ID_SEANSU = 9_223_372_036_854_775_807
+WZOR_ID_SEANSU = re.compile(r"[1-9][0-9]*")
 
 
 class PaginacjaSeansow(PageNumberPagination):
@@ -27,9 +37,13 @@ class PaginacjaSeansow(PageNumberPagination):
         return list(self.page)
 
 
-class ListaSeansow(APIView):
+class WidokApiSeansow(APIView):
     http_method_names = ["get"]
+    content_negotiation_class = NegocjacjaJson
 
+
+class ListaSeansow(WidokApiSeansow):
+    @schemat_listy
     def get(self, request):
         teraz = timezone.now()
         filtry, bledy = odczytaj_filtry(request.query_params)
@@ -57,3 +71,30 @@ class ListaSeansow(APIView):
             context={"request": request, "teraz": teraz},
         )
         return paginator.get_paginated_response(serializer.data)
+
+
+class SzczegolySeansu(WidokApiSeansow):
+    @schemat_szczegolow
+    def get(self, request, seans_id):
+        teraz = timezone.now()
+        identyfikator = _identyfikator_seansu(seans_id)
+        seans = seans_publiczny(identyfikator)
+        if seans is None:
+            raise NotFound()
+        serializer = SeansSzczegolySerializer(
+            seans,
+            context={"request": request, "teraz": teraz},
+        )
+        return Response(serializer.data)
+
+
+def _identyfikator_seansu(tekst):
+    if not isinstance(tekst, str) or WZOR_ID_SEANSU.fullmatch(tekst) is None:
+        raise NotFound()
+    try:
+        identyfikator = int(tekst)
+    except ValueError:
+        raise NotFound() from None
+    if identyfikator > MAKSYMALNE_ID_SEANSU:
+        raise NotFound()
+    return identyfikator
