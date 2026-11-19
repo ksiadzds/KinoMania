@@ -279,6 +279,7 @@ class FormularzRezerwacjiTests(TestCase):
             reverse("reservations:rezerwuj", args=[archiwalny.pk]),
             reverse("reservations:rezerwuj", args=[archiwalny.pk + 1000]),
             reverse("reservations:rezerwuj", args=[SKRAJNE_ID]),
+            reverse("reservations:rezerwuj", args=[SKRAJNE_ID + 1]),
         ]
         przed = Rezerwacja.objects.count()
         for adres in adresy:
@@ -479,6 +480,7 @@ class PotwierdzenieTests(TestCase):
         for adres in (
             reverse("reservations:potwierdzenie", args=[self.rezerwacja.pk + 1000]),
             reverse("reservations:potwierdzenie", args=[SKRAJNE_ID]),
+            reverse("reservations:potwierdzenie", args=[SKRAJNE_ID + 1]),
         ):
             with self.subTest(adres=adres):
                 self.assertEqual(self.client.get(adres).status_code, 404)
