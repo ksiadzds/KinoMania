@@ -671,15 +671,22 @@ L18, s. 21–24, i L29, s. 13. Kotwica mapy: „Transakcje, blokowanie rekordu i
 
 ### Weryfikacja
 
+Wyniki sprzed poprawki, na `2af1a6d`:
+
 | Polecenie | Wynik na Django 6.1.3 i PostgreSQL |
 |---|---|
 | `python manage.py test reservations catalog.test_views -v 1` | 67/67 OK w 17,597 s |
 | `python manage.py check` | 0 problemów |
 | `python manage.py makemigrations --check --dry-run` | Brak zmian |
+
+Wyniki po poprawce, zapisane na `c25cb91`:
+
+| Polecenie | Wynik na Django 6.1.3 i PostgreSQL |
+|---|---|
 | `python manage.py test reservations catalog -v 1` | 130/130 OK w 39,576 s |
 | `python manage.py test -v 1` | 236/236 OK w 59,827 s |
 
-Do istniejących 214 testów doszło 22. Po poprawce z przeglądu ponowiono testy widoków rezerwacji i katalogu oraz pełny zestaw. `git diff --check` nie zgłosił błędów białych znaków. Modeli ani migracji nie zmieniano. Serwer deweloperski i `seed_db` nie były uruchamiane.
+Pełny przebieg na `c25cb91` obejmował też `check` (0 problemów) i `makemigrations --check --dry-run` (brak zmian). Do istniejących 214 testów doszło 22. `git diff --check` nie zgłosił błędów białych znaków. Modeli ani migracji nie zmieniano. Serwer deweloperski i `seed_db` nie były uruchamiane.
 
 Skrajne liczby miejsc (0, ujemna, pusta, nieliczbowa, ułamkowa, większa niż kolumna `integer`, powtórzony parametr POST) dają 200 i nie tworzą rezerwacji. Nieistniejący oraz skrajny identyfikator dają 404, a seans rozpoczęty dokładnie o bieżącej chwili pokazuje stronę bez formularza. Żaden z tych przypadków nie daje odpowiedzi 500.
 

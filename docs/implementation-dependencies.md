@@ -142,7 +142,7 @@ Macierz jest podzielona na dwa bloki kolumn dla czytelności. Oba bloki mają te
 | K06 | K02, K03, K05 | Admin potrzebuje modeli seansu/rezerwacji i istniejącego panelu katalogu. |
 | K06A ✓ | K01, K04, K05 | Zmiana słownika, formularzy i opcjonalności plakatu wykorzystuje katalog oraz obsługę plików. |
 | K06B ✓ | K02, K05, K06 | Sale, archiwum i kwoty rozszerzają istniejące modele oraz formularze Admina, zachowując ochronę pojemności. |
-| K07 | K03, K06A, K06B | Generator potrzebuje rezerwacji, docelowego słownika, sal i reguł harmonogramu oraz archiwum. |
+| K07 ✓ | K03, K06A, K06B | Generator potrzebuje rezerwacji, docelowego słownika, sal i reguł harmonogramu oraz archiwum. |
 | K08 | K07 | Reset wykorzystuje generator do odtworzenia zestawu. |
 | K09 ✓ | K00 | Django Auth i strony konta wymagają działającego projektu. |
 | K10 ✓ | K09, K06A, K06B | Strony korzystają z szablonu i stanu logowania, grafiki zastępczej, sal, archiwum oraz formatowania kwot. |
