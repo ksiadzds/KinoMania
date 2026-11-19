@@ -419,11 +419,13 @@ class SzczegolySeansuApiTests(TestCase):
         seans = self._seans(self._film(), self.teraz + timedelta(hours=1))
         klient = APIClient()
         klient.raise_request_exception = False
-        with patch(
-            "repertoire.api_views.seans_publiczny",
-            side_effect=RuntimeError("tajny szczegół"),
-        ):
-            odpowiedz = klient.get(self._adres(seans.pk))
+        with self.assertLogs("repertoire.api_bledy", level="ERROR") as logi:
+            with patch(
+                "repertoire.api_views.seans_publiczny",
+                side_effect=RuntimeError("tajny szczegół"),
+            ):
+                odpowiedz = klient.get(self._adres(seans.pk))
+        self.assertTrue(any("tajny szczegół" in wpis for wpis in logi.output))
         self.assertEqual(odpowiedz.status_code, 500)
         tresc = odpowiedz.content.decode()
         dane = odpowiedz.json()
