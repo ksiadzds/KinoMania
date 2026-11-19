@@ -33,6 +33,8 @@ Lista zawsze wyklucza seanse zarchiwizowanych filmów przed filtrami, count i pa
 
 Gdy `min_duration_minutes` jest większe od `max_duration_minutes`, API zwraca `400` z błędem dotyczącym obu parametrów. Wszystkie aktywne filtry łączą się przez `AND`.
 
+Przyjęte przy odbiorze K15: powtórzony znany parametr daje `400`, nieznane parametry są ignorowane, `date` przyjmuje lata 1900–2999, znak NUL w `search` daje `400`, a nagłówek `Accept` jest ignorowany.
+
 Wyniki są domyślnie sortowane od najwcześniejszego seansu. Jeśli `date` nie podano, API zwraca przyszłe seanse. Paginacja DRF zwraca 20 seansów na stronę i pola `count`, `next`, `previous`, `results`. Linki kolejnych stron zachowują aktywne filtry.
 
 ## 4. Odpowiedź listy

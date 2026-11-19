@@ -779,9 +779,10 @@ Szablony, formularz GET, filtrowanie QuerySet i paginacja mają kategorię A. Sz
 
 **Data akceptacji:** 2026-11-19
 **Wersja:** `v0.16.0`
+**Tag:** `v0.16.0` wskazuje `5cefe72`, commit scalenia PR #22 do `main`.
 **Branch:** `feat/K14-my-reservations`
 **Status:** ukończony i zaakceptowany
-**Implementacja:** `fe7d646` i `d94de52` na branchu `feat/K14-my-reservations`.
+**Implementacja:** `fe7d646`, `d94de52` oraz dokumentacja `ddb63bb` i `41cf465` w [PR #22](https://github.com/ksiadzds/KinoMania/pull/22).
 
 ### Co działa
 
@@ -801,4 +802,29 @@ Szablony, formularz GET, filtrowanie QuerySet i paginacja mają kategorię A. Sz
 ### Pokrycie kursu
 
 `login_required`, szablon listy, filtrowanie QuerySet i pole z migracją mają kategorię A. Szczegóły zawiera [wpis K14](course-coverage-changelog.md#k14--moje-rezerwacje).
+
+## K15 — API — konfiguracja i lista
+
+**Data akceptacji:** 2026-11-19
+**Wersja:** `v0.17.0`
+**Branch:** `feat/K15-screenings-list-api`
+**Status:** ukończony i zaakceptowany
+**Implementacja:** `2d95c9b`, `4ba2162`, `80ae43e` i `3579987` na branchu `feat/K15-screenings-list-api`.
+
+### Co działa
+
+- Publiczny odczyt `GET /api/v1/screenings/` (`api_v1:screenings`) nie wymaga logowania. Szczegółów seansu, OpenAPI i Swagger UI nie ma. Django REST Framework jest w wersji 3.18.3.
+- Lista ma 20 seansów na stronę oraz pola `count`, `next`, `previous` i `results`. Filtry to `date`, `search`, `genre`, `available_only`, `min_duration_minutes`, `max_duration_minutes` i `page`. Aktywne filtry łączą się przez `AND`, a linki stron je zachowują. Bez daty lista pokazuje przyszłe seanse. Archiwum jest wykluczone przed count, filtrami i paginacją.
+- Element ma `room_number` (1, 2 lub 3), `price_in_grosze` jako liczbę całkowitą (także 0) i `movie.genres` jako obiekty `{id, name}`. Brak plakatu daje bezwzględny `poster_url` grafiki zastępczej. Czasy są w `Europe/Warsaw`.
+- Błędy mają JSON `{"error": {"code", "message", "details"?}}`. Złe parametry, powtórzony znany parametr, NUL w `search`, data spoza lat 1900–2999, strona poza zakresem i więcej niż 1000 parametrów (`TooManyFieldsSent`) dają `400` `invalid_query`. Nieznane parametry są ignorowane. Brak zasobu daje `404` `not_found`. Metody inne niż GET, także HEAD i OPTIONS, dają `405` `method_not_allowed`. Nieoczekiwany wyjątek daje `500` `internal_error` bez treści wyjątku i bez śladu stosu. Nagłówek `Accept` i parametr `format` są ignorowane.
+- Negocjacja treści jest w `repertoire/api_negocjacja.py`, więc import `rest_framework.views` albo `rest_framework.generics` przed widokami nie zrywa konfiguracji. Znany `OverflowError` dla seansu w ostatniej godzinie roku 9999 UTC nie był naprawiany.
+
+### Pliki i weryfikacja
+
+- Implementacja: `requirements.txt`, `config/settings.py`, `config/urls.py`, `repertoire/api_urls.py`, `repertoire/api_views.py`, `repertoire/api_negocjacja.py`, `repertoire/api_filtry.py`, `repertoire/api_bledy.py`, `repertoire/serializers.py`. Testy: `repertoire/test_api.py` (24). Modele, migracje, `repertuar.py`, `forms.py`, widoki HTML, Admin i seeder bez zmian.
+- Przy odbiorze na PostgreSQL 17.11 pełny zestaw przeszedł 280/280 w 65,509 s (256 na `main` po K14 oraz 24 w `repertoire/test_api.py`). `python manage.py test repertoire.test_api -v 1` przeszedł 24/24 w 0,902 s. Check i kontrola migracji nie wykazały problemów. `runserver` i `seed_db` nie były uruchamiane. Baza `kinomania` nie była migrowana.
+
+### Pokrycie kursu
+
+Django REST Framework, serializery i parametry zapytania mają kategorię A. `select_related` i `Prefetch` oraz czasy w `Europe/Warsaw` mają kategorię B. Szczegóły zawiera [wpis K15](course-coverage-changelog.md#k15--api--konfiguracja-i-lista).
 
