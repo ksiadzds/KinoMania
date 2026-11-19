@@ -15,6 +15,8 @@ def chroniony_cel(request):
 
 urlpatterns = [
     path("", include("catalog.urls")),
+    # Nawigacja w base.html rozwiązuje repertoire:repertuar.
+    path("repertuar/", include("repertoire.urls")),
     path("konto/", include("accounts.urls")),
     path("chroniony/", chroniony_cel, name="chroniony"),
 ]

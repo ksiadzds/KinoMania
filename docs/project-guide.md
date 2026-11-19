@@ -2,7 +2,7 @@
 
 Dokument dla osoby, która szybko poznaje projekt: co działa i jak to sprawdzić ręcznie oraz gdzie w kodzie to leży. Aktualizowany przy każdym zaakceptowanym przyroście. Wymagania produktu są w `.ai/KinoMania_PRD_MVP.md`, a historia przyrostów w [implementation-changelog.md](implementation-changelog.md).
 
-**Stan:** po akceptacji K10 i K07 (18 listopada 2026). Gotowe: konfiguracja, modele (katalog, seans, rezerwacja), Django Admin dla katalogu, seansów i rezerwacji, słownik gatunków, opcjonalne plakaty, usługa rezerwacji oraz rejestracja, logowanie i wylogowanie. Gotowe są też numery sal 1–3 z kontrolą kolizji, archiwizacja filmów i kwoty w złotych w Adminie. K10 dostarcza stronę główną i szczegóły filmu. K07 dostarcza komendę `seed_db` z Fakerem. Jeszcze brak: repertuar, formularz rezerwacji i „Moje rezerwacje”, API oraz reset seedera (K08). Zobacz [graf zależności](implementation-dependencies.md).
+**Stan:** po akceptacji K11 (19 listopada 2026). Gotowe: konfiguracja, modele (katalog, seans, rezerwacja), Django Admin dla katalogu, seansów i rezerwacji, słownik gatunków, opcjonalne plakaty, usługa rezerwacji oraz rejestracja, logowanie i wylogowanie. Gotowe są też numery sal 1–3 z kontrolą kolizji, archiwizacja filmów i kwoty w złotych w Adminie. K10 dostarcza stronę główną i szczegóły filmu. K07 dostarcza komendę `seed_db` z Fakerem. K11 dostarcza stronę repertuaru. Jeszcze brak: formularz rezerwacji i „Moje rezerwacje”, API oraz reset seedera (K08). Zobacz [graf zależności](implementation-dependencies.md).
 
 ## 1. Uruchomienie
 
@@ -15,6 +15,7 @@ Strony kina są publiczne. Do przygotowania danych filmu lub seansu służy Djan
 | Co sprawdzić | Gdzie i jak |
 |---|---|
 | Strona główna (K10) | Otwórz `/` jako gość, a następnie po zalogowaniu. W obu stanach nawigacja zawiera „Strona główna” i „Repertuar”. |
+| Repertuar (K11) | Otwórz `/repertuar/` z obu odnośników „Repertuar” (nawigacja i strona główna), jako gość i po zalogowaniu. Sprawdź filtry daty, tytułu, gatunku, dostępności i czasu trwania oraz paginację z zachowaniem filtrów. Data spoza lat 1900–2999, na przykład `?date=9999-12-31`, pokazuje błąd przy polu i nie pokazuje listy. |
 | Szczegóły filmu (K10) | Wejdź na `/filmy/<id>/` dla filmu z Admina. Sprawdź plakat, obsadę, reżyserów i przyszłe pokazy. Przy pełnym seansie zobaczysz „Brak wolnych miejsc”. Archiwalny film zwraca 404 również po zalogowaniu do Admina. |
 | Słownik gatunków | Po `migrate` baza ma 13 gatunków. W Adminie nie ma osobnej pozycji „Gatunki”; gatunki przypisuje się filmowi w inline na stronie filmu. |
 | Film bez plakatu | Dodaj film, plakat zostaw pusty. Zapis przechodzi. Plik JPEG/PNG do 5 000 000 bajtów jest przyjęty, inny odrzucony błędem przy polu. |
@@ -36,12 +37,12 @@ Aplikacje Django (nazwy domenowe po polsku, kod ogólny po angielsku):
 |---|---|---|
 | `config/` | Ustawienia projektu, adresy URL, baza z `.env`, media | `settings.py`, `urls.py` |
 | `catalog/` | Katalog: `Film`, `Aktor`, `Rezyser`, `Gatunek`; walidacja obrazów, grafika zastępcza, strona główna i szczegóły filmu | `views.py`, `urls.py`, `templates/catalog/`, `models.py`, `admin.py` (inline'y obsady, reżyserów i gatunków), `validators.py`, `static/catalog/grafika-zastepcza.png`, `seed.py` (zestaw danych testowych z Fakera) i `management/commands/seed_db.py` (komenda) |
-| `repertoire/` | `Seans` i wyliczanie zajętości miejsc | `models.py` (`Seans.czas_zakonczenia` wylicza koniec z czasu trwania filmu), `admin.py` (`SeansAdminForm.clean` pilnuje pojemności i wywołuje kontrolę harmonogramu), `harmonogram.py` (blokada `pg_advisory_xact_lock`, kolizje w salach, reguły archiwum, `zapisz_seans_w_harmonogramie` dla zapisów spoza Admina), `kwoty.py` (złote ↔ grosze, format `24,99 zł` / `Free`), `zajetosc.py` |
+| `repertoire/` | `Seans`, wyliczanie zajętości miejsc i publiczny repertuar HTML | `models.py` (`Seans.czas_zakonczenia` wylicza koniec z czasu trwania filmu), `admin.py` (`SeansAdminForm.clean` pilnuje pojemności i wywołuje kontrolę harmonogramu), `harmonogram.py` (blokada `pg_advisory_xact_lock`, kolizje w salach, reguły archiwum, `zapisz_seans_w_harmonogramie` dla zapisów spoza Admina), `kwoty.py` (złote ↔ grosze, format `24,99 zł` / `Free`), `zajetosc.py`, `views.py`, `forms.py`, `repertuar.py` (zapytanie kart), `urls.py`, `templates/repertoire/` |
 | `accounts/` | Strony kont: rejestracja (`views.register`), logowanie i wylogowanie (wbudowane `LoginView` i `LogoutView`), szablony kont | `views.py`, `urls.py` (prefiks `/konto/`), `templates/accounts/`, testy w `tests.py` i `test_urls.py` |
 | `templates/` | Wspólny `base.html`: nawigacja zależna od `user.is_authenticated`, komunikaty Django Messages, krótki CSS | `base.html` |
 | `reservations/` | `Rezerwacja`, panel anulowania, usługa rezerwacji | `models.py` (`kwota_grosze` liczy z aktualnej ceny seansu), `admin.py` (tylko podgląd i anulowanie), `uslugi.py` (`zarezerwuj`) |
 
-`LOGIN_REDIRECT_URL` wskazuje `catalog:strona_glowna` (`/`). K11 dostarczy widok repertuaru i podmieni oba stałe odnośniki `/repertuar/` na nazwę trasy. K13 doda akcję rezerwacji przy dostępnym seansie na stronie filmu.
+`LOGIN_REDIRECT_URL` wskazuje `catalog:strona_glowna` (`/`). Oba odnośniki „Repertuar”, w nawigacji i na stronie głównej, używają `{% url 'repertoire:repertuar' %}` i prowadzą pod `/repertuar/`. K13 doda akcję rezerwacji przy dostępnym seansie na stronie filmu.
 
 ## 4. Model danych w skrócie
 
@@ -72,10 +73,11 @@ Tej samej blokady używa walidacja pojemności w Adminie, więc zmiana pojemnoś
 | `catalog/tests.py` | Modele katalogu, słownik gatunków, walidacja obrazów, Admin katalogu |
 | `accounts/tests.py`, `accounts/test_urls.py` | Rejestracja i błędy formularza, logowanie trzech ról, ogólny błąd logowania, bezpieczne `next`, CSRF, wylogowanie POST, nawigacja |
 | `repertoire/tests.py`, `repertoire/test_harmonogram.py` | Seans i obliczanie końca; sale, kolizje, archiwum, kwoty i współbieżność zapisów harmonogramu na PostgreSQL |
+| `repertoire/test_views.py` | Strona repertuaru: filtry, paginacja, archiwum, sortowanie kart i błąd daty spoza lat 1900–2999 |
 | `reservations/tests.py` | Model rezerwacji, Admin rezerwacji, usługa `zarezerwuj` (`UslugaRezerwacjiTests`) oraz współbieżność na PostgreSQL (`WspolbiezneRezerwacjeTests`, `TransactionTestCase`) |
 
-Po K07 na `main` przechodzi wszystkie 196 testów na PostgreSQL 17.11 (K10 dodał siedem testów stron katalogu, K07 dwanaście testów generatora danych).
+Po K11 zestaw liczy 214 testów na PostgreSQL 17.11 (196 poprzednich oraz 18 nowych w `repertoire/test_views.py`).
 
 ## 7. Co dalej
 
-Kolejność i gotowość przyrostów: [implementation-dependencies.md](implementation-dependencies.md). Gotowe do startu są K08 (reset danych), K11 (repertuar), K13 (formularz i potwierdzenie), K14 („Moje rezerwacje”) i K15 (lista API).
+Kolejność i gotowość przyrostów: [implementation-dependencies.md](implementation-dependencies.md). Gotowe do startu są K08 (reset danych), K13 (formularz i potwierdzenie), K14 („Moje rezerwacje”) i K15 (lista API).

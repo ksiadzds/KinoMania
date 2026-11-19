@@ -22,6 +22,7 @@ from django.urls import include, path
 
 urlpatterns = [
     path("", include("catalog.urls")),
+    path("repertuar/", include("repertoire.urls")),
     path("admin/", admin.site.urls),
     path("konto/", include("accounts.urls")),
 ]

@@ -40,7 +40,7 @@ Numer sali jest widoczny przy godzinie seansu, na potwierdzeniu i we własnych r
 
 Bez wybranej daty repertuar pokazuje przyszłe seanse, tak samo jak API; po wybraniu daty pokazuje dzień kalendarzowy w `Europe/Warsaw`, także z rozpoczętymi seansami. Karta filmu pokazuje godziny i sale wyłącznie seansów spełniających aktywne filtry; karty są sortowane według najwcześniejszego takiego seansu, a film bez pasującego seansu nie jest wyświetlany (PRD §7).
 
-Repertuar udostępnia filtry określone w PRD: datę, wyszukiwanie tytułu, gatunek, dostępność oraz minimalny i maksymalny czas trwania. HTML-owa strona repertuaru pokazuje 12 kart na stronę. Zmiana strony zachowuje wybrane filtry.
+Repertuar udostępnia filtry określone w PRD: datę, wyszukiwanie tytułu, gatunek, dostępność oraz minimalny i maksymalny czas trwania. HTML-owa strona repertuaru pokazuje 12 kart na stronę. Zmiana strony zachowuje wybrane filtry. Parametry GET mają nazwy jak w API, pusta wartość oznacza brak filtra, błędne filtry są błędami przy polach (200, bez listy), zły numer strony zwraca 404, a data pochodzi tylko z lat 1900–2999.
 
 Interfejs powinien pokazać:
 
