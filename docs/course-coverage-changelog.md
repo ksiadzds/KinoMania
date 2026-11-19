@@ -587,7 +587,7 @@ Gość otwierający stronę filmu generuje pięć zapytań zarówno przy jednym,
 - `repertoire/forms.py` czyta filtry GET. Pusta wartość oznacza brak filtra. Błędna wartość zostaje błędem pola i nie uruchamia listy. `repertoire/repertuar.py` stosuje już sprawdzone filtry: wyklucza archiwum, dobiera przyszłe seanse albo dobę `Europe/Warsaw`, liczy zajętość przez `wyrazenie_zajetych_miejsc()` i grupuje karty po filmie.
 - `repertoire/templates/repertoire/repertuar.html`, `_karta_filmu.html` i `_paginacja.html` pokazują formularz, jedną kartę na film, sale, czas warszawski i strony po 12 kart. Formularz jest typu GET i nie zawiera tokena CSRF. Nie ma ceny ani akcji rezerwacji.
 - `templates/base.html` i `catalog/templates/catalog/strona_glowna.html` prowadzą do repertuaru tagiem `{% url %}`. W `base.html` doszło kilka reguł układu kart i filtrów. `accounts/test_urls.py` dołącza tę samą trasę, żeby testy logowania mogły wyrenderować nawigację.
-- `repertoire/test_views.py` zawiera 17 testów strony. `catalog/test_views.py` sprawdza odnośnik przez `reverse`.
+- `repertoire/test_views.py` zawiera 18 testów strony. `catalog/test_views.py` sprawdza odnośnik przez `reverse`.
 
 ### Weryfikacja
 
@@ -595,10 +595,10 @@ Gość otwierający stronę filmu generuje pięć zapytań zarówno przy jednym,
 |---|---|
 | `python manage.py check` | 0 problemów |
 | `python manage.py makemigrations --check --dry-run` | Brak zmian |
-| `python manage.py test repertoire catalog accounts -v 2` | 175/175 w 41,341 s |
-| `python manage.py test -v 1` | 213/213 w 51,494 s |
+| `python manage.py test repertoire` | 94/94 w 16,155 s |
+| `python manage.py test -v 1` | 214/214 w 53,635 s |
 
-Do istniejących 196 testów doszło 17. `git diff --check` nie zgłosił błędów białych znaków.
+Do istniejących 196 testów doszło 18. `git diff --check` nie zgłosił błędów białych znaków.
 
 Na roboczej bazie `kinomania` `migrate --check` nie wykazało zaległych migracji. `seed_db` zaktualizował 19 filmów i konto demo oraz dopisał 9 seansów i 1 rezerwację. Serwer deweloperski pod `http://127.0.0.1:8000/`:
 

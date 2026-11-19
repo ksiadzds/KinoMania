@@ -586,6 +586,28 @@ class RepertuarHtmlTests(TestCase):
         self.assertNotContains(bledy, "Brak filmów")
         self.assertContains(self.get({"available_only": "tak"}), "Dozwolona wartość to true albo false.")
 
+    def test_data_spoza_lat_1900_2999_jest_bledem_pola(self):
+        film = self._film("Poza kalendarzem")
+        self._seans(film, self.teraz + timedelta(hours=2))
+        for dzien in ("9999-12-31", "0001-01-01", "1899-12-31", "3000-01-01"):
+            with self.subTest(date=dzien):
+                odpowiedz = self.get({"date": dzien})
+                self.assertEqual(odpowiedz.status_code, 200)
+                self.assertContains(odpowiedz, "Podaj datę z lat 1900–2999.")
+                self.assertContains(odpowiedz, f'value="{dzien}"')
+                self.assertNotContains(odpowiedz, film.tytul)
+                self.assertNotContains(odpowiedz, "Brak filmów")
+                self.assertNotContains(odpowiedz, 'class="karta-filmu"')
+                self.assertTemplateNotUsed(odpowiedz, "repertoire/_karta_filmu.html")
+        for dzien in ("1900-01-01", "2999-12-31"):
+            with self.subTest(date=dzien):
+                odpowiedz = self.get({"date": dzien})
+                self.assertEqual(odpowiedz.status_code, 200)
+                self.assertNotContains(odpowiedz, "Podaj datę z lat 1900–2999.")
+                self.assertNotContains(odpowiedz, "Podaj datę w formacie RRRR-MM-DD.")
+                self.assertContains(odpowiedz, "Brak filmów spełniających wybrane kryteria.")
+                self.assertContains(odpowiedz, f'value="{dzien}"')
+
     def test_stala_liczba_zapytan_dla_jednego_i_dwunastu_filmow(self):
         gatunki = list(Gatunek.objects.filter(nazwa__in=["Akcja", "Dramat"]))
         self.assertEqual(len(gatunki), 2)

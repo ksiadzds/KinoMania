@@ -1,3 +1,5 @@
+from datetime import date
+
 from django import forms
 from django.core.exceptions import ValidationError
 
@@ -11,7 +13,17 @@ KOMUNIKAT_MIN_MAX = "Minimalny czas nie może być większy od maksymalnego."
 KOMUNIKAT_GATUNKU = "Podaj dodatnie ID gatunku."
 KOMUNIKAT_JEDNEGO_GATUNKU = "Wybierz jeden gatunek."
 KOMUNIKAT_DATY = "Podaj datę w formacie RRRR-MM-DD."
+KOMUNIKAT_ZAKRESU_DATY = "Podaj datę z lat 1900–2999."
 KOMUNIKAT_DOSTEPNOSCI = "Dozwolona wartość to true albo false."
+
+# Następna północ po 9999-12-31 nie mieści się w date.max.
+NAJWCZESNIEJSZA_DATA = date(1900, 1, 1)
+NAJPOZNIEJSZA_DATA = date(2999, 12, 31)
+
+
+def waliduj_zakres_daty(wartosc):
+    if wartosc < NAJWCZESNIEJSZA_DATA or wartosc > NAJPOZNIEJSZA_DATA:
+        raise ValidationError(KOMUNIKAT_ZAKRESU_DATY)
 
 
 class FiltrDostepnosci(forms.CharField):
@@ -34,6 +46,7 @@ class RepertuarFiltrForm(forms.Form):
         label="Data",
         input_formats=["%Y-%m-%d"],
         widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+        validators=[waliduj_zakres_daty],
         error_messages={"invalid": KOMUNIKAT_DATY},
     )
     search = forms.CharField(
