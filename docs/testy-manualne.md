@@ -53,6 +53,7 @@ Do testów B4 i P2 potrzebne jest drugie konto widza. Załóż je w P2 (np. `tes
 ### P5. Szczegóły filmu
 - **Kroki:** 1. Z karty repertuaru kliknij tytuł filmu (`/filmy/<id>/`). 2. Powtórz dla filmu bez plakatu.
 - **Oczekiwane:** Tytuł, opis, data premiery, czas trwania, gatunki, obsada i reżyserzy ze zdjęciami (lub grafiką zastępczą), opcjonalnie „Obejrzyj zwiastun”. Sekcja „Najbliższe seanse”: data i godzina, sala, cena (`24,99 zł` lub `Free`). Przy seansie z wolnymi miejscami odnośnik „Zarezerwuj”, przy pełnym napis „Brak wolnych miejsc” bez odnośnika. Film bez plakatu pokazuje wspólną grafikę zastępczą.
+- **Jak odróżnić:** plakaty seedera to jednobarwne prostokąty z ramką, w innym kolorze dla każdego filmu (adres `/media/plakaty/seed-film-NN.*`). Grafika zastępcza jest jedna dla wszystkich (adres `/static/catalog/grafika-zastepcza.png`). Plakatu nie ma co trzeci film seedera: `seed-film-02`, `05`, `08`, `11`, `14`, `17`. Adres sprawdzisz przez „Otwórz obraz w nowej karcie”.
 - ☐ OK ☐ Błąd
 
 ### P6. Rezerwacja miejsc
