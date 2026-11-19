@@ -578,8 +578,53 @@ Gość otwierający stronę filmu generuje pięć zapytań zarówno przy jednym,
 
 ## K11 — HTML-owy repertuar
 
-**Status:** czeka na realizację  
-**Data:** -
+**Status:** zrealizowany, czeka na akceptację
+**Data:** 2026-11-19
+
+### Zmiany i pliki
+
+- `repertoire/urls.py` i `config/urls.py` udostępniają `/repertuar/` pod nazwą `repertoire:repertuar`. `repertoire/views.py` bierze jedno `now()` na żądanie i renderuje stronę.
+- `repertoire/forms.py` czyta filtry GET. Pusta wartość oznacza brak filtra. Błędna wartość zostaje błędem pola i nie uruchamia listy. `repertoire/repertuar.py` stosuje już sprawdzone filtry: wyklucza archiwum, dobiera przyszłe seanse albo dobę `Europe/Warsaw`, liczy zajętość przez `wyrazenie_zajetych_miejsc()` i grupuje karty po filmie.
+- `repertoire/templates/repertoire/repertuar.html`, `_karta_filmu.html` i `_paginacja.html` pokazują formularz, jedną kartę na film, sale, czas warszawski i strony po 12 kart. Formularz jest typu GET i nie zawiera tokena CSRF. Nie ma ceny ani akcji rezerwacji.
+- `templates/base.html` i `catalog/templates/catalog/strona_glowna.html` prowadzą do repertuaru tagiem `{% url %}`. W `base.html` doszło kilka reguł układu kart i filtrów. `accounts/test_urls.py` dołącza tę samą trasę, żeby testy logowania mogły wyrenderować nawigację.
+- `repertoire/test_views.py` zawiera 17 testów strony. `catalog/test_views.py` sprawdza odnośnik przez `reverse`.
+
+### Weryfikacja
+
+| Polecenie | Wynik na Django 6.1.3 i PostgreSQL, baza `test_kinomania` |
+|---|---|
+| `python manage.py check` | 0 problemów |
+| `python manage.py makemigrations --check --dry-run` | Brak zmian |
+| `python manage.py test repertoire catalog accounts -v 2` | 175/175 w 41,341 s |
+| `python manage.py test -v 1` | 213/213 w 51,494 s |
+
+Do istniejących 196 testów doszło 17. `git diff --check` nie zgłosił błędów białych znaków.
+
+Na roboczej bazie `kinomania` `migrate --check` nie wykazało zaległych migracji. `seed_db` zaktualizował 19 filmów i konto demo oraz dopisał 9 seansów i 1 rezerwację. Serwer deweloperski pod `http://127.0.0.1:8000/`:
+
+- Gość: strona główna ma dwa odnośniki do `/repertuar/`. Repertuar zwraca 200, 12 kart na stronie 1 z 2 (42 seanse) i 4 karty na stronie 2 (12 seansów). Razem 16 filmów. Lista gatunków ma 13 pozycji i opcję „Wszystkie gatunki”.
+- Pusty wynik dla nieistniejącego tytułu i dla daty 1999-01-01. `genre=abc` zwraca 200 z błędem pola i bez listy. `page=99` zwraca 404. Gatunek Akcja z `available_only=true` zostawia 1 kartę i 3 seanse, a formularz zachowuje wybór.
+- Po zalogowaniu na `widz_demo` nawigacja pokazuje „Wyloguj”, a repertuar nadal ma 12 kart i stronę 1 z 2. Odnośnik ze strony filmu zwraca 200. Hasło konta demo wróciło do stanu nieużywalnego, tak jak po `seed_db`.
+
+Szerokości 360 i 1280 px nie były sprawdzane w przeglądarce. W tej sesji nie ma narzędzi przeglądarki.
+
+### Pokrycie materiałami kursu
+
+| Kategoria | Mechanizm i miejsce w kodzie | Odniesienie |
+|---|---|---|
+| A | Szablony repertuaru i formularz GET w `repertoire/templates/repertoire/` oraz `repertoire/forms.py`. | L20, s. 10–13 i L21, s. 8 |
+| A | Filtrowanie QuerySet i paginacja po 12 filmach w `repertoire/repertuar.py` i `repertoire/views.py`. | L20, s. 12–13 i L21, s. 3 |
+| B | `prefetch_related` i `Prefetch` gatunków oraz pasujących seansów z zajętością w `repertoire/repertuar.py`. | L18, s. 14–15 |
+| B | Dobowa granica i prezentacja godziny w `Europe/Warsaw` w `repertoire/repertuar.py` i `_karta_filmu.html`. | Projekt L28, s. 10 |
+| C | `django.test.TestCase` w `repertoire/test_views.py`. | Brak przykładu w lekcjach 1–34 |
+| C | Kilka reguł CSS w `templates/base.html` i `aria-label` paginacji. | Responsywność i dostępność: brak pokrycia w lekcjach 1–34 |
+| D | Porównanie liczby zapytań dla 1 i 12 filmów przez `CaptureQueriesContext`. | Wskazane wpisy mapy nie dokumentują tej asercji. |
+
+### Baza wiedzy
+
+- **L20 — Django - Widoki, Modele i Szablony, s. 10–13 oraz L21, s. 3 i 8.** Kotwica „Szablony i formularze Django, `{% csrf_token %}`, filtrowanie QuerySet i paginacja.” Szablon repertuaru rozszerza bazę, formularz GET przekazuje filtry, a `Paginator` dzieli karty filmów. Logika zapytania jest w `seanse_repertuaru` i `filmy_repertuaru`.
+- **L18, s. 14–15.** Kotwica „Problem N+1 i ładowanie powiązanych danych.” `Prefetch` ładuje gatunki i przefiltrowane seanse razem z adnotacją zajętości, więc liczba zapytań nie rośnie z liczbą kart.
+- **Projekt L28, s. 10.** Mapa: praca z datą i czasem jest kategorią A, a reguła strefy `Europe/Warsaw` jest rozszerzeniem B. Doba filtra jest liczona od lokalnej północy do następnej, a karta pokazuje godzinę w tej strefie.
 
 ---
 
