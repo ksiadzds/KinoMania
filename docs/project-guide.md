@@ -2,7 +2,7 @@
 
 Dokument dla osoby, która szybko poznaje projekt: co działa i jak to sprawdzić ręcznie oraz gdzie w kodzie to leży. Aktualizowany przy każdym zaakceptowanym przyroście. Wymagania produktu są w `.ai/KinoMania_PRD_MVP.md`, a historia przyrostów w [implementation-changelog.md](implementation-changelog.md).
 
-**Stan:** po akceptacji K16 (19 listopada 2026). Gotowe: konfiguracja, modele (katalog, seans, rezerwacja), Django Admin dla katalogu, seansów i rezerwacji, słownik gatunków, opcjonalne plakaty, usługa rezerwacji, formularz i potwierdzenie rezerwacji, strona „Moje rezerwacje”, publiczne API seansów (lista, szczegóły, OpenAPI i Swagger UI) oraz rejestracja, logowanie i wylogowanie. Gotowe są też numery sal 1–3 z kontrolą kolizji, archiwizacja filmów i kwoty w złotych w Adminie. K10 dostarcza stronę główną i szczegóły filmu. K07 dostarcza komendę `seed_db` z Fakerem. K11 dostarcza stronę repertuaru. K13 dostarcza formularz rezerwacji i potwierdzenie. K14 dostarcza listę własnych rezerwacji. K15 dostarcza `GET /api/v1/screenings/`. K16 dostarcza `GET /api/v1/screenings/{id}/`, `/api/schema/` i `/api/docs/`. Jeszcze brak: reset seedera (K08). Zobacz [graf zależności](implementation-dependencies.md).
+**Stan:** po akceptacji K08 (19 listopada 2026). Gotowe: konfiguracja, modele (katalog, seans, rezerwacja), Django Admin dla katalogu, seansów i rezerwacji, słownik gatunków, opcjonalne plakaty, usługa rezerwacji, formularz i potwierdzenie rezerwacji, strona „Moje rezerwacje”, publiczne API seansów (lista, szczegóły, OpenAPI i Swagger UI) oraz rejestracja, logowanie i wylogowanie. Gotowe są też numery sal 1–3 z kontrolą kolizji, archiwizacja filmów i kwoty w złotych w Adminie. K10 dostarcza stronę główną i szczegóły filmu. K07 dostarcza komendę `seed_db` z Fakerem. K08 dostarcza `python manage.py seed_db --reset --yes`. K11 dostarcza stronę repertuaru. K13 dostarcza formularz rezerwacji i potwierdzenie. K14 dostarcza listę własnych rezerwacji. K15 dostarcza `GET /api/v1/screenings/`. K16 dostarcza `GET /api/v1/screenings/{id}/`, `/api/schema/` i `/api/docs/`. Zobacz [graf zależności](implementation-dependencies.md).
 
 ## 1. Uruchomienie
 
@@ -25,6 +25,7 @@ Strony kina są publiczne. Do przygotowania danych filmu lub seansu służy Djan
 | Archiwum (K06B) | W formularzu filmu zaznacz „czy archiwum”. Film z trwającym lub przyszłym seansem odrzuca archiwizację. |
 | Kwoty (K06B) | Cenę seansu wpisujesz w złotych (np. `24,99`, także `0,00`); listy Admina pokazują `24,99 zł` albo `Free`, także kwotę rezerwacji. |
 | Dane testowe (K07) | Po `migrate` uruchom `python manage.py seed_db`. Komenda tworzy 19 filmów (w tym 3 archiwalne z zakończonymi pokazami), 36 aktorów, 10 reżyserów, seanse na 5 dni w salach 1–3 i rezerwacje demonstracyjne konta `widz_demo`. Drugie uruchomienie niczego nie duplikuje, a rekordy dodane ręcznie w Adminie zostają. |
+| Reset danych (K08) | Na osobnej, pustej bazie, nie na bazie roboczej. Ustaw na przykład `DB_NAME=kinomania_reset`, uruchom `migrate`, a potem `python manage.py seed_db`. W Adminie dodaj film ręcznie. Uruchom `python manage.py seed_db --reset --yes`. Ręczny film znika. Konta i 13 gatunków zostają, a wynik podaje nazwę bazy. Samo `python manage.py seed_db --reset` odmawia i nic nie usuwa. |
 | Rezerwacje | Lista rezerwacji z filtrami. Rezerwację można obejrzeć i anulować w całości przyciskiem „Anuluj”. Nie da się jej dodać, edytować ani usunąć. Listy Film, Aktor, Reżyser, Seans i Rezerwacja pokazują po 10 pozycji na stronie. |
 | Rejestracja i logowanie (K09) | `/konto/rejestracja/` tworzy konto (nazwa użytkownika i dwa hasła, bez e-maila) i przekierowuje do `/konto/logowanie/` z komunikatem. Po zalogowaniu nawigacja pokazuje przycisk „Wyloguj” (POST z CSRF). Adres `/konto/wylogowanie/` otwarty z przeglądarki (GET) zwraca 405. Po zalogowaniu trafiasz na stronę główną albo pod bezpieczny adres z parametru `next`. |
 | Usługa rezerwacji (K12) | Zapis miejsc robi `zarezerwuj` w `reservations/uslugi.py`. Stronę formularza dostarcza K13. W `python manage.py shell`: `from reservations.uslugi import zarezerwuj`, potem `zarezerwuj(uzytkownik, seans.pk, 2)`. Wynik to nowa rezerwacja ze statusem `potwierdzona` albo `ValidationError` z kodem (np. `brak_miejsc`, `seans_rozpoczety`). |
@@ -40,7 +41,7 @@ Aplikacje Django (nazwy domenowe po polsku, kod ogólny po angielsku):
 | Katalog | Odpowiada za | Kluczowe pliki |
 |---|---|---|
 | `config/` | Ustawienia projektu, adresy URL, baza z `.env`, media | `settings.py` (DRF i `drf-spectacular`), `urls.py` (trasy `/api/schema/` i `/api/docs/`) |
-| `catalog/` | Katalog: `Film`, `Aktor`, `Rezyser`, `Gatunek`; walidacja obrazów, grafika zastępcza, strona główna i szczegóły filmu | `views.py`, `urls.py`, `templates/catalog/`, `models.py`, `admin.py` (inline'y obsady, reżyserów i gatunków), `validators.py`, `static/catalog/grafika-zastepcza.png`, `seed.py` (zestaw danych testowych z Fakera) i `management/commands/seed_db.py` (komenda) |
+| `catalog/` | Katalog: `Film`, `Aktor`, `Rezyser`, `Gatunek`; walidacja obrazów, grafika zastępcza, strona główna i szczegóły filmu | `views.py`, `urls.py`, `templates/catalog/`, `models.py`, `admin.py` (inline'y obsady, reżyserów i gatunków), `validators.py`, `static/catalog/grafika-zastepcza.png`, `seed.py` (zestaw danych testowych z Fakera; reset: `usun_dane_domenowe`, `zresetuj_baze`) i `management/commands/seed_db.py` (komenda, flagi `--reset` i `--yes`) |
 | `repertoire/` | `Seans`, wyliczanie zajętości miejsc, publiczny repertuar HTML oraz lista i szczegóły seansów API | `models.py` (`Seans.czas_zakonczenia` wylicza koniec z czasu trwania filmu), `admin.py` (`SeansAdminForm.clean` pilnuje pojemności i wywołuje kontrolę harmonogramu), `harmonogram.py` (blokada `pg_advisory_xact_lock`, kolizje w salach, reguły archiwum, `zapisz_seans_w_harmonogramie` dla zapisów spoza Admina), `kwoty.py` (złote ↔ grosze, format `24,99 zł` / `Free`), `zajetosc.py`, `views.py`, `forms.py`, `repertuar.py` (zapytanie kart i `seans_publiczny`), `urls.py`, `templates/repertoire/`, `api_urls.py` (trasy `/api/v1/screenings/` i `/api/v1/screenings/<id>/`), `api_views.py` (lista, szczegóły i paginacja), `api_schema.py` (opisy OpenAPI), `api_negocjacja.py`, `api_filtry.py`, `api_bledy.py`, `serializers.py` |
 | `accounts/` | Strony kont: rejestracja (`views.register`), logowanie i wylogowanie (wbudowane `LoginView` i `LogoutView`), lista własnych rezerwacji (`views.moje_rezerwacje` pod `/konto/rezerwacje/`) | `views.py`, `urls.py` (prefiks `/konto/`), `templates/accounts/` (w tym `moje_rezerwacje.html`), testy w `tests.py`, `test_urls.py` i `test_rezerwacje.py` |
 | `templates/` | Wspólny `base.html`: nawigacja zależna od `user.is_authenticated`, komunikaty Django Messages, krótki CSS | `base.html` |
@@ -75,7 +76,7 @@ Widok formularza w `reservations/views.py` po poprawnej liczbie miejsc woła wy�
 | Plik | Co sprawdza |
 |---|---|
 | `catalog/test_views.py` | Strona główna, film, media i puste sekcje, role, seanse z salą i ceną oraz stała liczba zapytań |
-| `catalog/test_seed.py` | Generator danych `seed_db`: idempotencja, progi paginacji, sale, archiwum i plakaty |
+| `catalog/test_seed.py` | Generator danych `seed_db`: idempotencja, progi paginacji, sale, archiwum, plakaty i tryb resetu `--reset --yes` |
 | `catalog/tests.py` | Modele katalogu, słownik gatunków, walidacja obrazów, Admin katalogu |
 | `accounts/tests.py`, `accounts/test_urls.py` | Rejestracja i błędy formularza, logowanie trzech ról, ogólny błąd logowania, bezpieczne `next`, CSRF, wylogowanie POST, nawigacja |
 | `accounts/test_rezerwacje.py` | Lista własnych rezerwacji: gość i `next`, izolacja cudzych rekordów, oba statusy, film archiwalny, kolejność, kwota, 405 i brak anulowania |
@@ -88,8 +89,8 @@ Widok formularza w `reservations/views.py` po poprawnej liczbie miejsc woła wy�
 | `reservations/test_admin_stronicowanie.py` | Listy Admina filmu, aktora, reżysera, seansu i rezerwacji po 10 pozycji |
 | `reservations/test_views.py` | Formularz i potwierdzenie: gość i `next`, CSRF, role, seans pełny i rozpoczęty oraz odnośnik „Zarezerwuj” na stronie filmu |
 
-Po K16 zestaw liczy 307 testów na PostgreSQL 17.11 (280 na `main` po K15 oraz 27 nowych: 1 w `repertoire/test_api.py`, 17 w `repertoire/test_api_szczegoly.py` i 9 w `repertoire/test_openapi.py`).
+Po K08 zestaw liczy 319 testów na PostgreSQL 17.11 (307 na `main` po K16 oraz 12 nowych w `catalog/test_seed.py`).
 
 ## 7. Co dalej
 
-Kolejność i gotowość przyrostów: [implementation-dependencies.md](implementation-dependencies.md). Gotowe do startu jest K08 (reset danych). K16 jest ukończone i zaakceptowane.
+Kolejność i gotowość przyrostów: [implementation-dependencies.md](implementation-dependencies.md). Gotowe do startu jest K17 (odbiór MVP). K08 jest ukończone i zaakceptowane.

@@ -1,7 +1,7 @@
 # KinoMania — changelog pokrycia materiałami kursu
 
-**Postęp:** 18/20 przyrostów ukończonych — **90%**
-`██████████████████░░` 90%
+**Postęp:** 19/20 przyrostów ukończonych — **95%**
+`███████████████████░` 95%
 
 **Legenda pokrycia**
 
@@ -479,8 +479,47 @@ Etap A zaakceptowano wcześniej (commit d860e8c). Etapy B–D (harmonogram, arch
 
 ## K08 — Tryb resetu seedera
 
-**Status:** czeka na realizację  
-**Data:** -
+**Status:** zaakceptowany
+**Data:** 2026-11-19
+
+### Zmiany i pliki
+
+- `catalog/seed.py` — `usun_dane_domenowe()` usuwa w kolejności rezerwacje, seanse, filmy, aktorów i reżyserów. Liczy rekordy przed `delete()`. `zresetuj_baze()` obejmuje blokadę harmonogramu, sprawdzenie słownika gatunków, usunięcie i `wypelnij_baze()` jedną transakcją `transaction.atomic()`. Brak gatunków podnosi `BladSeedera` przed usunięciem. `Statystyki.podsumowanie()` dopisuje wiersz „Usunięto” tylko przy resecie.
+- `catalog/management/commands/seed_db.py` — flagi `--reset` i `--yes`. Samo `--reset` albo samo `--yes` kończy się `CommandError` i nic nie kasuje. Po resecie wynik podaje nazwę bazy. Zwykłe `seed_db` woła dalej tylko `wypelnij_baze()`.
+- `catalog/test_seed.py` — klasa `SeedDbResetTests` i `SeedDbResetTransakcjaTests` (`TransactionTestCase`; słownik gatunków tworzony w `setUp`, bez `serialized_rollback`). Istniejące testy K07 bez zmian zachowania.
+- Modele, migracje, repertuar, rezerwacje, konta, szablony i zależności bez zmian. Pliki w `MEDIA_ROOT` nie są kasowane. Sekwencje identyfikatorów nie są zerowane. Nie ma straży `DEBUG`.
+
+### Weryfikacja
+
+Wyniki na Django 6.1.3 i PostgreSQL, branch `feat/K08-seed-reset`. Baza testowa `test_kinomania`. `runserver` i `seed_db` na bazie roboczej nie były uruchamiane.
+
+| Polecenie | Wynik |
+|---|---|
+| `python manage.py test catalog.test_seed -v 1` | 24/24 OK w 14,393 s |
+| `python manage.py check` | 0 problemów |
+| `python manage.py makemigrations --check --dry-run` | Brak zmian |
+| `python manage.py test -v 1` | 319/319 OK w 72,685 s |
+
+Do 307 testów z `main` po K16 doszło 12 w `catalog/test_seed.py`. `git diff --check` nie zgłosił błędów białych znaków.
+
+Skrajne przypadki są w testach: reset pustej bazy, film archiwalny z seansem w przeszłości i w przyszłości, dwa resety z rzędu, brak słownika, błąd w trakcie odtwarzania, rezerwacje kilku użytkowników (w tym anulowana) na jednym seansie oraz film ze wszystkimi gatunkami, czterema aktorami i trzema reżyserami.
+
+### Pokrycie materiałami kursu
+
+| Kategoria | Mechanizm i miejsce w kodzie | Odniesienie |
+|---|---|---|
+| A | Komenda dziedzicząca po `BaseCommand` z argumentami `--reset` i `--yes` w `catalog/management/commands/seed_db.py`. | L22, s. 6–7 |
+| A | `count()` i `delete()` w `usun_dane_domenowe()` w `catalog/seed.py`. | L19, s. 6 i 10; L20, s. 7 i 15; L22, s. 2–3 |
+| A | `transaction.atomic()` w `zresetuj_baze()` w `catalog/seed.py`. Ta sama transakcja bierze istniejącą blokadę harmonogramu. | L18, s. 21–24; `transaction.atomic` w L29, s. 13 |
+| A | Testy komendy resetu w `catalog/test_seed.py`. | Wymaganie wspólne L28, s. 8; przypomnienie L28, s. 15 |
+| C | `django.test.TestCase` i `TransactionTestCase` w `catalog/test_seed.py`. | Brak potwierdzonego przykładu w lekcjach 1–34 |
+| D | Wypisanie `connection.settings_dict["NAME"]` po resecie w `catalog/management/commands/seed_db.py`. | Mapa nie opisuje wypisywania nazwy bazy. |
+
+### Baza wiedzy
+
+- **L22 — Zaawansowana Praca z Bazą Danych w Django, s. 6–7.** Kotwica „Faker i własna komenda Django dziedzicząca po `BaseCommand`”. `seed_db` dostaje flagi `--reset` i `--yes`, a odtworzenie zestawu nadal idzie przez generator K07.
+- **L19, s. 6 i 10; L20, s. 7 i 15; L22, s. 2–3.** Kotwica „Modele, migracje i `models.ForeignKey(...)`; relacje ORM.” Reset liczy i usuwa rekordy ORM w kolejności wymuszonej przez `PROTECT` na `Seans.film`.
+- **L18, s. 21–24; L29, s. 13.** Kotwica „Transakcje, blokowanie rekordu i `transaction.atomic`.” Usunięcie i odtworzenie zestawu są w jednej transakcji, więc błąd odtwarzania przywraca ręcznie dodane rekordy.
 
 ---
 
