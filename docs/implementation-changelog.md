@@ -807,16 +807,17 @@ Szablony, formularz GET, filtrowanie QuerySet i paginacja mają kategorię A. Sz
 
 **Data akceptacji:** 2026-11-19
 **Wersja:** `v0.17.0`
+**Tag:** `v0.17.0` wskazuje `227ed0c`, commit scalenia PR #23 do `main`.
 **Branch:** `feat/K15-screenings-list-api`
 **Status:** ukończony i zaakceptowany
-**Implementacja:** `2d95c9b`, `4ba2162`, `80ae43e` i `3579987` na branchu `feat/K15-screenings-list-api`.
+**Implementacja:** `2d95c9b`, `4ba2162` i `80ae43e` oraz dokumentacja `3579987`, `c84de78` i `0a33557` w [PR #23](https://github.com/ksiadzds/KinoMania/pull/23).
 
 ### Co działa
 
 - Publiczny odczyt `GET /api/v1/screenings/` (`api_v1:screenings`) nie wymaga logowania. Szczegółów seansu, OpenAPI i Swagger UI nie ma. Django REST Framework jest w wersji 3.18.3.
 - Lista ma 20 seansów na stronę oraz pola `count`, `next`, `previous` i `results`. Filtry to `date`, `search`, `genre`, `available_only`, `min_duration_minutes`, `max_duration_minutes` i `page`. Aktywne filtry łączą się przez `AND`, a linki stron je zachowują. Bez daty lista pokazuje przyszłe seanse. Archiwum jest wykluczone przed count, filtrami i paginacją.
 - Element ma `room_number` (1, 2 lub 3), `price_in_grosze` jako liczbę całkowitą (także 0) i `movie.genres` jako obiekty `{id, name}`. Brak plakatu daje bezwzględny `poster_url` grafiki zastępczej. Czasy są w `Europe/Warsaw`.
-- Błędy mają JSON `{"error": {"code", "message", "details"?}}`. Złe parametry, powtórzony znany parametr, NUL w `search`, data spoza lat 1900–2999, strona poza zakresem i więcej niż 1000 parametrów (`TooManyFieldsSent`) dają `400` `invalid_query`. Nieznane parametry są ignorowane. Brak zasobu daje `404` `not_found`. Metody inne niż GET, także HEAD i OPTIONS, dają `405` `method_not_allowed`. Nieoczekiwany wyjątek daje `500` `internal_error` bez treści wyjątku i bez śladu stosu. Nagłówek `Accept` i parametr `format` są ignorowane.
+- Błędy mają JSON `{"error": {"code", "message", "details"?}}`. Złe parametry, powtórzony znany parametr, NUL w `search`, data spoza lat 1900–2999, strona poza zakresem i więcej niż 1000 parametrów (`TooManyFieldsSent`) dają `400` `invalid_query`. Nieznane parametry są ignorowane. Obsługa `404` `not_found` jest gotowa, ale żadna trasa K15 jej nie wywołuje. Realne `404` pojawia się od K16. Metody inne niż GET, także HEAD i OPTIONS, dają `405` `method_not_allowed`. Nieoczekiwany wyjątek daje `500` `internal_error` bez treści wyjątku i bez śladu stosu. Nagłówek `Accept` i parametr `format` są ignorowane.
 - Negocjacja treści jest w `repertoire/api_negocjacja.py`, więc import `rest_framework.views` albo `rest_framework.generics` przed widokami nie zrywa konfiguracji. Znany `OverflowError` dla seansu w ostatniej godzinie roku 9999 UTC nie był naprawiany.
 
 ### Pliki i weryfikacja
@@ -827,4 +828,28 @@ Szablony, formularz GET, filtrowanie QuerySet i paginacja mają kategorię A. Sz
 ### Pokrycie kursu
 
 Django REST Framework, serializery i parametry zapytania mają kategorię A. `select_related` i `Prefetch` oraz czasy w `Europe/Warsaw` mają kategorię B. Szczegóły zawiera [wpis K15](course-coverage-changelog.md#k15--api--konfiguracja-i-lista).
+
+## K16 — API — szczegóły i dokumentacja
+
+**Data akceptacji:** 2026-11-19
+**Wersja:** `v0.18.0`
+**Branch:** `feat/K16-screening-detail-openapi`
+**Status:** ukończony i zaakceptowany
+**Implementacja:** `ff01b44` i `fdbe498` na branchu `feat/K16-screening-detail-openapi`.
+
+### Co działa
+
+- Publiczny odczyt `GET /api/v1/screenings/{id}/` (`api_v1:screening-detail`) nie wymaga logowania. Zwraca te same pola seansu co element listy. `movie` dokłada `description`, `release_date`, `actors`, `directors` i `trailer_url`. Pusty zwiastun daje `null`. Lista nadal ma w `movie` tylko cztery pola z K15.
+- Identyfikator w adresie jest tekstem. Poprawna wartość to dodatnia liczba bez zer wiodących. Inna postać, nieistniejący seans i seans filmu archiwalnego dają JSON-owe `404` `not_found`. Wartość większa niż maksimum `BigAutoField` nie trafia do bazy. Seans rozpoczęty lub przeszły filmu spoza archiwum daje `200` i `bookable=false`. Parametry zapytania w szczegółach są ignorowane.
+- Pole `details` występuje wyłącznie w błędzie `invalid_query`, zawsze jako słownik. `404`, `405` i `500` go nie mają. `TooManyFieldsSent` zostaje `400` `invalid_query` z `details: {}`.
+- `/api/schema/` zwraca schemat OpenAPI, domyślnie YAML, a przy `Accept: application/vnd.oai.openapi+json` JSON. `/api/docs/` to Swagger UI i ładuje zasoby z CDN. Nieobsługiwany `Accept` na tych dwóch widokach daje `406`, bez wpisu `logger.exception`. Lista i szczegóły nadal ignorują `Accept` i zwracają JSON. `drf-spectacular` jest w wersji 0.30.0. Wydanie nie deklaruje Django 6.1 ani DRF 3.18. Na tym projekcie testy i walidacja schematu przeszły.
+
+### Pliki i weryfikacja
+
+- Implementacja: `requirements.txt`, `config/settings.py`, `config/urls.py`, `repertoire/api_urls.py`, `repertoire/api_views.py`, `repertoire/api_schema.py`, `repertoire/serializers.py`, `repertoire/repertuar.py`, `repertoire/api_bledy.py`, `repertoire/api_filtry.py`. Testy: `repertoire/test_api.py` (25), `repertoire/test_api_szczegoly.py` (17) i `repertoire/test_openapi.py` (9). Modele, migracje, `forms.py`, widoki HTML, Admin i seeder bez zmian.
+- Przy odbiorze na PostgreSQL 17.11 pełny zestaw przeszedł 307/307 w 67,417 s (280 na `main` po K15 oraz 27 nowych). Testy celowane `repertoire.test_api`, `repertoire.test_api_szczegoly` i `repertoire.test_openapi` przeszły 51/51 w 1,462 s, także z `--reverse`, `--shuffle=3` i `--shuffle=4`. Samotny test prywatności przeszedł. Check, kontrola migracji i `spectacular --validate --fail-on-warn` nie wykazały problemów. `runserver` i `seed_db` nie były uruchamiane. Baza `kinomania` nie była migrowana.
+
+### Pokrycie kursu
+
+OpenAPI, Swagger UI i `drf-spectacular` oraz widok i serializery szczegółów mają kategorię A. `select_related` i `Prefetch` mają kategorię B. Szczegóły zawiera [wpis K16](course-coverage-changelog.md#k16--api--szczegóły-i-dokumentacja).
 

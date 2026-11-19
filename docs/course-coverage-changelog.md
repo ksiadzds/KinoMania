@@ -1,7 +1,7 @@
 # KinoMania — changelog pokrycia materiałami kursu
 
-**Postęp:** 17/20 przyrostów ukończonych — **85%**
-`█████████████████░░░` 85%
+**Postęp:** 18/20 przyrostów ukończonych — **90%**
+`██████████████████░░` 90%
 
 **Legenda pokrycia**
 
@@ -805,7 +805,7 @@ Skrajne dane nie dają 500: puste i powtórzone parametry, NUL w `search`, ciąg
 | B | `select_related("film")` i `Prefetch("film__gatunki")` w `repertoire/api_views.py`. | L18, s. 14–15 |
 | B | `starts_at` i `ends_at` w strefie `Europe/Warsaw` w `repertoire/serializers.py`. Dzień filtra `date` liczy istniejące `seanse_repertuaru`. | Projekt L28, s. 10 |
 | C | `django.test.TestCase` i `rest_framework.test.APIClient` w `repertoire/test_api.py`. | Brak przykładu w lekcjach 1–34 |
-| D | `logging.exception` w `repertoire/api_bledy.py`. | Mapa nie opisuje logowania wyjątków API. |
+| D | `logger.exception` w `repertoire/api_bledy.py`. | Mapa nie opisuje logowania wyjątków API. |
 
 ### Baza wiedzy
 
@@ -817,7 +817,7 @@ Skrajne dane nie dają 500: puste i powtórzone parametry, NUL w `search`, ciąg
 
 ## K16 — API — szczegóły i dokumentacja
 
-**Status:** zrealizowany, czeka na akceptację
+**Status:** zaakceptowany
 **Data:** 2026-11-19
 
 ### Zmiany i pliki
@@ -830,7 +830,7 @@ Skrajne dane nie dają 500: puste i powtórzone parametry, NUL w `search`, ciąg
 - `repertoire/serializers.py` dokłada serializery szczegółów dziedziczące z listy. Pusty zwiastun daje `null`.
 - `repertoire/api_schema.py` trzyma opisy OpenAPI, błędy, kopertę paginacji i przykłady. Hak zamienia `{seans_id}` na `{id}`.
 - `repertoire/repertuar.py` wydziela `filmy_spoza_archiwum()`, `seanse_z_zajetoscia()` i `seans_publiczny()`.
-- `repertoire/api_bledy.py` zostawia pole `details` tylko przy `invalid_query`.
+- `repertoire/api_bledy.py` zostawia pole `details` tylko przy `invalid_query`. `NotAcceptable` na widokach dokumentacji zwraca `406` bez `logger.exception`.
 - `repertoire/api_filtry.py` bierze wspólne komunikaty i granice dat z `repertoire.forms`.
 - Testy: `repertoire/test_api.py`, `repertoire/test_api_szczegoly.py`, `repertoire/test_openapi.py`.
 - Modele, migracje, `forms.py`, widoki HTML, Admin i seeder bez zmian.
@@ -841,14 +841,14 @@ Wyniki na Django 6.1.3, Django REST Framework 3.18.3, `drf-spectacular` 0.30.0 i
 
 | Polecenie | Wynik |
 |---|---|
-| `python manage.py test repertoire.test_api repertoire.test_api_szczegoly repertoire.test_openapi -v 1` | 50/50 OK w 1,304 s |
+| `python manage.py test repertoire.test_api repertoire.test_api_szczegoly repertoire.test_openapi -v 1` | 51/51 OK w 1,462 s |
 | `pip check` | Brak uszkodzonych wymagań |
 | `python manage.py check` | 0 problemów |
 | `python manage.py makemigrations --check --dry-run` | Brak zmian |
 | `python manage.py spectacular --file /tmp/kinomania-schema.yml --validate --fail-on-warn` | Bez ostrzeżeń |
-| `python manage.py test -v 1` | 306/306 OK w 65,337 s |
+| `python manage.py test -v 1` | 307/307 OK w 67,417 s |
 
-Do 280 testów z `main` po K15 doszło 26: jeden w `repertoire/test_api.py`, 17 w `repertoire/test_api_szczegoly.py` i 8 w `repertoire/test_openapi.py`. Plik schematu jest poza repozytorium. Serwer deweloperski i `seed_db` nie były uruchamiane.
+Do 280 testów z `main` po K15 doszło 27: jeden w `repertoire/test_api.py`, 17 w `repertoire/test_api_szczegoly.py` i 9 w `repertoire/test_openapi.py`. Po poprawce przeglądu te same testy celowane przeszły także z `--reverse`, `--shuffle=3` i `--shuffle=4`, a test prywatności przeszedł uruchomiony samotnie. Plik schematu jest poza repozytorium. Serwer deweloperski i `seed_db` nie były uruchamiane.
 
 Skrajne dane nie dają 500: niepoprawny i zbyt długi identyfikator, maksimum `BigAutoField`, seans w chwili `teraz`, seans rozpoczęty i sprzed miesiąca, nadrezerwowanie, film bez gatunków, aktorów i reżyserów, wszystkie metody HTTP oraz schemat i Swagger dla gościa i zalogowanego. Znany `OverflowError` dla seansu w ostatniej godzinie roku 9999 nie wystąpił w tych testach i nie był naprawiany.
 
