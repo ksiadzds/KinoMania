@@ -761,6 +761,26 @@ class ListaSeansowApiTests(TestCase):
         )
         self.assertEqual(wynik.returncode, 0, wynik.stderr)
 
+    def test_zbyt_wiele_parametrow_zapytania_daje_400(self):
+        klient = APIClient()
+        klient.raise_request_exception = False
+        with self.assertNoLogs("repertoire.api_bledy", level="ERROR"):
+            granica = self.get({f"x{numer}": "1" for numer in range(1000)}, klient=klient)
+            self.assertEqual(granica.status_code, 200)
+
+            for parametry in (
+                {f"x{numer}": "1" for numer in range(1001)},
+                {"genre": ["1"] * 1001},
+            ):
+                odpowiedz = self.get(parametry, klient=klient)
+                self.assertEqual(odpowiedz.status_code, 400)
+                self.assertTrue(odpowiedz["Content-Type"].startswith("application/json"))
+                dane = odpowiedz.json()
+                self.assertEqual(dane["error"]["code"], "invalid_query")
+                self.assertEqual(dane["error"]["message"], KOMUNIKAT_ZAPYTANIA)
+                self.assertEqual(dane["error"]["details"], {})
+                self.assertNotIn("Traceback", odpowiedz.content.decode())
+
     def test_negocjacja_zawsze_zwraca_json(self):
         self._seans(self._film("JSON"), self.teraz + timedelta(hours=1))
         for naglowek in ("text/html", "application/xml", "*/*"):
