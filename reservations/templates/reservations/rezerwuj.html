@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load tz %}
+
+{% block title %}Rezerwacja — {{ seans.film.tytul }} — KinoMania{% endblock %}
+
+{% block content %}
+  <h1>Rezerwacja</h1>
+  <p>Film: <a href="{% url 'catalog:film' seans.film.pk %}">{{ seans.film.tytul }}</a></p>
+  {% timezone "Europe/Warsaw" %}
+    <p>Termin: <time datetime="{{ seans.czas_rozpoczecia|date:'c' }}">{{ seans.czas_rozpoczecia|date:"d.m.Y, H:i" }}</time></p>
+  {% endtimezone %}
+  <p>{{ seans.get_numer_sali_display }}</p>
+  {% if komunikat_stanu %}<p>{{ komunikat_stanu }}</p>{% endif %}
+  {{ formularz.non_field_errors }}
+  {% if stan == "dostepny" %}
+    <p>Cena za miejsce: {{ cena }}</p>
+    <p>Dostępne miejsca: {{ dostepne }}</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="pole">
+        {{ formularz.ilosc_miejsc.label_tag }}
+        {{ formularz.ilosc_miejsc }}
+        {{ formularz.ilosc_miejsc.errors }}
+      </div>
+      <button type="submit">Zarezerwuj</button>
+    </form>
+  {% endif %}
+  <p><a href="{% url 'catalog:film' seans.film.pk %}">Wróć do filmu</a></p>
+{% endblock %}

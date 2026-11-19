@@ -143,10 +143,16 @@ class StronyKataloguTests(TestCase):
             "<span>Sala 2</span><span>24,99 zł</span><strong>Brak wolnych miejsc</strong></li>",
             odpowiedz.content.decode(),
         )
+        adres_wolnego = reverse("reservations:rezerwuj", args=[pozny.pk])
         self.assertInHTML(
             '<li><time datetime="2027-06-11T00:30:00+02:00">11.06.2027, 00:30</time>'
-            "<span>Sala 3</span><span>Free</span></li>",
+            "<span>Sala 3</span><span>Free</span>"
+            f'<a href="{adres_wolnego}" '
+            'aria-label="Zarezerwuj Noc nad morzem, 11.06.2027, 00:30">Zarezerwuj</a></li>',
             odpowiedz.content.decode(),
+        )
+        self.assertNotContains(
+            odpowiedz, reverse("reservations:rezerwuj", args=[wczesny.pk])
         )
         self.assertLess(
             odpowiedz.content.index(b"13:00</time>"),
@@ -154,14 +160,16 @@ class StronyKataloguTests(TestCase):
         )
         self.assertNotContains(odpowiedz, "Sala 1")
         self.assertNotContains(odpowiedz, "<form")
-        self.assertNotContains(odpowiedz, "rezerw")
         self.client.force_login(self.widz)
         with patch("catalog.views.now", return_value=teraz):
             zalogowany = self.szczegoly()
         self.assertContains(
             zalogowany, "<form", count=1
         )  # Formularz wylogowania w nawigacji.
-        self.assertNotContains(zalogowany, "rezerw")
+        self.assertContains(zalogowany, f'href="{adres_wolnego}"')
+        self.assertNotContains(
+            zalogowany, reverse("reservations:rezerwuj", args=[wczesny.pk])
+        )
 
     def test_archiwum_daje_404_niezaleznie_od_uprawnien(self):
         self.film.czy_archiwum = True
