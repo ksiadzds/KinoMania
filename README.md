@@ -104,11 +104,11 @@ Na stronie filmu przyszły seans z wolnymi miejscami ma odnośnik „Zarezerwuj�
 
 Zalogowany użytkownik otwiera „Moje rezerwacje” z nawigacji albo z potwierdzenia. Adres to `/konto/rezerwacje/`. Gość trafia na logowanie i po zalogowaniu wraca na tę listę. Widać tylko własne rezerwacje, także filmu zarchiwizowanego później. Strona nie anuluje rezerwacji.
 
+Otwórz [panel administracyjny Django](http://127.0.0.1:8000/admin/) i zaloguj się utworzonym kontem. Strony konta: [rejestracja](http://127.0.0.1:8000/konto/rejestracja/), [logowanie](http://127.0.0.1:8000/konto/logowanie/) i wylogowanie formularzem POST pod adresem `http://127.0.0.1:8000/konto/wylogowanie/`. Administrator z uprawnieniami katalogu oraz superuser dodają i zmieniają filmy, aktorów, reżyserów, plakaty filmowe i zdjęcia. Gatunki pochodzą ze stałego słownika i są tylko przypisywane filmowi; panel nie dodaje, nie edytuje ani nie usuwa pozycji słownika. Administrator z uprawnieniami seansu dodaje i zmienia seanse. Rezerwację można przeglądać i anulować; anulowany rekord zostaje w bazie. Przy kolejnych uruchomieniach aktywuj środowisko `.venv`, upewnij się, że PostgreSQL działa, i wykonaj `python manage.py runserver`.
+
 ### API listy seansów
 
 Publiczny odczyt nie wymaga logowania. Adres to `GET /api/v1/screenings/`. Parametry: `date` (dzień `YYYY-MM-DD` w czasie warszawskim, lata 1900–2999), `search` (fragment tytułu), `genre` (jedno ID gatunku), `available_only` (`true` albo `false`), `min_duration_minutes`, `max_duration_minutes` i `page`. Nieznane parametry są ignorowane. Powtórzony znany parametr, zła wartość, znak NUL w `search` i więcej niż 1000 parametrów dają `400` w JSON z kodem `invalid_query`. Nagłówek `Accept` jest ignorowany, a odpowiedź zostaje JSON. Metoda inna niż GET daje `405`. Szczegółów jednego seansu i dokumentacji OpenAPI jeszcze nie ma.
-
-Otwórz [panel administracyjny Django](http://127.0.0.1:8000/admin/) i zaloguj się utworzonym kontem. Strony konta: [rejestracja](http://127.0.0.1:8000/konto/rejestracja/), [logowanie](http://127.0.0.1:8000/konto/logowanie/) i wylogowanie formularzem POST pod adresem `http://127.0.0.1:8000/konto/wylogowanie/`. Administrator z uprawnieniami katalogu oraz superuser dodają i zmieniają filmy, aktorów, reżyserów, plakaty filmowe i zdjęcia. Gatunki pochodzą ze stałego słownika i są tylko przypisywane filmowi; panel nie dodaje, nie edytuje ani nie usuwa pozycji słownika. Administrator z uprawnieniami seansu dodaje i zmienia seanse. Rezerwację można przeglądać i anulować; anulowany rekord zostaje w bazie. Przy kolejnych uruchomieniach aktywuj środowisko `.venv`, upewnij się, że PostgreSQL działa, i wykonaj `python manage.py runserver`.
 
 ## Testy
 
