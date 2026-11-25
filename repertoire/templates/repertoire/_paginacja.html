@@ -1,9 +1,0 @@
-<nav class="paginacja" aria-label="Strony repertuaru">
-  {% if strona.has_previous %}
-    <a href="?{% if parametry_filtrow %}{{ parametry_filtrow }}&{% endif %}page={{ strona.previous_page_number }}">Poprzednia</a>
-  {% endif %}
-  <p>Strona {{ strona.number }} z {{ strona.paginator.num_pages }}</p>
-  {% if strona.has_next %}
-    <a href="?{% if parametry_filtrow %}{{ parametry_filtrow }}&{% endif %}page={{ strona.next_page_number }}">Następna</a>
-  {% endif %}
-</nav>

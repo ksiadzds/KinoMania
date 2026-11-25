@@ -1,9 +1,0 @@
-{% extends "base.html" %}
-
-{% block title %}Nie znaleziono strony — KinoMania{% endblock %}
-
-{% block content %}
-  <h1>Nie znaleziono strony</h1>
-  <p>Strona, której szukasz, nie istnieje albo nie jest już dostępna.</p>
-  <p><a href="{% url 'catalog:strona_glowna' %}">Strona główna</a> · <a href="{% url 'repertoire:repertuar' %}">Repertuar</a></p>
-{% endblock %}
