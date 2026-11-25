@@ -21,21 +21,31 @@ def zarezerwuj(uzytkownik, seans_id, ilosc_miejsc) -> Rezerwacja:
         raise ValidationError(
             "Zaloguj się, aby zarezerwować miejsca.", code="uzytkownik_niezalogowany"
         )
-    if isinstance(ilosc_miejsc, bool) or not isinstance(ilosc_miejsc, int) or ilosc_miejsc < 1:
-        raise ValidationError("Podaj liczbę miejsc większą od zera.", code="nieprawidlowa_liczba")
+    if (
+        isinstance(ilosc_miejsc, bool)
+        or not isinstance(ilosc_miejsc, int)
+        or ilosc_miejsc < 1
+    ):
+        raise ValidationError(
+            "Podaj liczbę miejsc większą od zera.", code="nieprawidlowa_liczba"
+        )
 
     # Odrzucenie minionego albo nieistniejącego seansu nie czeka na blokadę wiersza.
     try:
         seans = Seans.objects.get(pk=seans_id)
     except (Seans.DoesNotExist, ValueError, TypeError) as exc:
-        raise ValidationError("Ten seans nie istnieje.", code="seans_nie_istnieje") from exc
+        raise ValidationError(
+            "Ten seans nie istnieje.", code="seans_nie_istnieje"
+        ) from exc
     _odrzuc_rozpoczety(seans)
 
     with transaction.atomic():
         try:
             seans, zajete = seans_i_zajetosc_po_blokadzie(seans_id)
         except (Seans.DoesNotExist, ValueError, TypeError) as exc:
-            raise ValidationError("Ten seans nie istnieje.", code="seans_nie_istnieje") from exc
+            raise ValidationError(
+                "Ten seans nie istnieje.", code="seans_nie_istnieje"
+            ) from exc
 
         # Seans mógł się rozpocząć podczas oczekiwania na blokadę.
         _odrzuc_rozpoczety(seans)
@@ -59,5 +69,6 @@ def zarezerwuj(uzytkownik, seans_id, ilosc_miejsc) -> Rezerwacja:
 def _odrzuc_rozpoczety(seans):
     if seans.czas_rozpoczecia <= timezone.now():
         raise ValidationError(
-            "Ten seans już się rozpoczął. Rezerwacja nie jest możliwa.", code="seans_rozpoczety"
+            "Ten seans już się rozpoczął. Rezerwacja nie jest możliwa.",
+            code="seans_rozpoczety",
         )

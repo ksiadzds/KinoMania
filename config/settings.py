@@ -33,7 +33,6 @@ def _require_env(name):
 load_dotenv(BASE_DIR / ".env")
 
 SECRET_KEY = _require_env("SECRET_KEY")
-
 DEBUG = os.environ.get("DEBUG", "False").strip().lower() in {"1", "true", "yes"}
 ALLOWED_HOSTS = [
     host.strip()
