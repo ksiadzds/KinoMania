@@ -50,59 +50,11 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    #
-    # DRF
-    "rest_framework",
-    # Generowanie schematu OpenApi - /api/schema/ i /api/docs/
-    "drf_spectacular",
-    #
     "catalog.apps.CatalogConfig",
     "repertoire.apps.RepertoireConfig",
     "reservations.apps.ReservationsConfig",
     "accounts.apps.AccountsConfig",
 ]
-# [SWAGGER]
-REST_FRAMEWORK = {
-    # [API] Brak uwierzytelniania: API jest publiczne i tylko do odczytu (GET).
-    # Pusta lista wyłącza domyślną sesję i Basic Auth. Bez niej POST/PUT/PATCH/DELETE
-    # kończyłby się błędem CSRF (500) zamiast 405.
-    "DEFAULT_AUTHENTICATION_CLASSES": [],
-    # [API] Odpowiedzi tylko jako JSON, bez strony "Browsable API" z DRF.
-    "DEFAULT_RENDERER_CLASSES": [
-        "rest_framework.renderers.JSONRenderer",
-    ],
-    # [SWAGGER]
-    # schemat na bazie widoków i serializerów
-    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
-    # [API] Wyłącza parametr ?format=... (np. ?format=json); format wybiera tylko nagłówek.
-    "URL_FORMAT_OVERRIDE": None,
-    # [API] Własna obsługa błędów: jednolity format {"error": {"code", "message"}}
-    # dla 400/404/405/500 (repertoire/api_bledy.py).
-    "EXCEPTION_HANDLER": "repertoire.api_bledy.obsluz_wyjatek",
-}
-
-# [SWAGGER]
-SPECTACULAR_SETTINGS = {
-    # Nagłówek strony /api/docs/: tytuł, opis i wersja API.
-    "TITLE": "KinoMania API",
-    "DESCRIPTION": (
-        "Publiczne API KinoManii służy wyłącznie do odczytu listy seansów i szczegółów jednego seansu. "
-        "Błąd ma postać obiektu error z polami code i message; pole details występuje wyłącznie przy kodzie invalid_query."
-    ),
-    "VERSION": "1.0.0",
-    # Nie pokazuje samego endpointu /api/schema/ jako operacji w Swaggerze.
-    "SERVE_INCLUDE_SCHEMA": False,
-    # Domyślny opis wyborów dokleja angielską listę „kod - kod” do pola code.
-    "ENUM_GENERATE_CHOICE_DESCRIPTION": False,
-    # Funkcje przerabiające listę endpointów przed zbudowaniem schematu.
-    # Django nazywa parametr seans_id. Kontrakt OpenAPI wymaga {id}.
-    "PREPROCESSING_HOOKS": [
-        # z biblioteki: usuwa z dokumentacji warianty adresów z sufiksem formatu
-        "drf_spectacular.hooks.preprocess_exclude_path_format",
-        # nasza funkcja (api_schema.py): w schemacie seans_id -> id
-        "repertoire.api_schema.przygotuj_sciezki",
-    ],
-}
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

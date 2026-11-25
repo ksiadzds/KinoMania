@@ -1,14 +1,14 @@
+from datetime import timedelta
+
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils import timezone
-
-from repertoire.harmonogram import koniec_pokazu
 
 
 class Seans(models.Model):
     """Pokaz filmu w sali 1–3 o danej godzinie, z pojemnością i ceną w groszach.
 
-    Koniec pokazu jest liczony (czas_zakonczenia), kolizje sal pilnuje harmonogram.py.
+    Koniec pokazu jest liczony we właściwości czas_zakonczenia.
     """
 
     class Sala(models.IntegerChoices):
@@ -65,4 +65,4 @@ class Seans(models.Model):
 
     @property
     def czas_zakonczenia(self):
-        return koniec_pokazu(self.czas_rozpoczecia, self.film.czas_trwania_minut)
+        return self.czas_rozpoczecia + timedelta(minutes=self.film.czas_trwania_minut)
