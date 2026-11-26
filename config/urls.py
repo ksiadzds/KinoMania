@@ -35,6 +35,7 @@ urlpatterns = [
         auth_views.LogoutView.as_view(),
         name="logout",
     ),
+    path("", include("catalog.urls")),
 ]
 
 if settings.DEBUG:
