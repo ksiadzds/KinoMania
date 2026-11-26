@@ -37,6 +37,7 @@ urlpatterns = [
     ),
     path("", include("catalog.urls")),
     path("", include("repertoire.urls")),
+    path("", include("reservations.urls")),
 ]
 
 if settings.DEBUG:
