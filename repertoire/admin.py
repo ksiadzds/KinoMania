@@ -18,7 +18,7 @@ class ScreeningAdmin(admin.ModelAdmin):
         "start_time",
         "hall",
         "taken_seats",
-        "price_grosze",
+        "price",
     )
     search_fields = ("film__title",)
     list_filter = ("hall", "start_time")

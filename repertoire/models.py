@@ -24,7 +24,7 @@ class Hall(models.Model):
 
 
 class Screening(models.Model):
-    """Pokaz filmu w wybranej sali o danej godzinie, z ceną w groszach.
+    """Pokaz filmu w wybranej sali o danej godzinie, z ceną w złotych.
 
     Pojemność seansu to pojemność jego sali. Koniec pokazu jest liczony we właściwości end_time.
     """
@@ -43,9 +43,11 @@ class Screening(models.Model):
         related_name="screenings",
         verbose_name="sala",
     )
-    # 0 oznacza bezpłatny pokaz. Kwota jest w groszach, np. 2499 to 24,99 zł.
-    price_grosze = models.IntegerField(
-        "cena (grosze)",
+    # 0 oznacza bezpłatny pokaz. Cena w złotych, np. 24,99.
+    price = models.DecimalField(
+        "cena (zł)",
+        max_digits=8,
+        decimal_places=2,
         validators=[MinValueValidator(0)],
     )
 
@@ -54,8 +56,8 @@ class Screening(models.Model):
         verbose_name_plural = "seanse"
         constraints = [
             models.CheckConstraint(
-                condition=models.Q(price_grosze__gte=0),
-                name="repertoire_screening_price_grosze_gte_0",
+                condition=models.Q(price__gte=0),
+                name="repertoire_screening_price_gte_0",
             ),
         ]
 
