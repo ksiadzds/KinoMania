@@ -36,6 +36,7 @@ urlpatterns = [
         name="logout",
     ),
     path("", include("catalog.urls")),
+    path("", include("repertoire.urls")),
 ]
 
 if settings.DEBUG:
