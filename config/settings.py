@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     # DRF
     "rest_framework",
     "rest_framework_simplejwt",
+    "drf_spectacular",
     "api.apps.ApiConfig",
 ]
 
@@ -157,9 +158,19 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ),
+    # Generator schematu OpenAPI dla Swaggera (jak w lekcji 28).
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 
 # Domyślnie access token żyje 5 minut, tu godzinę (wygodniej przy testach).
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(hours=1),
+}
+
+# Dokumentacja API (Swagger UI) generowana przez drf-spectacular.
+SPECTACULAR_SETTINGS = {
+    "TITLE": "KinoMania API",
+    "DESCRIPTION": "API kina: filmy, seanse i rezerwacje miejsc.",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
 }

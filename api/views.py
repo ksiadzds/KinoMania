@@ -1,5 +1,7 @@
 from django.utils import timezone
 from django.utils.dateparse import parse_date
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import serializers, viewsets
 from rest_framework.generics import ListCreateAPIView
 from rest_framework.permissions import IsAuthenticated
@@ -33,6 +35,23 @@ class ScreeningViewSet(viewsets.ReadOnlyModelViewSet):
 
     serializer_class = ScreeningSerializer
 
+    # Opis parametru ?date dla Swaggera (biblioteka nie widzi query_params w kodzie).
+    @extend_schema(
+        summary="Lista seansów na dzień",
+        description="Zwraca seanse na wybrany dzień, posortowane po godzinie startu.",
+        parameters=[
+            OpenApiParameter(
+                name="date",
+                description="Dzień w formacie RRRR-MM-DD; błędna lub pusta data oznacza dziś",
+                required=False,
+                type=OpenApiTypes.STR,
+            ),
+        ],
+        tags=["Seanse"],
+    )
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
+
     def get_queryset(self):
         # Tak samo jak w widoku HTML: błędna lub pusta data oznacza dziś.
         date_value = self.request.query_params.get("date", "")
@@ -65,6 +84,39 @@ class ReservationListCreateView(ListCreateAPIView):
 
     serializer_class = ReservationSerializer
     permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        summary="Moje rezerwacje",
+        description="Zwraca rezerwacje zalogowanego użytkownika, od najnowszej.",
+        responses={
+            200: OpenApiResponse(
+                description="Lista rezerwacji użytkownika",
+                response=ReservationSerializer,
+            ),
+            401: OpenApiResponse(description="Brak lub nieprawidłowy token JWT"),
+        },
+        tags=["Rezerwacje"],
+    )
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
+
+    @extend_schema(
+        summary="Zarezerwuj miejsca na seans",
+        description="Tworzy rezerwację: podaj screening_id i seats_count.",
+        responses={
+            201: OpenApiResponse(
+                description="Rezerwacja została utworzona",
+                response=ReservationSerializer,
+            ),
+            400: OpenApiResponse(
+                description="Błędne dane lub rezerwacja niemożliwa (np. brak wolnych miejsc)"
+            ),
+            401: OpenApiResponse(description="Brak lub nieprawidłowy token JWT"),
+        },
+        tags=["Rezerwacje"],
+    )
+    def post(self, request, *args, **kwargs):
+        return super().post(request, *args, **kwargs)
 
     def get_queryset(self):
         # Użytkownik widzi tylko swoje rezerwacje.
