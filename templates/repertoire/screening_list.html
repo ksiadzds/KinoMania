@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% comment %}Seanse wybranego dnia.{% endcomment %}
+
+{% block title %}Repertuar{% endblock %}
+
+{% block content %}
+    <h1>Repertuar na {{ selected_date|date:"d.m.Y" }}</h1>
+    <form method="get" action="{% url 'screening_list' %}">
+        <label for="date">Data</label>
+        <input type="date" id="date" name="date" value="{{ selected_date|date:'Y-m-d' }}">
+        <button type="submit">Pokaż</button>
+    </form>
+    <table>
+        <thead>
+            <tr>
+                <th scope="col">Godzina</th>
+                <th scope="col">Film</th>
+                <th scope="col">Sala</th>
+                <th scope="col">Cena</th>
+                <th scope="col">Rezerwacja</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in screenings %}
+                <tr>
+                    <td>{{ s.start_time|date:"H:i" }}–{{ s.end_time|date:"H:i" }}</td>
+                    <td><a href="{% url 'film_detail' s.film.id %}">{{ s.film.title }}</a></td>
+                    <td>{{ s.hall }}</td>
+                    <td>{{ s.price }} zł</td>
+                    <td>
+                        {% if s.start_time < now %}
+                            <span>Seans już się rozpoczął</span>
+                        {% else %}
+                            <a href="{% url 'reserve' s.id %}">Rezerwuj</a>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="5"><p>Brak seansów tego dnia.</p></td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

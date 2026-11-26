@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% comment %}Szczegóły jednego filmu.{% endcomment %}
+
+{% block title %}{{ film.title }}{% endblock %}
+
+{% block content %}
+    <h1>{{ film.title }}</h1>
+    {% if film.poster %}
+        <img src="{{ film.poster.url }}" alt="Plakat filmu {{ film.title }}">
+    {% endif %}
+    <dl>
+        <dt>Data premiery</dt>
+        <dd>{{ film.release_date|date:"d.m.Y" }}</dd>
+        <dt>Czas trwania</dt>
+        <dd>{{ film.duration_minutes }} min</dd>
+        <dt>Gatunki</dt>
+        <dd>
+            {% for genre in film.genres.all %}
+                {{ genre.name }}{% if not forloop.last %}, {% endif %}
+            {% empty %}
+                Brak gatunków.
+            {% endfor %}
+        </dd>
+        <dt>Reżyseria</dt>
+        <dd>
+            {% for director in film.directors.all %}
+                {{ director.full_name }}{% if not forloop.last %}, {% endif %}
+            {% empty %}
+                Brak reżyserów.
+            {% endfor %}
+        </dd>
+        <dt>Obsada</dt>
+        <dd>
+            {% for actor in film.actors.all %}
+                {{ actor.full_name }}{% if not forloop.last %}, {% endif %}
+            {% empty %}
+                Brak obsady.
+            {% endfor %}
+        </dd>
+    </dl>
+    <p>{{ film.description }}</p>
+    {% if film.trailer_url %}
+        <p><a href="{{ film.trailer_url }}">Zwiastun</a></p>
+    {% endif %}
+    <p><a href="{% url 'screening_list' %}">Zobacz repertuar</a></p>
+    <p><a href="{% url 'home' %}">Wróć do filmów</a></p>
+{% endblock %}

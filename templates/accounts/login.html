@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% comment %}Formularz logowania.{% endcomment %}
+
+{% block title %}Logowanie{% endblock %}
+
+{% block content %}
+    <h1>Logowanie</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        {% if next %}
+            <input type="hidden" name="next" value="{{ next }}">
+        {% endif %}
+        <button type="submit">Zaloguj się</button>
+    </form>
+    <p><a href="{% url 'register' %}">Nie masz konta? Zarejestruj się</a></p>
+{% endblock %}

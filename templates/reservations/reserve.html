@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% comment %}Formularz rezerwacji miejsc na seans.{% endcomment %}
+
+{% block title %}Rezerwacja{% endblock %}
+
+{% block content %}
+    <h1>Rezerwacja: {{ screening.film.title }}</h1>
+    <p>{{ screening.start_time|date:"d.m.Y H:i" }}</p>
+    <p>{{ screening.hall }}</p>
+    <p>{{ screening.price }} zł za miejsce</p>
+    <p>Wolne miejsca: {{ available_seats }}</p>
+    {% if has_started %}
+        <p>Ten seans już się rozpoczął, nie można zarezerwować miejsc.</p>
+    {% else %}
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Zarezerwuj</button>
+        </form>
+    {% endif %}
+    <p><a href="{% url 'screening_list' %}">Wróć do repertuaru</a></p>
+{% endblock %}

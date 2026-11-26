@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% comment %}Strona błędu braku dostępu.{% endcomment %}
+
+{% block title %}Brak dostępu{% endblock %}
+
+{% block content %}
+    <h1>Brak dostępu</h1>
+    <p>Nie masz uprawnień do wyświetlenia tej strony.</p>
+    <p><a href="{% url 'home' %}">Wróć na stronę główną</a></p>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% comment %}Lista filmów w repertuarze.{% endcomment %}
+
+{% block title %}Filmy{% endblock %}
+
+{% block content %}
+    <h1>Filmy</h1>
+    {% for film in films %}
+        <article>
+            {% if film.poster %}
+                <img src="{{ film.poster.url }}" alt="Plakat filmu {{ film.title }}">
+            {% endif %}
+            <h2><a href="{% url 'film_detail' film.id %}">{{ film.title }}</a></h2>
+            <p>
+                {% for genre in film.genres.all %}
+                    {{ genre.name }}{% if not forloop.last %}, {% endif %}
+                {% endfor %}
+            </p>
+        </article>
+    {% empty %}
+        <p>Brak filmów.</p>
+    {% endfor %}
+{% endblock %}
