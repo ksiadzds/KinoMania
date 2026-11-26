@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 import os
+from datetime import timedelta
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -54,6 +55,11 @@ INSTALLED_APPS = [
     "repertoire.apps.RepertoireConfig",
     "reservations.apps.ReservationsConfig",
     "accounts.apps.AccountsConfig",
+    #
+    # DRF
+    "rest_framework",
+    "rest_framework_simplejwt",
+    "api.apps.ApiConfig",
 ]
 
 MIDDLEWARE = [
@@ -145,3 +151,15 @@ MEDIA_ROOT = BASE_DIR / "media"
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "login"
+
+# Uwierzytelnianie API tokenem JWT (jak w lekcji 26).
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": (
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+    ),
+}
+
+# Domyślnie access token żyje 5 minut, tu godzinę (wygodniej przy testach).
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(hours=1),
+}

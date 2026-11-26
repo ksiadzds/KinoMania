@@ -42,6 +42,6 @@
     {% if film.trailer_url %}
         <p><a href="{{ film.trailer_url }}">Zwiastun</a></p>
     {% endif %}
-    <p><a href="{% url 'screening_list' %}">Zobacz repertuar</a></p>
+    <p><a href="{% url 'screening_list' %}?film={{ film.id }}">Zobacz repertuar</a></p>
     <p><a href="{% url 'home' %}">Wróć do filmów</a></p>
 {% endblock %}
