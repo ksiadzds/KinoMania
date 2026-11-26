@@ -6,7 +6,7 @@ from django.db import models
 class Reservation(models.Model):
     """Rezerwacja miejsc użytkownika na seans, ze statusem potwierdzona/anulowana.
 
-    Kwota jest liczona (amount_grosze), nie zapisana. Zajęte miejsca seansu to suma
+    Kwota jest liczona (total_price), nie zapisana. Zajęte miejsca seansu to suma
     potwierdzonych rezerwacji.
     """
 
@@ -60,6 +60,6 @@ class Reservation(models.Model):
         return f"{self.user} — {self.screening} ({self.get_status_display()})"
 
     @property
-    def amount_grosze(self):
+    def total_price(self):
         # Kwota nie jest kolumną. Zmiana ceny seansu zmienia wynik.
-        return self.seats_count * self.screening.price_grosze
+        return self.seats_count * self.screening.price
