@@ -7,6 +7,10 @@ class Migration(migrations.Migration):
     dependencies = [
         ('catalog', '0006_english_names'),
         ('repertoire', '0007_usun_numer_sali_i_pojemnosc'),
+        # Migracje rezerwacji 0001-0003 odwołują się do starej nazwy modelu
+        # (repertoire.seans), więc muszą się wykonać przed zmianą nazwy Seans
+        # na Screening (pusta baza, testy).
+        ('reservations', '0003_rezerwacja_czas_utworzenia'),
     ]
 
     operations = [
