@@ -4,7 +4,9 @@
 {% block title %}Nie znaleziono strony{% endblock %}
 
 {% block content %}
-    <h1>Nie znaleziono strony</h1>
-    <p>Podany adres nie istnieje.</p>
-    <p><a href="{% url 'home' %}">Wróć na stronę główną</a></p>
+    <div class="text-center py-5">
+        <h1>Nie znaleziono strony</h1>
+        <p>Podany adres nie istnieje.</p>
+        <p><a class="btn btn-primary" href="{% url 'home' %}">Wróć na stronę główną</a></p>
+    </div>
 {% endblock %}
