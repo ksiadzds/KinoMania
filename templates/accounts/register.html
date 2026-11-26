@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% comment %}Formularz rejestracji konta.{% endcomment %}
+
+{% block title %}Rejestracja{% endblock %}
+
+{% block content %}
+    <h1>Rejestracja</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Zarejestruj się</button>
+    </form>
+    <p><a href="{% url 'login' %}">Masz już konto? Zaloguj się</a></p>
+{% endblock %}
