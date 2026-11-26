@@ -18,10 +18,23 @@ Including another URLconf
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import path
+from django.contrib.auth import views as auth_views
+from django.urls import include, path
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("konto/", include("accounts.urls")),
+    path(
+        "konto/logowanie/",
+        auth_views.LoginView.as_view(template_name="accounts/login.html"),
+        name="login",
+    ),
+    # LogoutView przyjmuje tylko POST, więc wylogowanie to formularz, nie link.
+    path(
+        "konto/wylogowanie/",
+        auth_views.LogoutView.as_view(),
+        name="logout",
+    ),
 ]
 
 if settings.DEBUG:
