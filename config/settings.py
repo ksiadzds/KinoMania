@@ -145,4 +145,4 @@ MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 LOGIN_URL = "accounts:login"
-LOGIN_REDIRECT_URL = "catalog:strona_glowna"
+LOGIN_REDIRECT_URL = "catalog:home"

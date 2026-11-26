@@ -1,33 +1,33 @@
 from django.contrib import admin
 from django.db.models import Sum
 
-from reservations.models import Rezerwacja
+from reservations.models import Reservation
 
-from .models import Sala, Seans
-
-
-@admin.register(Sala)
-class SalaAdmin(admin.ModelAdmin):
-    list_display = ("numer", "pojemnosc")
+from .models import Hall, Screening
 
 
-@admin.register(Seans)
-class SeansAdmin(admin.ModelAdmin):
+@admin.register(Hall)
+class HallAdmin(admin.ModelAdmin):
+    list_display = ("number", "capacity")
+
+
+@admin.register(Screening)
+class ScreeningAdmin(admin.ModelAdmin):
     list_display = (
         "film",
-        "czas_rozpoczecia",
-        "sala",
-        "zajete_miejsca",
-        "cena_grosze",
+        "start_time",
+        "hall",
+        "taken_seats",
+        "price_grosze",
     )
-    search_fields = ("film__tytul",)
-    list_filter = ("sala", "czas_rozpoczecia")
-    ordering = ("-czas_rozpoczecia",)
-    list_select_related = ("film", "sala")
+    search_fields = ("film__title",)
+    list_filter = ("hall", "start_time")
+    ordering = ("-start_time",)
+    list_select_related = ("film", "hall")
 
     @admin.display(description="Zajęte miejsca")
-    def zajete_miejsca(self, obj):
-        zajete = obj.rezerwacje.filter(
-            status=Rezerwacja.Status.POTWIERDZONA
-        ).aggregate(suma=Sum("ilosc_miejsc"))["suma"] or 0
-        return f"{zajete}/{obj.sala.pojemnosc}"
+    def taken_seats(self, obj):
+        taken = obj.reservations.filter(
+            status=Reservation.Status.CONFIRMED
+        ).aggregate(total=Sum("seats_count"))["total"] or 0
+        return f"{taken}/{obj.hall.capacity}"
