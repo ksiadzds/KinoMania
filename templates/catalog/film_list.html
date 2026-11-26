@@ -4,20 +4,30 @@
 {% block title %}Filmy{% endblock %}
 
 {% block content %}
-    <h1>Filmy</h1>
-    {% for film in films %}
-        <article>
-            {% if film.poster %}
-                <img src="{{ film.poster.url }}" alt="Plakat filmu {{ film.title }}">
-            {% endif %}
-            <h2><a href="{% url 'film_detail' film.id %}">{{ film.title }}</a></h2>
-            <p>
-                {% for genre in film.genres.all %}
-                    {{ genre.name }}{% if not forloop.last %}, {% endif %}
-                {% endfor %}
-            </p>
-        </article>
-    {% empty %}
-        <p>Brak filmów.</p>
-    {% endfor %}
+    <h1 class="mb-4">Filmy</h1>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+        {% for film in films %}
+            <div class="col">
+                <article class="card h-100">
+                    {% if film.poster %}
+                        <img src="{{ film.poster.url }}" alt="Plakat filmu {{ film.title }}" class="card-img-top">
+                    {% else %}
+                        <div class="ratio ratio-1x1 bg-secondary-subtle card-img-top">
+                            <div class="d-flex align-items-center justify-content-center text-secondary">Brak plakatu</div>
+                        </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <h2 class="card-title h5"><a href="{% url 'film_detail' film.id %}">{{ film.title }}</a></h2>
+                        <p class="card-text">
+                            {% for genre in film.genres.all %}
+                                {{ genre.name }}{% if not forloop.last %}, {% endif %}
+                            {% endfor %}
+                        </p>
+                    </div>
+                </article>
+            </div>
+        {% empty %}
+            <p class="col-12 mb-0">Brak filmów.</p>
+        {% endfor %}
+    </div>
 {% endblock %}

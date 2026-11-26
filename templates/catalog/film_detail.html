@@ -4,44 +4,54 @@
 {% block title %}{{ film.title }}{% endblock %}
 
 {% block content %}
-    <h1>{{ film.title }}</h1>
-    {% if film.poster %}
-        <img src="{{ film.poster.url }}" alt="Plakat filmu {{ film.title }}">
-    {% endif %}
-    <dl>
-        <dt>Data premiery</dt>
-        <dd>{{ film.release_date|date:"d.m.Y" }}</dd>
-        <dt>Czas trwania</dt>
-        <dd>{{ film.duration_minutes }} min</dd>
-        <dt>Gatunki</dt>
-        <dd>
-            {% for genre in film.genres.all %}
-                {{ genre.name }}{% if not forloop.last %}, {% endif %}
-            {% empty %}
-                Brak gatunków.
-            {% endfor %}
-        </dd>
-        <dt>Reżyseria</dt>
-        <dd>
-            {% for director in film.directors.all %}
-                {{ director.full_name }}{% if not forloop.last %}, {% endif %}
-            {% empty %}
-                Brak reżyserów.
-            {% endfor %}
-        </dd>
-        <dt>Obsada</dt>
-        <dd>
-            {% for actor in film.actors.all %}
-                {{ actor.full_name }}{% if not forloop.last %}, {% endif %}
-            {% empty %}
-                Brak obsady.
-            {% endfor %}
-        </dd>
-    </dl>
-    <p>{{ film.description }}</p>
-    {% if film.trailer_url %}
-        <p><a href="{{ film.trailer_url }}">Zwiastun</a></p>
-    {% endif %}
-    <p><a href="{% url 'screening_list' %}?film={{ film.id }}">Zobacz repertuar</a></p>
-    <p><a href="{% url 'home' %}">Wróć do filmów</a></p>
+    <h1 class="mb-4">{{ film.title }}</h1>
+    <div class="row g-4">
+        <div class="col-md-4">
+            {% if film.poster %}
+                <img src="{{ film.poster.url }}" alt="Plakat filmu {{ film.title }}" class="img-fluid rounded">
+            {% else %}
+                <div class="ratio ratio-1x1 bg-secondary-subtle">
+                    <div class="d-flex align-items-center justify-content-center text-secondary">Brak plakatu</div>
+                </div>
+            {% endif %}
+        </div>
+        <div class="col-md-8">
+            <dl class="row">
+                <dt class="col-sm-4">Data premiery</dt>
+                <dd class="col-sm-8">{{ film.release_date|date:"d.m.Y" }}</dd>
+                <dt class="col-sm-4">Czas trwania</dt>
+                <dd class="col-sm-8">{{ film.duration_minutes }} min</dd>
+                <dt class="col-sm-4">Gatunki</dt>
+                <dd class="col-sm-8">
+                    {% for genre in film.genres.all %}
+                        {{ genre.name }}{% if not forloop.last %}, {% endif %}
+                    {% empty %}
+                        Brak gatunków.
+                    {% endfor %}
+                </dd>
+                <dt class="col-sm-4">Reżyseria</dt>
+                <dd class="col-sm-8">
+                    {% for director in film.directors.all %}
+                        {{ director.full_name }}{% if not forloop.last %}, {% endif %}
+                    {% empty %}
+                        Brak reżyserów.
+                    {% endfor %}
+                </dd>
+                <dt class="col-sm-4">Obsada</dt>
+                <dd class="col-sm-8">
+                    {% for actor in film.actors.all %}
+                        {{ actor.full_name }}{% if not forloop.last %}, {% endif %}
+                    {% empty %}
+                        Brak obsady.
+                    {% endfor %}
+                </dd>
+            </dl>
+            <p>{{ film.description }}</p>
+            {% if film.trailer_url %}
+                <p><a class="btn btn-outline-secondary" href="{{ film.trailer_url }}">Zwiastun</a></p>
+            {% endif %}
+            <p><a class="btn btn-primary" href="{% url 'screening_list' %}?film={{ film.id }}">Zobacz repertuar</a></p>
+            <p><a class="btn btn-outline-secondary" href="{% url 'home' %}">Wróć do filmów</a></p>
+        </div>
+    </div>
 {% endblock %}

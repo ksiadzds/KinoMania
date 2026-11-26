@@ -53,6 +53,11 @@ class ScreeningViewSet(viewsets.ReadOnlyModelViewSet):
         return super().list(request, *args, **kwargs)
 
     def get_queryset(self):
+        # [UPROSZCZENIE] Lekcje pokazują get_queryset z query_params i tak jest
+        # tutaj. Ten sam filtr po dacie obowiązuje też szczegóły seansu, więc
+        # /api/screenings/<id>/ dla seansu z innego dnia niż dziś zwraca 404,
+        # chyba że dodamy ?date=. Filtr tylko dla listy wymagałby sprawdzania
+        # self.action, czego w materiałach nie ma.
         # Tak samo jak w widoku HTML: błędna lub pusta data oznacza dziś.
         date_value = self.request.query_params.get("date", "")
 
