@@ -19,7 +19,9 @@
     var saved = sessionStorage.getItem(storageKey);
     if (saved !== null) {
       sessionStorage.removeItem(storageKey);
-      window.scrollTo(0, Number(saved));
+      // Bootstrap włącza płynne przewijanie, a tu ma być natychmiast,
+      // żeby strona nie jechała od góry do zapamiętanego miejsca.
+      window.scrollTo({ top: Number(saved), left: 0, behavior: "instant" });
     }
   } catch (error) {
     // sessionStorage może rzucać wyjątek.
