@@ -149,6 +149,10 @@
   .film-card:focus-within .film-poster {
     transform: none;
   }
+
+  .film-row-clone {
+    display: none;
+  }
 }
 
 .film-poster-1 { --c1:#0e3a3c; --c2:#d7b07a; --c3:#1b120c; --spot:#f3e6cf; --spot-x:72%; --spot-y:24%; --angle:158deg; }
@@ -162,16 +166,37 @@
 .film-poster-9 { --c1:#4a1c2a; --c2:#d4c4b0; --c3:#140c10; --spot:#f7efe6; --spot-x:76%; --spot-y:30%; --angle:160deg; }
 .film-poster-10 { --c1:#10242e; --c2:#6ec8c8; --c3:#1a1030; --spot:#e7fbff; --spot-x:34%; --spot-y:28%; --angle:175deg; }
 
+    /* Dwie równe listy. Odległość między nimi jest okresem pętli, więc zawinięcie nie skacze. */
     .snap-row {
       display: flex;
+      margin: 0;
+      padding: 0.25rem 0 1rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: auto;
+      overscroll-behavior-x: contain;
+    }
+
+    .snap-row.is-smooth {
+      scroll-snap-type: none;
+      scrollbar-width: none;
+    }
+
+    .snap-row.is-smooth::-webkit-scrollbar {
+      display: none;
+    }
+
+    .snap-row.is-smooth.is-snapping {
+      scroll-snap-type: x mandatory;
+    }
+
+    .film-row {
+      display: flex;
+      flex: 0 0 auto;
       gap: 1rem;
       margin: 0;
-      padding: 0.25rem 0.25rem 1rem;
-      overflow-x: auto;
+      padding: 0 1rem 0 0;
       list-style: none;
-      scroll-snap-type: x mandatory;
-      scroll-padding-inline: 0.25rem;
-      overscroll-behavior-x: contain;
     }
 
     .snap-row .film-card {
@@ -185,7 +210,8 @@
     <p class="page-kicker text-warning small mb-2">Prototyp 01 · wsuwany podpis</p>
     <h1 class="h3 mb-2">W repertuarze</h1>
     <p class="text-secondary mb-4">Rząd jedzie sam. Najedź, dotknij albo przejdź tabulatorem, żeby go zatrzymać. Kółkiem i palcem przewijasz ręcznie.</p>
-    <ul class="snap-row" data-snap-row>
+    <div class="snap-row" data-snap-row>
+      <ul class="film-row">
         <li>
           <!-- W Django link: {% url 'film_detail' film.id %} -->
           <a class="film-card" href="#">
@@ -381,51 +407,192 @@
             </span>
           </a>
         </li>
-    </ul>
+      </ul>
+    </div>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
   
   <script>
-    // Krótki automat rzędu. Staje przy najechaniu, dotknięciu i fokusie.
+    // Płynny automat, ten sam ruch co pas: stała prędkość i ciche zawinięcie drugiej listy.
     (function () {
+      var LOOP_MS = 48000;
       var row = document.querySelector("[data-snap-row]");
       if (!row) return;
-      var paused = false;
-      var wheelTimer = 0;
-      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-      function pause() { paused = true; }
-      function resume() { paused = false; }
-      function away() {
-        if (!row.matches(":hover") && !row.contains(document.activeElement)) resume();
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+      var paused = false;
+      var touching = false;
+      var ignoreStickyHover = false;
+      var blockResume = false;
+      var wheelTimer = 0;
+      var last = 0;
+      var loop = 0;
+      var wrapping = false;
+      var resumeTimer = 0;
+
+      function measure() {
+        var rows = row.querySelectorAll(".film-row");
+        if (rows.length < 2) {
+          loop = 0;
+          return;
+        }
+        loop = rows[1].getBoundingClientRect().left - rows[0].getBoundingClientRect().left;
       }
 
-      row.addEventListener("mouseenter", pause);
-      row.addEventListener("mouseleave", away);
-      row.addEventListener("touchstart", pause, { passive: true });
-      row.addEventListener("touchend", away);
-      row.addEventListener("focusin", pause);
+      function wrap() {
+        if (wrapping || loop <= 0 || row.scrollLeft < loop) return;
+        wrapping = true;
+        row.scrollLeft = row.scrollLeft % loop;
+        wrapping = false;
+      }
+
+      function ensureClone() {
+        if (row.querySelector(".film-row-clone")) return;
+        var source = row.querySelector(".film-row");
+        if (!source) return;
+        var clone = source.cloneNode(true);
+        clone.classList.add("film-row-clone");
+        clone.setAttribute("aria-hidden", "true");
+        var links = clone.querySelectorAll("a");
+        for (var i = 0; i < links.length; i++) links[i].tabIndex = -1;
+        row.appendChild(clone);
+      }
+
+      function syncMotion() {
+        var clone = row.querySelector(".film-row-clone");
+        if (reduce.matches) {
+          if (clone) clone.remove();
+          row.classList.remove("is-smooth");
+          row.classList.remove("is-snapping");
+          paused = true;
+          loop = 0;
+          return;
+        }
+        ensureClone();
+        row.classList.add("is-smooth");
+        measure();
+        paused = row.matches(":hover") || row.contains(document.activeElement);
+      }
+
+      function pause(snapping) {
+        paused = true;
+        last = 0;
+        if (snapping) row.classList.add("is-snapping");
+      }
+
+      function held() {
+        if (touching || blockResume) return true;
+        if (!ignoreStickyHover && row.matches(":hover")) return true;
+        if (row.contains(document.activeElement)) return true;
+        return false;
+      }
+
+      function resume() {
+        if (!paused || held() || reduce.matches) return;
+        row.classList.remove("is-snapping");
+        paused = false;
+        last = 0;
+      }
+
+      function scheduleResume(delay) {
+        window.clearTimeout(resumeTimer);
+        resumeTimer = window.setTimeout(resume, delay);
+      }
+
+      function snapToNearest() {
+        var cards = row.querySelectorAll(".film-card");
+        if (!cards.length) return;
+        var edge = row.getBoundingClientRect().left;
+        var best = 0;
+        var bestAbs = Infinity;
+        for (var i = 0; i < cards.length; i++) {
+          var delta = cards[i].getBoundingClientRect().left - edge;
+          var abs = Math.abs(delta);
+          if (abs < bestAbs) {
+            bestAbs = abs;
+            best = delta;
+          }
+        }
+        if (bestAbs > 0.5) row.scrollLeft += best;
+        wrap();
+      }
+
+      row.addEventListener("mouseenter", function () { pause(false); });
+      row.addEventListener("mouseleave", resume);
+      row.addEventListener("pointerdown", function (event) {
+        if (event.pointerType === "mouse") return;
+        touching = true;
+        pause(true);
+      });
+      row.addEventListener("pointermove", function (event) {
+        if (event.pointerType !== "mouse") return;
+        ignoreStickyHover = false;
+        if (row.matches(":hover")) pause(false);
+      });
+      row.addEventListener("pointerup", function (event) {
+        if (event.pointerType === "mouse") return;
+        touching = false;
+        ignoreStickyHover = true;
+        scheduleResume(120);
+      });
+      row.addEventListener("pointercancel", function (event) {
+        if (event.pointerType === "mouse") return;
+        touching = false;
+        scheduleResume(120);
+      });
+      row.addEventListener("focusin", function () { pause(false); });
       row.addEventListener("focusout", function (event) {
-        if (!row.contains(event.relatedTarget)) away();
+        if (!row.contains(event.relatedTarget)) resume();
       });
       row.addEventListener("wheel", function (event) {
-        if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-        row.scrollLeft += event.deltaY;
-        event.preventDefault();
-        pause();
+        var vertical = Math.abs(event.deltaY) > Math.abs(event.deltaX);
+        if (vertical && event.deltaY !== 0) {
+          row.scrollLeft += event.deltaY;
+          event.preventDefault();
+        } else if (event.deltaX === 0 && event.deltaY === 0) {
+          return;
+        }
+        pause(false);
+        blockResume = true;
         window.clearTimeout(wheelTimer);
-        wheelTimer = window.setTimeout(away, 1400);
+        wheelTimer = window.setTimeout(function () {
+          blockResume = false;
+          snapToNearest();
+          resume();
+        }, 180);
       }, { passive: false });
+      row.addEventListener("scroll", function () {
+        wrap();
+        if (paused && !touching && !blockResume) scheduleResume(120);
+      }, { passive: true });
+      row.addEventListener("scrollend", function () {
+        if (!touching && !blockResume) resume();
+      });
+      window.addEventListener("resize", function () {
+        measure();
+        wrap();
+      });
+      if (reduce.addEventListener) reduce.addEventListener("change", syncMotion);
 
-      window.setInterval(function () {
-        if (paused || reduce.matches) return;
-        var card = row.querySelector(".film-card");
-        if (!card) return;
-        var gap = parseFloat(window.getComputedStyle(row).columnGap) || 0;
-        var max = row.scrollWidth - row.clientWidth;
-        if (row.scrollLeft >= max - 4) row.scrollTo({ left: 0, behavior: "smooth" });
-        else row.scrollBy({ left: card.offsetWidth + gap, behavior: "smooth" });
-      }, 2800);
+      syncMotion();
+
+      function frame(now) {
+        if (paused || reduce.matches || loop <= 0) {
+          last = 0;
+        } else {
+          if (!last) last = now;
+          var dt = now - last;
+          last = now;
+          if (dt > 50) dt = 50;
+          if (dt > 0) {
+            row.scrollLeft += (loop / LOOP_MS) * dt;
+            wrap();
+          }
+        }
+        window.requestAnimationFrame(frame);
+      }
+
+      window.requestAnimationFrame(frame);
     })();
   </script>
 
