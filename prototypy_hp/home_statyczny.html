@@ -700,7 +700,7 @@
   height: var(--poster-h);
   overflow: hidden;
   border-radius: var(--km-radius-md);
-  border: 1px solid #8A8A8A;
+  border: 1px solid #1A1A1A;
   background: var(--bs-tertiary-bg);
   box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 18%);
 }
@@ -965,12 +965,20 @@
     }
 
     @media (min-width: 992px) {
-      .film-strip-fade {
-        position: relative;
+      .film-strip-fade,
+      .km-now-showing-title {
         box-sizing: border-box;
         width: 960px;
         margin-left: calc(50% - 480px);
+      }
+
+      .film-strip-fade {
+        position: relative;
         padding-inline: 0;
+      }
+
+      .km-now-showing-title {
+        padding-inline: calc(var(--bs-gutter-x, 1.5rem) * 0.5);
       }
 
       .film-strip-fade::before,
@@ -1006,14 +1014,16 @@
     }
 
     @media (min-width: 1200px) {
-      .film-strip-fade {
+      .film-strip-fade,
+      .km-now-showing-title {
         width: 1140px;
         margin-left: calc(50% - 570px);
       }
     }
 
     @media (min-width: 1400px) {
-      .film-strip-fade {
+      .film-strip-fade,
+      .km-now-showing-title {
         width: 1320px;
         margin-left: calc(50% - 660px);
       }
@@ -1293,7 +1303,7 @@
   </header>
   <main>
     <section class="km-section px-3 px-lg-4" aria-labelledby="now-showing-heading">
-      <div class="d-flex align-items-center gap-2 mb-4">
+      <div class="d-flex align-items-center gap-2 mb-4 km-now-showing-title">
         <h1 id="now-showing-heading" class="km-section-title mb-0">Teraz gramy</h1>
       </div>
       <div class="film-strip-fade">
