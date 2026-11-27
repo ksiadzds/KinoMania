@@ -25,394 +25,8 @@
     })();
   </script>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="km.css">
   <style>
-    /* [POZA MATERIAŁAMI] Paleta --km-*, pigułki, panel kategorii, karty gwiazd i stopka. Świadomie poza lekcjami 13-15 i 19-33. */
-    :root,
-    [data-bs-theme="light"] {
-      --km-bg: #FFFFFF;
-      --km-surface: #F6F1EA;
-      --km-border: #E4DACB;
-      --km-accent: #F19E39;
-      --km-on-accent: #1D1D1D;
-      --km-accent-text: #B05A00;
-      --km-active: #FBE7CC;
-      --km-text: #1D1D1D;
-      --km-muted: #5C534A;
-      /* #F19E39 na bieli ma 2,17:1, więc obrys fokusu jest ciemniejszym bursztynem. */
-      --km-focus: #7A3E00;
-      --km-chip-bg: #1D1D1D;
-      --km-chip-fg: #F4F1EC;
-      --km-bar: rgb(5 5 5 / 88%);
-      --km-bar-text: #F4F1EC;
-      --km-star-chip-bg: #D5D0C8;
-      --km-star-chip-fg: #1D1D1D;
-      --km-radius-sm: 0.75rem;
-      --km-radius-md: 1rem;
-      --km-radius-lg: 1.5rem;
-      --bs-body-bg: var(--km-bg);
-      --bs-body-color: var(--km-text);
-      --bs-heading-color: var(--km-text);
-      --bs-emphasis-color: var(--km-text);
-      --bs-secondary-color: var(--km-muted);
-      --bs-tertiary-color: var(--km-muted);
-      --bs-secondary-bg: var(--km-surface);
-      --bs-tertiary-bg: var(--km-surface);
-      --bs-border-color: var(--km-border);
-      --bs-link-color: var(--km-accent-text);
-      --bs-link-hover-color: var(--km-accent-text);
-      --bs-primary: var(--km-accent);
-      --bs-warning: var(--km-accent);
-      --bs-warning-text-emphasis: var(--km-accent-text);
-      --bs-focus-ring-color: var(--km-focus);
-      --bs-dropdown-bg: var(--km-surface);
-      --bs-dropdown-color: var(--km-text);
-      --bs-dropdown-link-color: var(--km-text);
-      --bs-dropdown-link-hover-bg: var(--km-active);
-      --bs-dropdown-link-hover-color: var(--km-text);
-      --bs-dropdown-link-active-bg: var(--km-active);
-      --bs-dropdown-link-active-color: var(--km-text);
-      --bs-dropdown-border-color: var(--km-border);
-      --bs-nav-link-color: var(--km-text);
-      --bs-nav-pills-link-active-bg: var(--km-accent);
-      --bs-nav-pills-link-active-color: var(--km-on-accent);
-      --bs-navbar-color: var(--km-text);
-      --bs-navbar-hover-color: var(--km-text);
-      --bs-navbar-active-color: var(--km-text);
-      --bs-navbar-brand-color: var(--km-text);
-      --bs-navbar-brand-hover-color: var(--km-text);
-      --bs-navbar-toggler-border-color: var(--km-border);
-      color-scheme: light;
-    }
-
-    [data-bs-theme="dark"] {
-      --km-bg: #050505;
-      --km-surface: #1D1D1D;
-      --km-border: #3A3A3A;
-      --km-accent: #F19E39;
-      --km-on-accent: #1D1D1D;
-      --km-accent-text: #F19E39;
-      --km-active: #413325;
-      --km-text: #F4F1EC;
-      --km-muted: #C4B8A8;
-      --km-focus: #F19E39;
-      --km-chip-bg: #D5D0C8;
-      --km-chip-fg: #1D1D1D;
-      --km-bar: rgb(5 5 5 / 88%);
-      --km-bar-text: #F4F1EC;
-      --km-star-chip-bg: #D5D0C8;
-      --km-star-chip-fg: #1D1D1D;
-      --km-radius-sm: 0.75rem;
-      --km-radius-md: 1rem;
-      --km-radius-lg: 1.5rem;
-      --bs-body-bg: var(--km-bg);
-      --bs-body-color: var(--km-text);
-      --bs-heading-color: var(--km-text);
-      --bs-emphasis-color: var(--km-text);
-      --bs-secondary-color: var(--km-muted);
-      --bs-tertiary-color: var(--km-muted);
-      --bs-secondary-bg: var(--km-surface);
-      --bs-tertiary-bg: var(--km-surface);
-      --bs-border-color: var(--km-border);
-      --bs-link-color: var(--km-accent-text);
-      --bs-link-hover-color: var(--km-accent-text);
-      --bs-primary: var(--km-accent);
-      --bs-warning: var(--km-accent);
-      --bs-warning-text-emphasis: var(--km-accent-text);
-      --bs-focus-ring-color: var(--km-focus);
-      --bs-dropdown-bg: var(--km-surface);
-      --bs-dropdown-color: var(--km-text);
-      --bs-dropdown-link-color: var(--km-text);
-      --bs-dropdown-link-hover-bg: var(--km-active);
-      --bs-dropdown-link-hover-color: var(--km-text);
-      --bs-dropdown-link-active-bg: var(--km-active);
-      --bs-dropdown-link-active-color: var(--km-text);
-      --bs-dropdown-border-color: var(--km-border);
-      --bs-nav-link-color: var(--km-text);
-      --bs-nav-pills-link-active-bg: var(--km-accent);
-      --bs-nav-pills-link-active-color: var(--km-on-accent);
-      --bs-navbar-color: var(--km-text);
-      --bs-navbar-hover-color: var(--km-text);
-      --bs-navbar-active-color: var(--km-text);
-      --bs-navbar-brand-color: var(--km-text);
-      --bs-navbar-brand-hover-color: var(--km-text);
-      --bs-navbar-toggler-border-color: var(--km-border);
-      color-scheme: dark;
-    }
-
-    body {
-      background: var(--km-bg);
-      color: var(--km-text);
-    }
-
-    :focus-visible {
-      outline: 2px solid var(--km-focus);
-      outline-offset: 2px;
-    }
-
-    .km-navbar {
-      position: relative;
-      z-index: 1030;
-      background: var(--km-bg);
-      border-bottom: 1px solid var(--km-border);
-    }
-
-    .km-brand {
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--km-text);
-      text-decoration: none;
-    }
-
-    .km-navbar .km-brand {
-      font-size: 2.4rem;
-      line-height: 1.1;
-      white-space: nowrap;
-    }
-
-    .km-brand:hover,
-    .km-brand:focus-visible {
-      color: var(--km-text);
-    }
-
-    .km-brand-accent {
-      color: var(--km-accent-text);
-    }
-
-    .km-theme-toggle {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 2rem;
-      height: 2rem;
-      padding: 0;
-      border: 1px solid var(--km-border);
-      border-radius: 999px;
-      background: transparent;
-      color: var(--km-text);
-      line-height: 1;
-    }
-
-    .km-theme-icon {
-      display: none;
-    }
-
-    [data-bs-theme="light"] .km-theme-icon-moon,
-    [data-bs-theme="dark"] .km-theme-icon-sun {
-      display: block;
-    }
-
-    .km-theme-toggle:hover {
-      background: transparent;
-      color: var(--km-accent-text);
-    }
-
-    .navbar-toggler {
-      border-radius: 999px;
-    }
-
-    @media (min-width: 992px) {
-      .km-navbar .navbar-collapse {
-        flex-grow: 1;
-      }
-    }
-
-    .km-navbar .km-categories-toggle,
-    .km-navbar .km-categories-toggle:hover,
-    .km-navbar .km-categories-toggle:focus-visible,
-    .km-navbar .km-categories-toggle.show {
-      border-color: transparent;
-      background: transparent;
-    }
-
-    .km-navbar .navbar-nav {
-      gap: 0.25rem;
-    }
-
-    .km-navbar .nav-link {
-      border-radius: 999px;
-      color: var(--km-text);
-      font-weight: 500;
-    }
-
-    .km-navbar .nav-link:hover {
-      background: var(--km-surface);
-      color: var(--km-text);
-    }
-
-    .km-navbar .nav-link.active {
-      background: var(--km-active);
-      color: var(--km-text);
-      font-weight: 700;
-    }
-
-    .km-login {
-      border: 1px solid var(--km-accent-text);
-      color: var(--km-accent-text);
-      font-weight: 650;
-      padding-inline: 1rem;
-    }
-
-    .km-login:hover,
-    .km-login:focus-visible {
-      background: var(--km-accent);
-      border-color: var(--km-accent);
-      color: var(--km-on-accent);
-    }
-
-    .km-categories-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      border: 1px solid var(--km-border);
-      border-radius: 999px;
-      background: var(--km-surface);
-      color: var(--km-text);
-      font-weight: 600;
-      padding: 0.45rem 1rem;
-      line-height: 1.2;
-    }
-
-    .km-categories-toggle:hover,
-    .km-categories-toggle:focus-visible,
-    .km-categories-toggle.show {
-      background: var(--km-active);
-      color: var(--km-text);
-    }
-
-    .km-categories-toggle::after {
-      margin-left: 0.15rem;
-    }
-
-    .km-grid-icon {
-      display: block;
-      flex: 0 0 auto;
-    }
-
-    @media (min-width: 992px) {
-      .km-categories-item {
-        position: static;
-      }
-
-      .km-navbar .km-categories-menu[data-bs-popper] {
-        left: 50%;
-        right: auto;
-        top: 100%;
-        width: min(44rem, calc(100vw - 2rem));
-        transform: translateX(-50%);
-        margin-top: 0.65rem;
-      }
-    }
-
-    @media (max-width: 991.98px) {
-      .km-categories-menu {
-        width: 100%;
-        transform: none;
-      }
-    }
-
-    /* [POZA MATERIAŁAMI] Przezroczysty panel i backdrop-filter są poza lekcjami 13-15 i 19-33. */
-    .km-categories-menu {
-      border: 1px solid var(--km-border);
-      border-radius: var(--km-radius-lg);
-      background: color-mix(in srgb, var(--km-active) 83%, transparent);
-      -webkit-backdrop-filter: blur(16px);
-      backdrop-filter: blur(16px);
-      padding: 0.85rem;
-      box-shadow: 0 1.25rem 2.5rem rgb(0 0 0 / 16%);
-    }
-
-    [data-bs-theme="dark"] .km-categories-menu {
-      background: color-mix(in srgb, var(--km-active) 78%, transparent);
-      box-shadow: 0 1.25rem 2.5rem rgb(0 0 0 / 45%);
-    }
-
-    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-      .km-categories-menu {
-        background: var(--km-surface);
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
-      }
-    }
-
-    .km-categories-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 0.15rem;
-    }
-
-    @media (min-width: 768px) {
-      .km-categories-grid {
-        grid-template-columns: 1fr 1fr;
-        grid-template-rows: repeat(7, minmax(3rem, auto));
-        grid-auto-flow: column;
-        column-gap: 1.25rem;
-      }
-    }
-
-    .km-category {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      min-height: 3rem;
-      margin: 0;
-      border-radius: 0.9rem;
-      padding: 0.4rem 0.7rem 0.4rem 0.95rem;
-      color: var(--km-text);
-      font-size: 1.05rem;
-      font-weight: 500;
-    }
-
-    .km-categories-menu .km-category:hover,
-    .km-categories-menu .km-category:focus,
-    .km-categories-menu .km-category:focus-visible,
-    .km-categories-menu .km-category.active {
-      /* Jaśniejszy (ciemny motyw) albo głębszy (jasny) odcień --km-active, żeby wiersz odcinał się od szkła. */
-      background: color-mix(in srgb, var(--km-active) 78%, var(--km-text));
-      color: var(--km-text);
-      font-weight: 700;
-    }
-
-    [data-bs-theme="dark"] .km-categories-menu .km-category:hover,
-    [data-bs-theme="dark"] .km-categories-menu .km-category:focus,
-    [data-bs-theme="dark"] .km-categories-menu .km-category:focus-visible,
-    [data-bs-theme="dark"] .km-categories-menu .km-category.active {
-      background: color-mix(in srgb, var(--km-active) 74%, var(--km-text));
-    }
-
-    .km-category-go {
-      display: inline-flex;
-      flex: 0 0 2.25rem;
-      align-items: center;
-      justify-content: center;
-      width: 2.25rem;
-      height: 2.25rem;
-      border-radius: 50%;
-      background: transparent;
-      color: transparent;
-    }
-
-    .km-category:hover .km-category-go,
-    .km-category:focus .km-category-go,
-    .km-category:focus-visible .km-category-go,
-    .km-category.active .km-category-go {
-      background: var(--km-chip-bg);
-      color: var(--km-chip-fg);
-    }
-
-    .km-section {
-      padding-top: 3.25rem;
-      padding-bottom: 3.25rem;
-    }
-
-    .km-section-title {
-      margin: 0;
-      color: var(--km-text);
-      font-size: 2rem;
-      font-weight: 500;
-      line-height: 1.2;
-    }
-
     #now-showing-heading {
       font-size: 2.4rem;
       font-weight: 700;
@@ -441,6 +55,9 @@
 
     .day-tabs .nav {
       gap: 0.5rem;
+      flex-wrap: nowrap;
+      width: max-content;
+      min-width: 100%;
     }
 
     .day-tabs .nav-link {
@@ -449,6 +66,7 @@
       background: var(--km-surface);
       color: var(--km-text);
       font-weight: 500;
+      white-space: nowrap;
     }
 
     .day-tabs .nav-link:hover {
@@ -509,7 +127,6 @@
     }
 
     .form-label {
-      color: var(--km-text);
       font-weight: 600;
     }
 
@@ -531,19 +148,13 @@
     }
 
     .screening-title a {
-      color: var(--km-text);
       font-weight: 650;
       text-decoration: none;
     }
 
     .screening-title a:hover,
     .screening-title a:focus-visible {
-      color: var(--km-text);
       text-decoration: underline;
-    }
-
-    .screening-meta {
-      color: var(--km-muted);
     }
 
     .km-time {
@@ -584,136 +195,6 @@
       color: var(--km-on-accent);
     }
 
-    .km-star-card {
-      position: relative;
-      display: block;
-      aspect-ratio: 3 / 4;
-      overflow: hidden;
-      border: 1px solid var(--km-border);
-      border-radius: var(--km-radius-md);
-      color: var(--km-bar-text);
-      text-decoration: none;
-      transition: transform 0.25s ease;
-    }
-
-    .km-star-card:hover {
-      transform: translateY(-0.35rem);
-      color: var(--km-bar-text);
-    }
-
-    .km-star-placeholder {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(165deg, var(--km-surface), var(--km-active));
-      color: var(--km-accent-text);
-      font-size: clamp(2.5rem, 5vw, 4rem);
-      font-weight: 700;
-      letter-spacing: 0.04em;
-    }
-
-    .km-star-bar {
-      position: absolute;
-      right: 0.65rem;
-      bottom: 0.65rem;
-      left: 0.65rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      min-height: 3.25rem;
-      padding: 0.55rem 0.55rem 0.55rem 1rem;
-      border-radius: 1rem;
-      background: var(--km-bar);
-      color: var(--km-bar-text);
-    }
-
-    .km-star-name {
-      font-size: 1rem;
-      font-weight: 650;
-      line-height: 1.25;
-    }
-
-    .km-star-go {
-      display: inline-flex;
-      flex: 0 0 2.25rem;
-      align-items: center;
-      justify-content: center;
-      width: 2.25rem;
-      height: 2.25rem;
-      border-radius: 50%;
-      background: var(--km-star-chip-bg);
-      color: var(--km-star-chip-fg);
-    }
-
-    .km-footer {
-      margin-top: auto;
-      padding: 2rem 0 1.5rem;
-      border-top: 1px solid var(--km-border);
-      background: var(--km-bg);
-      color: var(--km-text);
-    }
-
-    .km-footer-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-    }
-
-    .km-footer-nav {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 0.75rem 1.25rem;
-    }
-
-    .km-footer-nav a {
-      color: var(--km-accent-text);
-      font-weight: 600;
-      text-decoration: none;
-    }
-
-    .km-footer-nav a:hover,
-    .km-footer-nav a:focus-visible {
-      color: var(--km-accent-text);
-      text-decoration: underline;
-    }
-
-    .km-copyright {
-      margin: 1.25rem 0 0;
-      color: var(--km-muted);
-      font-size: 0.9rem;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .km-star-card,
-      .km-login,
-      .km-time,
-      .km-show-btn,
-      .day-tabs .nav-link,
-      .km-categories-toggle {
-        transition: none;
-      }
-
-      .km-star-card:hover {
-        transform: none;
-      }
-    }
-
-    body {
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
-    }
-
-    main {
-      flex: 1 0 auto;
-    }
-
 .film-card {
   /* Węższa karta: pasek tytułu mieści dwie linie, panel zostaje w tej samej proporcji. */
   position: relative;
@@ -722,13 +203,8 @@
   width: var(--card-w, 16rem);
   scroll-snap-align: center;
   align-self: flex-start;
-  aspect-ratio: auto;
-  overflow: visible;
-  border-radius: 0;
   color: var(--bs-body-color);
   text-decoration: none;
-  background: transparent;
-  box-shadow: none;
 }
 
 .film-frame {
@@ -778,6 +254,14 @@
   transition: transform 0.45s ease;
 }
 
+/* Obraz plakatu wypełnia pole. Ramka zostaje na ::after spana. */
+.film-poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .film-poster::after {
   content: "";
   position: absolute;
@@ -811,9 +295,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .film-card:hover .film-sheet,
-  .film-card:has(:focus-visible) .film-sheet,
-  .film-card:hover .film-card-link::after,
-  .film-card:has(:focus-visible) .film-card-link::after {
+  .film-card:has(:focus-visible) .film-sheet {
     visibility: visible;
     transform: translateY(0);
     pointer-events: auto;
@@ -828,13 +310,11 @@
 
 @media (hover: none), (pointer: coarse) {
   .film-poster,
-  .film-sheet,
-  .film-card-link::after {
+  .film-sheet {
     transition-duration: 0.35s;
   }
 
-  .film-card.is-open .film-sheet,
-  .film-card.is-open .film-card-link::after {
+  .film-card.is-open .film-sheet {
     visibility: visible;
     transform: translateY(0);
     pointer-events: auto;
@@ -951,11 +431,6 @@
   text-decoration: none;
 }
 
-/* Warstwa kliknięcia na całą kartę. Panel jest przesunięty, więc pseudoelement wraca o ten sam wektor. */
-.film-card-link::after {
-  content: none;
-}
-
 .film-showtimes {
   position: relative;
   z-index: 2;
@@ -987,35 +462,6 @@
   outline-offset: 2px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .film-poster,
-  .film-sheet,
-  .film-card-link::after {
-    transition: none;
-  }
-
-  .film-card:hover .film-sheet,
-  .film-card:has(:focus-visible) .film-sheet,
-  .film-card.is-open .film-sheet {
-    transition: none;
-  }
-
-  .film-card:hover .film-poster,
-  .film-card:has(:focus-visible) .film-poster {
-    transform: none;
-  }
-}
-
-.film-poster-1 { --c1:#0e3a3c; --c2:#d7b07a; --c3:#1b120c; --spot:#f3e6cf; --spot-x:72%; --spot-y:24%; --angle:158deg; }
-.film-poster-2 { --c1:#2a1210; --c2:#8a3b2a; --c3:#100c0c; --spot:#e7b39a; --spot-x:30%; --spot-y:70%; --angle:200deg; }
-.film-poster-3 { --c1:#14213d; --c2:#c9a227; --c3:#0b1020; --spot:#f6e7a8; --spot-x:78%; --spot-y:18%; --angle:145deg; }
-.film-poster-4 { --c1:#12352e; --c2:#7fbfc4; --c3:#101820; --spot:#e8fff8; --spot-x:40%; --spot-y:32%; --angle:170deg; }
-.film-poster-5 { --c1:#3a1d3c; --c2:#e07a5f; --c3:#141826; --spot:#ffd6c9; --spot-x:64%; --spot-y:36%; --angle:150deg; }
-.film-poster-6 { --c1:#1c2430; --c2:#5c6b7a; --c3:#0c0e12; --spot:#f0c36a; --spot-x:22%; --spot-y:22%; --angle:190deg; }
-.film-poster-7 { --c1:#3d4a1e; --c2:#e0a35a; --c3:#24180f; --spot:#fff1d2; --spot-x:68%; --spot-y:62%; --angle:135deg; }
-.film-poster-8 { --c1:#101833; --c2:#3d6cb5; --c3:#070910; --spot:#b9d4ff; --spot-x:50%; --spot-y:20%; --angle:185deg; }
-.film-poster-9 { --c1:#4a1c2a; --c2:#d4c4b0; --c3:#140c10; --spot:#f7efe6; --spot-x:76%; --spot-y:30%; --angle:160deg; }
-.film-poster-10 { --c1:#10242e; --c2:#6ec8c8; --c3:#1a1030; --spot:#e7fbff; --spot-x:34%; --spot-y:28%; --angle:175deg; }
 
     /* Dwie równe listy. Odstęp za rzędem wchodzi w połowę toru, więc pętla nie skacze. */
     .film-strip {
@@ -1030,23 +476,19 @@
       }
     }
 
-    @media (min-width: 992px) {
-      .film-strip-fade,
-      .km-now-showing-title {
-        box-sizing: border-box;
-        width: 960px;
-        margin-left: calc(50% - 480px);
-      }
+    .film-strip-fade {
+      position: relative;
+      padding-inline: 0;
+      --poster-h: calc(23rem * 3 / 2);
+    }
 
-      .film-strip-fade {
-        position: relative;
+    @media (max-width: 991.98px) {
+      .km-now-showing-title {
         padding-inline: 0;
       }
+    }
 
-      .km-now-showing-title {
-        padding-inline: calc(var(--bs-gutter-x, 1.5rem) * 0.5);
-      }
-
+    @media (min-width: 992px) {
       .film-strip-fade::before,
       .film-strip-fade::after {
         content: "";
@@ -1054,7 +496,7 @@
         top: 0;
         z-index: 1;
         width: 18rem;
-        height: calc(23rem * 3 / 2);
+        height: var(--poster-h);
         pointer-events: none;
       }
 
@@ -1079,22 +521,6 @@
       }
     }
 
-    @media (min-width: 1200px) {
-      .film-strip-fade,
-      .km-now-showing-title {
-        width: 1140px;
-        margin-left: calc(50% - 570px);
-      }
-    }
-
-    @media (min-width: 1400px) {
-      .film-strip-fade,
-      .km-now-showing-title {
-        width: 1320px;
-        margin-left: calc(50% - 660px);
-      }
-    }
-
     .film-scroller {
       overflow-x: auto;
       overflow-y: hidden;
@@ -1116,17 +542,9 @@
     }
 
     /* Na czas niewidocznego skoku pętli wyłączone przyciąganie i animacja przewijania. */
-    .film-scroller.is-jumping {
-      scroll-snap-type: none;
-      scroll-behavior: auto;
-    }
-
-    .film-scroller.is-animating {
-      scroll-snap-type: none;
-      scroll-behavior: auto;
-    }
-
     /* [POZA MATERIAŁAMI] Ciągły ruch wyłącza przyciąganie, żeby snap nie walczył ze scrollLeft. */
+    .film-scroller.is-jumping,
+    .film-scroller.is-animating,
     .film-scroller.is-flowing {
       scroll-snap-type: none;
       scroll-behavior: auto;
@@ -1195,106 +613,37 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
+      .km-time,
+      .km-show-btn,
+      .day-tabs .nav-link {
+        transition: none;
+      }
+
+      .film-poster,
+      .film-sheet {
+        transition: none;
+      }
+
+      .film-card:hover .film-sheet,
+      .film-card:has(:focus-visible) .film-sheet,
+      .film-card.is-open .film-sheet {
+        transition: none;
+      }
+
+      .film-card:hover .film-poster,
+      .film-card:has(:focus-visible) .film-poster {
+        transform: none;
+      }
+
       .film-scroller {
         scroll-behavior: auto;
       }
     }
 
   
-    /* Plakaty z plików w tym katalogu. */
-    .film-poster-1.film-poster,
-    .film-poster-1 .film-poster,
-    .film-poster-1 .film-mirror,
-    .film-tone-1 .film-poster,
-    .film-tone-1 .film-mirror {
-      background-image: url("plakat_1.jpg");
-    }
-
-    .film-poster-2.film-poster,
-    .film-poster-2 .film-poster,
-    .film-poster-2 .film-mirror,
-    .film-tone-2 .film-poster,
-    .film-tone-2 .film-mirror {
-      background-image: url("plakat_2.jpg");
-    }
-
-    .film-poster-3.film-poster,
-    .film-poster-3 .film-poster,
-    .film-poster-3 .film-mirror,
-    .film-tone-3 .film-poster,
-    .film-tone-3 .film-mirror {
-      background-image: url("plakat_3.jpg");
-    }
-
-    .film-poster-4.film-poster,
-    .film-poster-4 .film-poster,
-    .film-poster-4 .film-mirror,
-    .film-tone-4 .film-poster,
-    .film-tone-4 .film-mirror {
-      background-image: url("plakat_4.jpg");
-    }
-
-    .film-poster-5.film-poster,
-    .film-poster-5 .film-poster,
-    .film-poster-5 .film-mirror,
-    .film-tone-5 .film-poster,
-    .film-tone-5 .film-mirror {
-      background-image: url("plakat_5.jpg");
-    }
-
-    .film-poster-6.film-poster,
-    .film-poster-6 .film-poster,
-    .film-poster-6 .film-mirror,
-    .film-tone-6 .film-poster,
-    .film-tone-6 .film-mirror {
-      background-image: url("plakat_6.jpg");
-    }
-
-    .film-poster-7.film-poster,
-    .film-poster-7 .film-poster,
-    .film-poster-7 .film-mirror,
-    .film-tone-7 .film-poster,
-    .film-tone-7 .film-mirror {
-      background-image: url("plakat_7.jpg");
-    }
-
-    .film-poster-8.film-poster,
-    .film-poster-8 .film-poster,
-    .film-poster-8 .film-mirror,
-    .film-tone-8 .film-poster,
-    .film-tone-8 .film-mirror {
-      background-image: url("plakat_8.jpg");
-    }
-
-    .film-poster-9.film-poster,
-    .film-poster-9 .film-poster,
-    .film-poster-9 .film-mirror,
-    .film-tone-9 .film-poster,
-    .film-tone-9 .film-mirror {
-      background-image: url("plakat_9.jpg");
-    }
-
-    .film-poster-10.film-poster,
-    .film-poster-10 .film-poster,
-    .film-poster-10 .film-mirror,
-    .film-tone-10 .film-poster,
-    .film-tone-10 .film-mirror {
-      background-image: url("plakat_10.jpg");
-    }
-
     /* Zakładki dni przewijają się w jednym rzędzie. Lista filmów jest osobno od paska. */
     .day-tabs {
       overflow-x: auto;
-    }
-
-    .day-tabs .nav {
-      flex-wrap: nowrap;
-      width: max-content;
-      min-width: 100%;
-    }
-
-    .day-tabs .nav-link {
-      white-space: nowrap;
     }
 
     .screening-poster {
@@ -1318,7 +667,8 @@
         width: 9.5rem;
       }
     }
-  </style>
+  
+</style>
 </head>
 <body>
   <header>
@@ -1373,327 +723,20 @@
   </header>
   <main>
     <section class="km-section px-3 px-lg-4" aria-labelledby="now-showing-heading">
-      <div class="d-flex align-items-center gap-2 mb-4 km-now-showing-title">
+      <div class="d-flex align-items-center gap-2 mb-4 km-now-showing-title container-lg">
         <h1 id="now-showing-heading" class="km-section-title mb-0">Teraz gramy</h1>
       </div>
-      <div class="film-strip-fade">
+      <div class="film-strip-fade container-lg">
       <div class="film-strip">
         <button type="button" class="strip-arrow strip-arrow-prev" aria-label="Poprzedni film">‹</button>
         <div class="film-scroller" role="region" aria-label="Pas z filmami" tabindex="0">
           <div class="film-track">
-        <ul class="film-row film-row-before film-row-clone" aria-hidden="true">
-        <li>
-          <article class="film-card">
-            <a class="film-card-link" href="#" tabindex="-1">
-              <span class="film-frame">
-                <span class="film-poster film-poster-1" aria-hidden="true"></span>
-              </span>
-              <span class="visually-hidden">Latarnia na wydmie</span>
-            </a>
-            <span class="film-sheet-port">
-              <span class="film-sheet">
-                <!-- W Django link: {% url 'film_detail' film.id %} -->
-              <a class="film-title" href="#" tabindex="-1">Latarnia na wydmie</a>
-              <span class="film-body">
-                <ul class="film-genres">
-            <li>Dramat</li>
-            <li>Przygodowy</li>
-                </ul>
-                <p class="film-meta">
-                  <span class="film-duration">118 min</span>
-                  <time datetime="2024-03-14">14.03.2024</time>
-                </p>
-                <p class="film-description">Strażniczka latarni znajduje na plaży mapę, która prowadzi w głąb wydm. Im dalej idzie, tym rzadziej wraca światło.</p>
-              
-                </span>
-                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
-              </span>
-            </span>
-            <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
-          </article>
-        </li>
-        <li>
-          <article class="film-card">
-            <a class="film-card-link" href="#" tabindex="-1">
-              <span class="film-frame">
-                <span class="film-poster film-poster-2" aria-hidden="true"></span>
-              </span>
-              <span class="visually-hidden">Szept w kotłowni</span>
-            </a>
-            <span class="film-sheet-port">
-              <span class="film-sheet">
-                <!-- W Django link: {% url 'film_detail' film.id %} -->
-              <a class="film-title" href="#" tabindex="-1">Szept w kotłowni</a>
-              <span class="film-body">
-                <ul class="film-genres">
-            <li>Thriller</li>
-                </ul>
-                <p class="film-meta">
-                  <span class="film-duration">104 min</span>
-                  <time datetime="2023-11-02">02.11.2023</time>
-                </p>
-                <p class="film-description">Dozorca słyszy nocą głosy w rurach starej kamienicy. Żaden lokator nie przyznaje się, że schodzi na dół.</p>
-              
-                </span>
-                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
-              </span>
-            </span>
-            <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
-          </article>
-        </li>
-        <li>
-          <article class="film-card">
-            <a class="film-card-link" href="#" tabindex="-1">
-              <span class="film-frame">
-                <span class="film-poster film-poster-3" aria-hidden="true"></span>
-              </span>
-              <span class="visually-hidden">Bilet do północy</span>
-            </a>
-            <span class="film-sheet-port">
-              <span class="film-sheet">
-                <!-- W Django link: {% url 'film_detail' film.id %} -->
-              <a class="film-title" href="#" tabindex="-1">Bilet do północy</a>
-              <span class="film-body">
-                <ul class="film-genres">
-            <li>Komedia</li>
-                </ul>
-                <p class="film-meta">
-                  <span class="film-duration">96 min</span>
-                  <time datetime="2025-01-18">18.01.2025</time>
-                </p>
-                <p class="film-description">Kasjer sprzedaje jeden bilet za dużo i musi wpuścić widza, którego nie ma na żadnej liście. Seans i tak się zaczyna.</p>
-              
-                </span>
-                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
-              </span>
-            </span>
-            <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
-          </article>
-        </li>
-        <li>
-          <article class="film-card">
-            <a class="film-card-link" href="#" tabindex="-1">
-              <span class="film-frame">
-                <span class="film-poster film-poster-4" aria-hidden="true"></span>
-              </span>
-              <span class="visually-hidden">Mapa słonych deszczów</span>
-            </a>
-            <span class="film-sheet-port">
-              <span class="film-sheet">
-                <!-- W Django link: {% url 'film_detail' film.id %} -->
-              <a class="film-title" href="#" tabindex="-1">Mapa słonych deszczów</a>
-              <span class="film-body">
-                <ul class="film-genres">
-            <li>Fantasy</li>
-                </ul>
-                <p class="film-meta">
-                  <span class="film-duration">132 min</span>
-                  <time datetime="2022-09-07">07.09.2022</time>
-                </p>
-                <p class="film-description">W miasteczku pada deszcz, który zostawia sól na parapetach. Dzieci rysują z niej drogi do miejsc, których dorośli nie widzą.</p>
-              
-                </span>
-                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
-              </span>
-            </span>
-            <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
-          </article>
-        </li>
-        <li>
-          <article class="film-card">
-            <a class="film-card-link" href="#" tabindex="-1">
-              <span class="film-frame">
-                <span class="film-poster film-poster-5" aria-hidden="true"></span>
-              </span>
-              <span class="visually-hidden">Ostatni seans na molo</span>
-            </a>
-            <span class="film-sheet-port">
-              <span class="film-sheet">
-                <!-- W Django link: {% url 'film_detail' film.id %} -->
-              <a class="film-title" href="#" tabindex="-1">Ostatni seans na molo</a>
-              <span class="film-body">
-                <ul class="film-genres">
-            <li>Dramat</li>
-            <li>Romans</li>
-                </ul>
-                <p class="film-meta">
-                  <span class="film-duration">110 min</span>
-                  <time datetime="2024-06-21">21.06.2024</time>
-                </p>
-                <p class="film-description">Letnie kino na molo gra jeden film przez całe wakacje. Dwoje widzów siada zawsze w tym samym rzędzie, ale nigdy obok siebie.</p>
-              
-                </span>
-                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
-              </span>
-            </span>
-            <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
-          </article>
-        </li>
-        <li>
-          <article class="film-card">
-            <a class="film-card-link" href="#" tabindex="-1">
-              <span class="film-frame">
-                <span class="film-poster film-poster-6" aria-hidden="true"></span>
-              </span>
-              <span class="visually-hidden">Cień pod wiaduktem</span>
-            </a>
-            <span class="film-sheet-port">
-              <span class="film-sheet">
-                <!-- W Django link: {% url 'film_detail' film.id %} -->
-              <a class="film-title" href="#" tabindex="-1">Cień pod wiaduktem</a>
-              <span class="film-body">
-                <ul class="film-genres">
-            <li>Kryminał</li>
-                </ul>
-                <p class="film-meta">
-                  <span class="film-duration">121 min</span>
-                  <time datetime="2021-12-03">03.12.2021</time>
-                </p>
-                <p class="film-description">Śledcza wraca do dzielnicy, w której zniknął jej brat. Pod wiaduktem ktoś zostawia bilety do kina, które już nie działa.</p>
-              
-                </span>
-                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
-              </span>
-            </span>
-            <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
-          </article>
-        </li>
-        <li>
-          <article class="film-card">
-            <a class="film-card-link" href="#" tabindex="-1">
-              <span class="film-frame">
-                <span class="film-poster film-poster-7" aria-hidden="true"></span>
-              </span>
-              <span class="visually-hidden">Herbaciany ekspres</span>
-            </a>
-            <span class="film-sheet-port">
-              <span class="film-sheet">
-                <!-- W Django link: {% url 'film_detail' film.id %} -->
-              <a class="film-title" href="#" tabindex="-1">Herbaciany ekspres</a>
-              <span class="film-body">
-                <ul class="film-genres">
-            <li>Familijny</li>
-            <li>Animacja</li>
-                </ul>
-                <p class="film-meta">
-                  <span class="film-duration">89 min</span>
-                  <time datetime="2025-05-30">30.05.2025</time>
-                </p>
-                <p class="film-description">Mały pociąg wozi herbatę między wzgórzami i zbiera pasażerów, którzy zgubili dzień tygodnia. Każdy wagon pachnie inaczej.</p>
-              
-                </span>
-                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
-              </span>
-            </span>
-            <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
-          </article>
-        </li>
-        <li>
-          <article class="film-card">
-            <a class="film-card-link" href="#" tabindex="-1">
-              <span class="film-frame">
-                <span class="film-poster film-poster-8" aria-hidden="true"></span>
-              </span>
-              <span class="visually-hidden">Archiwum burz</span>
-            </a>
-            <span class="film-sheet-port">
-              <span class="film-sheet">
-                <!-- W Django link: {% url 'film_detail' film.id %} -->
-              <a class="film-title" href="#" tabindex="-1">Archiwum burz</a>
-              <span class="film-body">
-                <ul class="film-genres">
-            <li>Science fiction</li>
-                </ul>
-                <p class="film-meta">
-                  <span class="film-duration">128 min</span>
-                  <time datetime="2023-04-11">11.04.2023</time>
-                </p>
-                <p class="film-description">W podziemnej bibliotece kataloguje się burze, zanim spadną na miasto. Jedna teczka opisuje deszcz, który już padał.</p>
-              
-                </span>
-                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
-              </span>
-            </span>
-            <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
-          </article>
-        </li>
-        <li>
-          <article class="film-card">
-            <a class="film-card-link" href="#" tabindex="-1">
-              <span class="film-frame">
-                <span class="film-poster film-poster-9" aria-hidden="true"></span>
-              </span>
-              <span class="visually-hidden">Nocny fryzjer</span>
-            </a>
-            <span class="film-sheet-port">
-              <span class="film-sheet">
-                <!-- W Django link: {% url 'film_detail' film.id %} -->
-              <a class="film-title" href="#" tabindex="-1">Nocny fryzjer</a>
-              <span class="film-body">
-                <ul class="film-genres">
-            <li>Komedia</li>
-            <li>Dramat</li>
-                </ul>
-                <p class="film-meta">
-                  <span class="film-duration">101 min</span>
-                  <time datetime="2020-08-19">19.08.2020</time>
-                </p>
-                <p class="film-description">Zakład otwiera się dopiero po ostatnim seansie. Klienci opowiadają fabuły filmów, których nie było w repertuarze.</p>
-              
-                </span>
-                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
-              </span>
-            </span>
-            <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
-          </article>
-        </li>
-        <li>
-          <article class="film-card">
-            <a class="film-card-link" href="#" tabindex="-1">
-              <span class="film-frame">
-                <span class="film-poster film-poster-10" aria-hidden="true"></span>
-              </span>
-              <span class="visually-hidden">Szklany peron</span>
-            </a>
-            <span class="film-sheet-port">
-              <span class="film-sheet">
-                <!-- W Django link: {% url 'film_detail' film.id %} -->
-              <a class="film-title" href="#" tabindex="-1">Szklany peron</a>
-              <span class="film-body">
-                <ul class="film-genres">
-            <li>Thriller</li>
-            <li>Science fiction</li>
-                </ul>
-                <p class="film-meta">
-                  <span class="film-duration">115 min</span>
-                  <time datetime="2026-02-08">08.02.2026</time>
-                </p>
-                <p class="film-description">Pociąg staje na stacji ze szkła, której nie ma na rozkładzie. Pasażerowie widzą na szybach jutrzejsze nagłówki.</p>
-              
-                </span>
-                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
-              </span>
-            </span>
-            <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
-          </article>
-        </li>
-        </ul>
-        <ul class="film-row">
+                <ul class="film-row">
         <li>
           <article class="film-card">
             <a class="film-card-link" href="#">
               <span class="film-frame">
-                <span class="film-poster film-poster-1" aria-hidden="true"></span>
+                <span class="film-poster" aria-hidden="true"><img src="plakat_1.jpg" alt=""></span>
               </span>
               <span class="visually-hidden">Latarnia na wydmie</span>
             </a>
@@ -1724,7 +767,7 @@
           <article class="film-card">
             <a class="film-card-link" href="#">
               <span class="film-frame">
-                <span class="film-poster film-poster-2" aria-hidden="true"></span>
+                <span class="film-poster" aria-hidden="true"><img src="plakat_2.jpg" alt=""></span>
               </span>
               <span class="visually-hidden">Szept w kotłowni</span>
             </a>
@@ -1754,7 +797,7 @@
           <article class="film-card">
             <a class="film-card-link" href="#">
               <span class="film-frame">
-                <span class="film-poster film-poster-3" aria-hidden="true"></span>
+                <span class="film-poster" aria-hidden="true"><img src="plakat_3.jpg" alt=""></span>
               </span>
               <span class="visually-hidden">Bilet do północy</span>
             </a>
@@ -1784,7 +827,7 @@
           <article class="film-card">
             <a class="film-card-link" href="#">
               <span class="film-frame">
-                <span class="film-poster film-poster-4" aria-hidden="true"></span>
+                <span class="film-poster" aria-hidden="true"><img src="plakat_4.jpg" alt=""></span>
               </span>
               <span class="visually-hidden">Mapa słonych deszczów</span>
             </a>
@@ -1814,7 +857,7 @@
           <article class="film-card">
             <a class="film-card-link" href="#">
               <span class="film-frame">
-                <span class="film-poster film-poster-5" aria-hidden="true"></span>
+                <span class="film-poster" aria-hidden="true"><img src="plakat_5.jpg" alt=""></span>
               </span>
               <span class="visually-hidden">Ostatni seans na molo</span>
             </a>
@@ -1845,7 +888,7 @@
           <article class="film-card">
             <a class="film-card-link" href="#">
               <span class="film-frame">
-                <span class="film-poster film-poster-6" aria-hidden="true"></span>
+                <span class="film-poster" aria-hidden="true"><img src="plakat_6.jpg" alt=""></span>
               </span>
               <span class="visually-hidden">Cień pod wiaduktem</span>
             </a>
@@ -1875,7 +918,7 @@
           <article class="film-card">
             <a class="film-card-link" href="#">
               <span class="film-frame">
-                <span class="film-poster film-poster-7" aria-hidden="true"></span>
+                <span class="film-poster" aria-hidden="true"><img src="plakat_7.jpg" alt=""></span>
               </span>
               <span class="visually-hidden">Herbaciany ekspres</span>
             </a>
@@ -1906,7 +949,7 @@
           <article class="film-card">
             <a class="film-card-link" href="#">
               <span class="film-frame">
-                <span class="film-poster film-poster-8" aria-hidden="true"></span>
+                <span class="film-poster" aria-hidden="true"><img src="plakat_8.jpg" alt=""></span>
               </span>
               <span class="visually-hidden">Archiwum burz</span>
             </a>
@@ -1936,7 +979,7 @@
           <article class="film-card">
             <a class="film-card-link" href="#">
               <span class="film-frame">
-                <span class="film-poster film-poster-9" aria-hidden="true"></span>
+                <span class="film-poster" aria-hidden="true"><img src="plakat_9.jpg" alt=""></span>
               </span>
               <span class="visually-hidden">Nocny fryzjer</span>
             </a>
@@ -1967,7 +1010,7 @@
           <article class="film-card">
             <a class="film-card-link" href="#">
               <span class="film-frame">
-                <span class="film-poster film-poster-10" aria-hidden="true"></span>
+                <span class="film-poster" aria-hidden="true"><img src="plakat_10.jpg" alt=""></span>
               </span>
               <span class="visually-hidden">Szklany peron</span>
             </a>
@@ -1995,314 +1038,7 @@
           </article>
         </li>
         </ul>
-        <ul class="film-row film-row-after film-row-clone" aria-hidden="true">
-        <li>
-          <article class="film-card">
-            <a class="film-card-link" href="#" tabindex="-1">
-              <span class="film-frame">
-                <span class="film-poster film-poster-1" aria-hidden="true"></span>
-              </span>
-              <span class="visually-hidden">Latarnia na wydmie</span>
-            </a>
-            <span class="film-sheet-port">
-              <span class="film-sheet">
-                <!-- W Django link: {% url 'film_detail' film.id %} -->
-              <a class="film-title" href="#" tabindex="-1">Latarnia na wydmie</a>
-              <span class="film-body">
-                <ul class="film-genres">
-            <li>Dramat</li>
-            <li>Przygodowy</li>
-                </ul>
-                <p class="film-meta">
-                  <span class="film-duration">118 min</span>
-                  <time datetime="2024-03-14">14.03.2024</time>
-                </p>
-                <p class="film-description">Strażniczka latarni znajduje na plaży mapę, która prowadzi w głąb wydm. Im dalej idzie, tym rzadziej wraca światło.</p>
-              
-                </span>
-                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
-              </span>
-            </span>
-            <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
-          </article>
-        </li>
-        <li>
-          <article class="film-card">
-            <a class="film-card-link" href="#" tabindex="-1">
-              <span class="film-frame">
-                <span class="film-poster film-poster-2" aria-hidden="true"></span>
-              </span>
-              <span class="visually-hidden">Szept w kotłowni</span>
-            </a>
-            <span class="film-sheet-port">
-              <span class="film-sheet">
-                <!-- W Django link: {% url 'film_detail' film.id %} -->
-              <a class="film-title" href="#" tabindex="-1">Szept w kotłowni</a>
-              <span class="film-body">
-                <ul class="film-genres">
-            <li>Thriller</li>
-                </ul>
-                <p class="film-meta">
-                  <span class="film-duration">104 min</span>
-                  <time datetime="2023-11-02">02.11.2023</time>
-                </p>
-                <p class="film-description">Dozorca słyszy nocą głosy w rurach starej kamienicy. Żaden lokator nie przyznaje się, że schodzi na dół.</p>
-              
-                </span>
-                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
-              </span>
-            </span>
-            <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
-          </article>
-        </li>
-        <li>
-          <article class="film-card">
-            <a class="film-card-link" href="#" tabindex="-1">
-              <span class="film-frame">
-                <span class="film-poster film-poster-3" aria-hidden="true"></span>
-              </span>
-              <span class="visually-hidden">Bilet do północy</span>
-            </a>
-            <span class="film-sheet-port">
-              <span class="film-sheet">
-                <!-- W Django link: {% url 'film_detail' film.id %} -->
-              <a class="film-title" href="#" tabindex="-1">Bilet do północy</a>
-              <span class="film-body">
-                <ul class="film-genres">
-            <li>Komedia</li>
-                </ul>
-                <p class="film-meta">
-                  <span class="film-duration">96 min</span>
-                  <time datetime="2025-01-18">18.01.2025</time>
-                </p>
-                <p class="film-description">Kasjer sprzedaje jeden bilet za dużo i musi wpuścić widza, którego nie ma na żadnej liście. Seans i tak się zaczyna.</p>
-              
-                </span>
-                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
-              </span>
-            </span>
-            <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
-          </article>
-        </li>
-        <li>
-          <article class="film-card">
-            <a class="film-card-link" href="#" tabindex="-1">
-              <span class="film-frame">
-                <span class="film-poster film-poster-4" aria-hidden="true"></span>
-              </span>
-              <span class="visually-hidden">Mapa słonych deszczów</span>
-            </a>
-            <span class="film-sheet-port">
-              <span class="film-sheet">
-                <!-- W Django link: {% url 'film_detail' film.id %} -->
-              <a class="film-title" href="#" tabindex="-1">Mapa słonych deszczów</a>
-              <span class="film-body">
-                <ul class="film-genres">
-            <li>Fantasy</li>
-                </ul>
-                <p class="film-meta">
-                  <span class="film-duration">132 min</span>
-                  <time datetime="2022-09-07">07.09.2022</time>
-                </p>
-                <p class="film-description">W miasteczku pada deszcz, który zostawia sól na parapetach. Dzieci rysują z niej drogi do miejsc, których dorośli nie widzą.</p>
-              
-                </span>
-                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
-              </span>
-            </span>
-            <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
-          </article>
-        </li>
-        <li>
-          <article class="film-card">
-            <a class="film-card-link" href="#" tabindex="-1">
-              <span class="film-frame">
-                <span class="film-poster film-poster-5" aria-hidden="true"></span>
-              </span>
-              <span class="visually-hidden">Ostatni seans na molo</span>
-            </a>
-            <span class="film-sheet-port">
-              <span class="film-sheet">
-                <!-- W Django link: {% url 'film_detail' film.id %} -->
-              <a class="film-title" href="#" tabindex="-1">Ostatni seans na molo</a>
-              <span class="film-body">
-                <ul class="film-genres">
-            <li>Dramat</li>
-            <li>Romans</li>
-                </ul>
-                <p class="film-meta">
-                  <span class="film-duration">110 min</span>
-                  <time datetime="2024-06-21">21.06.2024</time>
-                </p>
-                <p class="film-description">Letnie kino na molo gra jeden film przez całe wakacje. Dwoje widzów siada zawsze w tym samym rzędzie, ale nigdy obok siebie.</p>
-              
-                </span>
-                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
-              </span>
-            </span>
-            <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
-          </article>
-        </li>
-        <li>
-          <article class="film-card">
-            <a class="film-card-link" href="#" tabindex="-1">
-              <span class="film-frame">
-                <span class="film-poster film-poster-6" aria-hidden="true"></span>
-              </span>
-              <span class="visually-hidden">Cień pod wiaduktem</span>
-            </a>
-            <span class="film-sheet-port">
-              <span class="film-sheet">
-                <!-- W Django link: {% url 'film_detail' film.id %} -->
-              <a class="film-title" href="#" tabindex="-1">Cień pod wiaduktem</a>
-              <span class="film-body">
-                <ul class="film-genres">
-            <li>Kryminał</li>
-                </ul>
-                <p class="film-meta">
-                  <span class="film-duration">121 min</span>
-                  <time datetime="2021-12-03">03.12.2021</time>
-                </p>
-                <p class="film-description">Śledcza wraca do dzielnicy, w której zniknął jej brat. Pod wiaduktem ktoś zostawia bilety do kina, które już nie działa.</p>
-              
-                </span>
-                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
-              </span>
-            </span>
-            <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
-          </article>
-        </li>
-        <li>
-          <article class="film-card">
-            <a class="film-card-link" href="#" tabindex="-1">
-              <span class="film-frame">
-                <span class="film-poster film-poster-7" aria-hidden="true"></span>
-              </span>
-              <span class="visually-hidden">Herbaciany ekspres</span>
-            </a>
-            <span class="film-sheet-port">
-              <span class="film-sheet">
-                <!-- W Django link: {% url 'film_detail' film.id %} -->
-              <a class="film-title" href="#" tabindex="-1">Herbaciany ekspres</a>
-              <span class="film-body">
-                <ul class="film-genres">
-            <li>Familijny</li>
-            <li>Animacja</li>
-                </ul>
-                <p class="film-meta">
-                  <span class="film-duration">89 min</span>
-                  <time datetime="2025-05-30">30.05.2025</time>
-                </p>
-                <p class="film-description">Mały pociąg wozi herbatę między wzgórzami i zbiera pasażerów, którzy zgubili dzień tygodnia. Każdy wagon pachnie inaczej.</p>
-              
-                </span>
-                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
-              </span>
-            </span>
-            <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
-          </article>
-        </li>
-        <li>
-          <article class="film-card">
-            <a class="film-card-link" href="#" tabindex="-1">
-              <span class="film-frame">
-                <span class="film-poster film-poster-8" aria-hidden="true"></span>
-              </span>
-              <span class="visually-hidden">Archiwum burz</span>
-            </a>
-            <span class="film-sheet-port">
-              <span class="film-sheet">
-                <!-- W Django link: {% url 'film_detail' film.id %} -->
-              <a class="film-title" href="#" tabindex="-1">Archiwum burz</a>
-              <span class="film-body">
-                <ul class="film-genres">
-            <li>Science fiction</li>
-                </ul>
-                <p class="film-meta">
-                  <span class="film-duration">128 min</span>
-                  <time datetime="2023-04-11">11.04.2023</time>
-                </p>
-                <p class="film-description">W podziemnej bibliotece kataloguje się burze, zanim spadną na miasto. Jedna teczka opisuje deszcz, który już padał.</p>
-              
-                </span>
-                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
-              </span>
-            </span>
-            <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
-          </article>
-        </li>
-        <li>
-          <article class="film-card">
-            <a class="film-card-link" href="#" tabindex="-1">
-              <span class="film-frame">
-                <span class="film-poster film-poster-9" aria-hidden="true"></span>
-              </span>
-              <span class="visually-hidden">Nocny fryzjer</span>
-            </a>
-            <span class="film-sheet-port">
-              <span class="film-sheet">
-                <!-- W Django link: {% url 'film_detail' film.id %} -->
-              <a class="film-title" href="#" tabindex="-1">Nocny fryzjer</a>
-              <span class="film-body">
-                <ul class="film-genres">
-            <li>Komedia</li>
-            <li>Dramat</li>
-                </ul>
-                <p class="film-meta">
-                  <span class="film-duration">101 min</span>
-                  <time datetime="2020-08-19">19.08.2020</time>
-                </p>
-                <p class="film-description">Zakład otwiera się dopiero po ostatnim seansie. Klienci opowiadają fabuły filmów, których nie było w repertuarze.</p>
-              
-                </span>
-                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
-              </span>
-            </span>
-            <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
-          </article>
-        </li>
-        <li>
-          <article class="film-card">
-            <a class="film-card-link" href="#" tabindex="-1">
-              <span class="film-frame">
-                <span class="film-poster film-poster-10" aria-hidden="true"></span>
-              </span>
-              <span class="visually-hidden">Szklany peron</span>
-            </a>
-            <span class="film-sheet-port">
-              <span class="film-sheet">
-                <!-- W Django link: {% url 'film_detail' film.id %} -->
-              <a class="film-title" href="#" tabindex="-1">Szklany peron</a>
-              <span class="film-body">
-                <ul class="film-genres">
-            <li>Thriller</li>
-            <li>Science fiction</li>
-                </ul>
-                <p class="film-meta">
-                  <span class="film-duration">115 min</span>
-                  <time datetime="2026-02-08">08.02.2026</time>
-                </p>
-                <p class="film-description">Pociąg staje na stacji ze szkła, której nie ma na rozkładzie. Pasażerowie widzą na szybach jutrzejsze nagłówki.</p>
-              
-                </span>
-                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
-              </span>
-            </span>
-            <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
-          </article>
-        </li>
-        </ul>
-          </div>
+                  </div>
         </div>
         <button type="button" class="strip-arrow strip-arrow-next" aria-label="Następny film">›</button>
       </div>
@@ -2556,12 +1292,19 @@
     (function () {
       var strip = document.querySelector(".film-strip");
       var scroller = document.querySelector(".film-scroller");
-      var originalRow = scroller.querySelector(".film-row:not(.film-row-clone)");
-      var beforeRow = scroller.querySelector(".film-row-before");
-      var afterRow = scroller.querySelector(".film-row-after");
+      var originalRow = scroller.querySelector(".film-row");
+      // Drugi zestaw powstaje z oryginału i stoi przed nim, żeby pierwsza karta dała się wyśrodkować.
+      var cloneRow = originalRow.cloneNode(true);
+      cloneRow.classList.add("film-row-clone");
+      cloneRow.setAttribute("aria-hidden", "true");
+      var focusables = cloneRow.querySelectorAll("a, button");
+      var focusIndex = 0;
+      for (focusIndex = 0; focusIndex < focusables.length; focusIndex += 1) {
+        focusables[focusIndex].setAttribute("tabindex", "-1");
+      }
+      originalRow.parentNode.insertBefore(cloneRow, originalRow);
       var reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
       var touchQuery = window.matchMedia("(hover: none), (pointer: coarse)");
-      var hasScrollEnd = "onscrollend" in scroller;
       var quietUntil = 0;
       var flowFrame = 0;
       var flowing = false;
@@ -2571,21 +1314,8 @@
       var stepTimer = null;
       var scrollEndTimer = null;
       var settling = false;
-      var suppressLoop = 0;
-      var pointerOriginX = 0;
-      var pointerOriginY = 0;
-      var pointerDown = false;
-      var pointerDragged = false;
-      var pointerStartedAt = 0;
-      var animFrame = 0;
-      var animating = false;
-      var activeObserver = null;
 
       // [POZA MATERIAŁAMI] Autoplay jest wyłączony tylko przy ograniczeniu ruchu.
-      function autoplayAllowed() {
-        return !reducedQuery.matches;
-      }
-
       // [POZA MATERIAŁAMI] Czy system prosi o ograniczenie animacji.
       function reducedMotion() {
         return reducedQuery.matches;
@@ -2609,8 +1339,8 @@
       // [POZA MATERIAŁAMI] Szerokość jednego zestawu: pierwsza karta zestawu po minus pierwsza karta oryginału.
       function setWidth() {
         var originalFirst = originalRow.querySelector(".film-card");
-        var afterFirst = afterRow.querySelector(".film-card");
-        return afterFirst.offsetLeft - originalFirst.offsetLeft;
+        var afterFirst = cloneRow.querySelector(".film-card");
+        return originalFirst.offsetLeft - afterFirst.offsetLeft;
       }
 
       // [POZA MATERIAŁAMI] Krok o jedną kartę: szerokość karty plus odstęp rzędu.
@@ -2649,22 +1379,24 @@
 
       // [POZA MATERIAŁAMI] Przeskok o jeden zestaw, gdy wyśrodkowana karta jest w klonie.
       function jumpToOriginalIfNeeded() {
-        if (settling || suppressLoop > 0) {
-          return;
-        }
-        var card = centeredCard();
-        if (!card) {
-          return;
-        }
-        var row = card.closest(".film-row");
-        if (!row || row === originalRow) {
+        if (settling) {
           return;
         }
         var width = setWidth();
-        if (!width) {
+        var view = scroller.clientWidth;
+        if (!width || !view) {
           return;
         }
-        var delta = row.classList.contains("film-row-before") ? width : -width;
+        var left = scroller.scrollLeft;
+        var delta = 0;
+        if (left < view) {
+          delta = width;
+        } else if (left >= width + view) {
+          delta = -width;
+        }
+        if (!delta) {
+          return;
+        }
         settling = true;
         scroller.classList.add("is-jumping");
         scroller.scrollLeft += delta;
@@ -2676,10 +1408,22 @@
 
       // [POZA MATERIAŁAMI] Po zakończeniu przewijania sprawdź, czy trzeba zapętlić.
       function onScrollEnd() {
-        if (suppressLoop > 0 || settling || animating) {
+        if (settling) {
           return;
         }
         jumpToOriginalIfNeeded();
+        if (!touchMode()) {
+          return;
+        }
+        // Panel zostaje tylko na karcie, która jest teraz na środku.
+        var center = centeredCard();
+        var openCards = scroller.querySelectorAll(".film-card.is-open");
+        var index = 0;
+        for (index = 0; index < openCards.length; index += 1) {
+          if (openCards[index] !== center) {
+            closePanel(openCards[index], false);
+          }
+        }
       }
 
       // [POZA MATERIAŁAMI] Zatrzymaj zaplanowany krok autoplay.
@@ -2692,7 +1436,7 @@
 
       // [POZA MATERIAŁAMI] Twarda pauza: przycisk, ukryta karta, ograniczenie ruchu albo fokus z klawiatury.
       function hardPaused() {
-        return !autoplayAllowed() || document.hidden || strip.matches(":has(:focus-visible)");
+        return reducedMotion() || document.hidden || strip.matches(":has(:focus-visible)");
       }
 
       // [POZA MATERIAŁAMI] Zatrzymaj pętlę ruchu. Klasa is-flowing zostaje, żeby snap nie szarpnął pozycji.
@@ -2717,7 +1461,7 @@
           return;
         }
         var now = window.performance.now();
-        if (hardPaused() || touchMode() || strip.matches(":hover") || Date.now() < quietUntil || animating) {
+        if (hardPaused() || touchMode() || strip.matches(":hover") || Date.now() < quietUntil) {
           haltFlow();
           return;
         }
@@ -2742,7 +1486,7 @@
 
       // [POZA MATERIAŁAMI] Włącz ciągły ruch na desktopie, gdy nic go nie trzyma.
       function startFlow() {
-        if (flowing || touchMode() || hardPaused() || animating) {
+        if (flowing || touchMode() || hardPaused()) {
           return;
         }
         if (strip.matches(":hover") || Date.now() < quietUntil) {
@@ -2759,9 +1503,6 @@
         stopTicks();
         if (hardPaused()) {
           haltFlow();
-          return;
-        }
-        if (animating) {
           return;
         }
         var wait = quietUntil - Date.now();
@@ -2787,7 +1528,7 @@
 
       // [POZA MATERIAŁAMI] Ręczny gest wstrzymuje autoplay na podany czas.
       function noteQuiet(ms) {
-        if (!autoplayAllowed()) {
+        if (reducedMotion()) {
           return;
         }
         quietUntil = Date.now() + ms;
@@ -2795,81 +1536,13 @@
         tryStart();
       }
 
-      // [POZA MATERIAŁAMI] easeInOut na czas własnego kroku.
-      function easeInOut(progress) {
-        if (progress < 0.5) {
-          return 4 * progress * progress * progress;
-        }
-        return 1 - Math.pow(-2 * progress + 2, 3) / 2;
-      }
-
-      // [POZA MATERIAŁAMI] Przerwij własną animację, gdy użytkownik sam ruszy pas.
-      function cancelAnimation() {
-        if (animFrame) {
-          window.cancelAnimationFrame(animFrame);
-          animFrame = 0;
-        }
-        if (animating) {
-          suppressLoop = Math.max(0, suppressLoop - 1);
-        }
-        animating = false;
-        scroller.classList.remove("is-animating");
-      }
-
-      // [POZA MATERIAŁAMI] Po kroku dociągnij kartę do środka i dopiero wtedy zapętlij.
-      function finishAnimation(done) {
-        animFrame = 0;
-        animating = false;
-        suppressLoop = Math.max(0, suppressLoop - 1);
-        var card = centeredCard();
-        if (card) {
-          scroller.scrollLeft = centerOf(card);
-        }
-        jumpToOriginalIfNeeded();
-        scroller.classList.remove("is-animating");
-        if (done) {
-          done();
-        }
-        tryStart();
-      }
-
-      // [POZA MATERIAŁAMI] Animacja scrollLeft przez requestAnimationFrame, około 600 ms.
-      function animateTo(targetLeft, done) {
-        stopFlow();
-        cancelAnimation();
-        var start = scroller.scrollLeft;
-        var change = targetLeft - start;
-        suppressLoop += 1;
-        scroller.classList.add("is-animating");
-        if (reducedMotion() || Math.abs(change) < 0.5) {
-          scroller.scrollLeft = targetLeft;
-          finishAnimation(done);
-          return;
-        }
-        animating = true;
-        var startedAt = 0;
-        var duration = 600;
-        function frame(now) {
-          if (!animating) {
-            return;
-          }
-          if (!startedAt) {
-            startedAt = now;
-          }
-          var progress = Math.min(1, (now - startedAt) / duration);
-          scroller.scrollLeft = start + change * easeInOut(progress);
-          if (progress < 1) {
-            animFrame = window.requestAnimationFrame(frame);
-          } else {
-            finishAnimation(done);
-          }
-        }
-        animFrame = window.requestAnimationFrame(frame);
-      }
-
-      // [POZA MATERIAŁAMI] Przewiń o jedną kartę w podaną stronę własną animacją.
-      function animateBy(direction, done) {
-        animateTo(scroller.scrollLeft + direction * cardStep(), done);
+      // Krok o jedną kartę natywnym przewijaniem, ze snapem.
+      function scrollByCard(direction) {
+        var behavior = reducedMotion() ? "auto" : "smooth";
+        scroller.scrollTo({
+          left: scroller.scrollLeft + direction * cardStep(),
+          behavior: behavior
+        });
       }
 
       // [POZA MATERIAŁAMI] Jeden krok autoplay do przodu.
@@ -2878,19 +1551,18 @@
         if (hardPaused() || touchPanelOpen()) {
           return;
         }
-        if (Date.now() < quietUntil || animating) {
+        if (Date.now() < quietUntil) {
           tryStart();
           return;
         }
-        animateBy(1, function () {
-          tryStart();
-        });
+        scrollByCard(1);
+        tryStart();
       }
 
       // [POZA MATERIAŁAMI] Przewiń o jedną kartę w podaną stronę.
       function scrollOne(direction) {
         noteQuiet(gestureQuiet());
-        animateBy(direction);
+        scrollByCard(direction);
       }
 
       // [POZA MATERIAŁAMI] Czy na dotyku któryś panel jest otwarty.
@@ -2928,62 +1600,29 @@
         }
       }
 
-      // [POZA MATERIAŁAMI] Na dotyku klasę is-active dostaje karta w wąskim pasie środka.
-      function bindActiveCards() {
+      // [POZA MATERIAŁAMI] Reakcja na zmianę wskaźnika albo prefers-reduced-motion.
+      function onMediaChange() {
         var cards = scroller.querySelectorAll(".film-card");
         var index = 0;
-        if (activeObserver) {
-          activeObserver.disconnect();
-          activeObserver = null;
+        if (reducedMotion()) {
+          stopTicks();
+          stopFlow();
         }
         if (!touchMode()) {
           for (index = 0; index < cards.length; index += 1) {
-            cards[index].classList.remove("is-active");
             closePanel(cards[index], false);
           }
-          return;
         }
-        activeObserver = new IntersectionObserver(function (entries) {
-          var entryIndex = 0;
-          for (entryIndex = 0; entryIndex < entries.length; entryIndex += 1) {
-            var entryCard = entries[entryIndex].target;
-            if (entries[entryIndex].isIntersecting) {
-              if (!entryCard.classList.contains("is-active")) {
-                entryCard.classList.add("is-active");
-              }
-            } else {
-              entryCard.classList.remove("is-active");
-              closePanel(entryCard, false);
-            }
-          }
-        }, {
-          root: scroller,
-          rootMargin: "0px -45% 0px -45%",
-          threshold: 0
-        });
-        for (index = 0; index < cards.length; index += 1) {
-          activeObserver.observe(cards[index]);
-        }
-      }
-
-      // [POZA MATERIAŁAMI] Reakcja na zmianę wskaźnika albo prefers-reduced-motion.
-      function onMediaChange() {
-        if (!autoplayAllowed()) {
-          stopTicks();
-        }
-        bindActiveCards();
         tryStart();
       }
 
       // [POZA MATERIAŁAMI] Start: pierwsza karta oryginału na środku, bez animacji.
       function centerOriginal() {
         var card = originalRow.querySelector(".film-card");
-        suppressLoop += 1;
         scroller.classList.add("is-jumping");
         scroller.scrollLeft = centerOf(card);
         window.requestAnimationFrame(function () {
           scroller.classList.remove("is-jumping");
-          suppressLoop = Math.max(0, suppressLoop - 1);
         });
       }
 
@@ -2995,14 +1634,19 @@
         }
       }
 
-      if (hasScrollEnd) {
-        scroller.addEventListener("scrollend", onScrollEnd);
-      } else {
-        scroller.addEventListener("scroll", function () {
-          window.clearTimeout(scrollEndTimer);
-          scrollEndTimer = window.setTimeout(onScrollEnd, 120);
+      var jumpFrame = 0;
+      scroller.addEventListener("scroll", function () {
+        window.clearTimeout(scrollEndTimer);
+        scrollEndTimer = window.setTimeout(onScrollEnd, 120);
+        // Skok pętli w następnej klatce, zanim widać przerwę. Zamknięcie panelu zostaje na debounce.
+        if (jumpFrame) {
+          return;
+        }
+        jumpFrame = window.requestAnimationFrame(function () {
+          jumpFrame = 0;
+          jumpToOriginalIfNeeded();
         });
-      }
+      });
 
       strip.querySelector(".strip-arrow-prev").addEventListener("click", function () {
         scrollOne(-1);
@@ -3023,46 +1667,14 @@
       });
 
       scroller.addEventListener("wheel", function () {
-        cancelAnimation();
         noteQuiet(gestureQuiet());
       }, { passive: true });
 
       scroller.addEventListener("touchstart", function () {
-        cancelAnimation();
+        // Przerwanie płynnego kroku, zanim palec przejmie pas.
+        scroller.scrollLeft = scroller.scrollLeft;
         noteQuiet(8000);
       }, { passive: true });
-
-      scroller.addEventListener("pointerdown", function (event) {
-        cancelAnimation();
-        pointerDown = true;
-        pointerOriginX = event.clientX;
-        pointerOriginY = event.clientY;
-        pointerDragged = false;
-        pointerStartedAt = Date.now();
-        if (event.pointerType === "touch") {
-          noteQuiet(8000);
-        }
-      });
-      scroller.addEventListener("pointermove", function (event) {
-        if (!pointerDown) {
-          return;
-        }
-        var dx = Math.abs(event.clientX - pointerOriginX);
-        var dy = Math.abs(event.clientY - pointerOriginY);
-        if (dx > 10 || dy > 10) {
-          pointerDragged = true;
-          if (event.pointerType !== "touch") {
-            noteQuiet(gestureQuiet());
-          }
-        }
-      });
-      scroller.addEventListener("pointerup", function () {
-        pointerDown = false;
-      });
-      scroller.addEventListener("pointercancel", function () {
-        pointerDown = false;
-        pointerDragged = true;
-      });
 
       scroller.addEventListener("click", function (event) {
         var toggle = event.target.closest(".film-panel-toggle");
@@ -3080,33 +1692,21 @@
           return;
         }
         var link = event.target.closest("a");
-        var moved = pointerDragged;
-        var elapsed = Date.now() - pointerStartedAt;
-        var tap = !moved && elapsed < 500 && pointerStartedAt > 0;
         if (link && link.classList.contains("film-showtimes")) {
-          if (!tap) {
-            event.preventDefault();
-          }
           return;
         }
         if (link && link.classList.contains("film-title")) {
-          if (!tap) {
-            event.preventDefault();
-          }
           return;
         }
-        if (!tap) {
-          if (link) {
-            event.preventDefault();
-          }
-          return;
-        }
-        if (!card.classList.contains("is-active")) {
+        if (card !== centeredCard()) {
           if (link) {
             event.preventDefault();
           }
           noteQuiet(8000);
-          animateTo(centerOf(card));
+          scroller.scrollTo({
+            left: centerOf(card),
+            behavior: reducedMotion() ? "auto" : "smooth"
+          });
           return;
         }
         if (link) {
@@ -3119,7 +1719,6 @@
 
       strip.addEventListener("keydown", function (event) {
         if (event.key === "ArrowLeft" || event.key === "ArrowRight" || event.key === "PageUp" || event.key === "PageDown" || event.key === "Home" || event.key === "End") {
-          cancelAnimation();
           noteQuiet(gestureQuiet());
         }
       });
@@ -3133,11 +1732,7 @@
         }
       });
 
-      var cloneRows = scroller.querySelectorAll(".film-row-clone");
-      var cloneIndex = 0;
-      for (cloneIndex = 0; cloneIndex < cloneRows.length; cloneIndex += 1) {
-        cloneRows[cloneIndex].addEventListener("focusin", blurCloneFocus);
-      }
+      cloneRow.addEventListener("focusin", blurCloneFocus);
 
       if (reducedQuery.addEventListener) {
         reducedQuery.addEventListener("change", onMediaChange);
@@ -3145,7 +1740,6 @@
       }
 
       centerOriginal();
-      bindActiveCards();
       tryStart();
     })();
   </script>
