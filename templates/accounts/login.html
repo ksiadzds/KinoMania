@@ -1,23 +1,46 @@
 {% extends "base.html" %}
+{% load static %}
 {% comment %}Formularz logowania.{% endcomment %}
 
 {% block title %}Logowanie{% endblock %}
 
 {% block content %}
     <section class="container km-section">
-        <div class="row justify-content-center">
-            <div class="col-md-8 col-lg-6">
-                <div class="km-page-card p-4">
-                    <h1 class="h3 mb-3">Logowanie</h1>
-                    <form method="post">
-                        {% csrf_token %}
-                        {{ form.as_p }}
-                        {% if next %}
-                            <input type="hidden" name="next" value="{{ next }}">
-                        {% endif %}
-                        <button type="submit" class="btn btn-warning">Zaloguj się</button>
-                    </form>
-                    <p class="mt-3 mb-0"><a href="{% url 'register' %}">Nie masz konta? Zarejestruj się</a></p>
+        <div class="km-auth-card">
+            <div class="row g-4">
+                <div class="col-lg-6 d-none d-lg-block">
+                    <img src="{% static 'catalog/img/cinema_panel.jpg' %}" alt="" class="km-auth-image">
+                </div>
+                <div class="col-12 col-lg-6 d-flex align-items-center justify-content-center">
+                    <div class="km-auth-form">
+                        <h1 class="km-auth-title">Zaloguj się.</h1>
+                        <p class="km-auth-lead">Zaloguj się, żeby rezerwować miejsca i sprawdzać swoje rezerwacje.</p>
+                        <form method="post">
+                            {% csrf_token %}
+                            {% if form.non_field_errors %}
+                                <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+                            {% endif %}
+                            <div class="km-field">
+                                <label for="{{ form.username.id_for_label }}" class="km-field-label">{{ form.username.label }}</label>
+                                <div class="km-input{% if form.username.errors %} km-input-invalid{% endif %}">{{ form.username }}</div>
+                                {% for error in form.username.errors %}
+                                    <div class="km-field-error">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            <div class="km-field">
+                                <label for="{{ form.password.id_for_label }}" class="km-field-label">{{ form.password.label }}</label>
+                                <div class="km-input{% if form.password.errors %} km-input-invalid{% endif %}">{{ form.password }}</div>
+                                {% for error in form.password.errors %}
+                                    <div class="km-field-error">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            {% if next %}
+                                <input type="hidden" name="next" value="{{ next }}">
+                            {% endif %}
+                            <button type="submit" class="km-btn-pill">Zaloguj się</button>
+                        </form>
+                        <p class="km-auth-switch">Nie masz konta? <a href="{% url 'register' %}">Zarejestruj się</a></p>
+                    </div>
                 </div>
             </div>
         </div>

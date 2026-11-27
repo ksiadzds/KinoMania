@@ -542,3 +542,180 @@ button.km-login {
   background: transparent;
   border-radius: 999px;
 }
+
+/* Formularze logowania, rejestracji i rezerwacji: karta z panelem filmu i pola bez ikon. */
+.km-auth-card {
+  background: var(--km-bg);
+  border: 1px solid var(--km-border);
+  border-radius: var(--km-radius-lg);
+  padding: 1.25rem;
+}
+
+.km-auth-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 32rem;
+  object-fit: cover;
+  border-radius: var(--km-radius-md);
+}
+
+.km-auth-form {
+  width: 100%;
+  max-width: 30rem;
+}
+
+.km-auth-title {
+  margin: 0 0 0.75rem;
+  color: var(--km-text);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.km-auth-lead {
+  margin: 0 0 1.5rem;
+  color: var(--km-muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.km-field {
+  margin-bottom: 1rem;
+}
+
+.km-field-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--km-muted);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+
+.km-input {
+  display: flex;
+  align-items: center;
+  height: 3.5rem;
+  background: var(--km-surface);
+  border: 1px solid var(--km-border);
+  border-radius: var(--km-radius-sm);
+  overflow: hidden;
+}
+
+.km-input input {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--km-text);
+  font: inherit;
+  outline: none;
+  box-shadow: none;
+}
+
+.km-input:focus-within {
+  border-color: var(--km-focus);
+}
+
+.km-input-invalid,
+.km-input-invalid:focus-within {
+  border-color: var(--bs-danger);
+}
+
+.km-input input:-webkit-autofill,
+.km-input input:-webkit-autofill:hover,
+.km-input input:-webkit-autofill:focus,
+.km-input input:autofill {
+  -webkit-text-fill-color: var(--km-text);
+  caret-color: var(--km-text);
+  box-shadow: inset 0 0 0 1000px var(--km-surface);
+  -webkit-box-shadow: inset 0 0 0 1000px var(--km-surface);
+}
+
+.km-field-error {
+  margin-top: 0.25rem;
+  color: var(--bs-danger);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+
+.km-field-error + .km-field-error {
+  margin-top: 0.15rem;
+}
+
+.km-btn-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 3.25rem;
+  margin-top: 0.25rem;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--km-accent);
+  color: var(--km-on-accent);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.km-btn-pill:hover,
+.km-btn-pill:focus-visible {
+  background: var(--km-accent);
+  color: var(--km-on-accent);
+  filter: brightness(0.95);
+}
+
+.km-btn-pill:focus-visible {
+  outline: 2px solid var(--km-focus);
+  outline-offset: 2px;
+}
+
+.km-auth-switch {
+  margin: 1.5rem 0 0;
+  color: var(--km-text);
+  text-align: center;
+}
+
+.km-auth-switch a {
+  color: var(--km-accent-text);
+}
+
+.km-reserve {
+  width: 100%;
+  max-width: 30rem;
+  margin-inline: auto;
+}
+
+.km-reserve-card {
+  width: 100%;
+  max-width: 30rem;
+  margin-top: 1rem;
+  margin-inline: auto;
+}
+
+@media (min-width: 992px) {
+  .km-auth-card > .row > .d-lg-block {
+    position: relative;
+    min-height: 32rem;
+  }
+
+  /* <img> to element zastępowalny: sam top/right/bottom/left go nie rozciąga,
+     więc szerokość i wysokość podajemy jawnie. */
+  .km-auth-image {
+    position: absolute;
+    top: 0;
+    left: calc(var(--bs-gutter-x) * 0.5);
+    width: calc(100% - var(--bs-gutter-x));
+    height: 100%;
+    min-height: 0;
+  }
+}
