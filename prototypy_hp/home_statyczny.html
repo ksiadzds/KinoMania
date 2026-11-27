@@ -277,16 +277,28 @@
       }
     }
 
+    /* [POZA MATERIAŁAMI] Przezroczysty panel i backdrop-filter są poza lekcjami 13-15 i 19-33. */
     .km-categories-menu {
       border: 1px solid var(--km-border);
       border-radius: var(--km-radius-lg);
-      background: var(--km-surface);
+      background: color-mix(in srgb, var(--km-active) 83%, transparent);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
       padding: 0.85rem;
       box-shadow: 0 1.25rem 2.5rem rgb(0 0 0 / 16%);
     }
 
     [data-bs-theme="dark"] .km-categories-menu {
+      background: color-mix(in srgb, var(--km-active) 78%, transparent);
       box-shadow: 0 1.25rem 2.5rem rgb(0 0 0 / 45%);
+    }
+
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .km-categories-menu {
+        background: var(--km-surface);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
     }
 
     .km-categories-grid {
@@ -322,9 +334,17 @@
     .km-categories-menu .km-category:focus,
     .km-categories-menu .km-category:focus-visible,
     .km-categories-menu .km-category.active {
-      background: var(--km-active);
+      /* Jaśniejszy (ciemny motyw) albo głębszy (jasny) odcień --km-active, żeby wiersz odcinał się od szkła. */
+      background: color-mix(in srgb, var(--km-active) 78%, var(--km-text));
       color: var(--km-text);
       font-weight: 700;
+    }
+
+    [data-bs-theme="dark"] .km-categories-menu .km-category:hover,
+    [data-bs-theme="dark"] .km-categories-menu .km-category:focus,
+    [data-bs-theme="dark"] .km-categories-menu .km-category:focus-visible,
+    [data-bs-theme="dark"] .km-categories-menu .km-category.active {
+      background: color-mix(in srgb, var(--km-active) 74%, var(--km-text));
     }
 
     .km-category-go {
@@ -406,20 +426,48 @@
       font-weight: 700;
     }
 
-    #film-select {
-      max-width: 28rem;
-      min-height: 3rem;
-      border-color: var(--km-border);
-      border-radius: var(--km-radius-sm);
-      background-color: var(--km-surface);
-      color: var(--km-text);
+    .km-film-filter {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
     }
 
-    #film-select:focus {
-      border-color: var(--km-accent);
-      outline: 2px solid var(--km-focus);
-      outline-offset: 2px;
-      box-shadow: none;
+    .km-film-filter .km-categories-toggle {
+      max-width: 100%;
+    }
+
+    .km-film-menu.show {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      width: max-content;
+      min-width: 100%;
+      max-width: calc(100vw - 2rem);
+      max-height: 60vh;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .km-film-menu .km-category {
+      white-space: normal;
+    }
+
+    @media (max-width: 575.98px) {
+      .km-film-filter {
+        display: block;
+        width: 100%;
+      }
+
+      .km-film-filter .km-categories-toggle {
+        display: flex;
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .km-film-filter .km-categories-toggle::after {
+        margin-left: auto;
+      }
     }
 
     .form-label {
@@ -652,6 +700,7 @@
   height: var(--poster-h);
   overflow: hidden;
   border-radius: var(--km-radius-md);
+  border: 1px solid #8A8A8A;
   background: var(--bs-tertiary-bg);
   box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 18%);
 }
@@ -915,6 +964,61 @@
       }
     }
 
+    @media (min-width: 992px) {
+      .film-strip-fade {
+        position: relative;
+        box-sizing: border-box;
+        width: 960px;
+        margin-left: calc(50% - 480px);
+        padding-inline: 0;
+      }
+
+      .film-strip-fade::before,
+      .film-strip-fade::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        z-index: 1;
+        width: 18rem;
+        height: calc(16rem * 3 / 2);
+        pointer-events: none;
+      }
+
+      .film-strip-fade::before {
+        left: 0;
+        background: linear-gradient(to right, var(--km-bg) 0%, color-mix(in srgb, var(--km-bg) 70%, transparent) 42%, transparent 100%);
+      }
+
+      .film-strip-fade::after {
+        right: 0;
+        background: linear-gradient(to left, var(--km-bg) 0%, color-mix(in srgb, var(--km-bg) 70%, transparent) 42%, transparent 100%);
+      }
+
+      /* Obrys fokusu leży pod nakładką, więc przy fokusie gradient schodzi. Najazd karty go nie gasi. */
+      .film-strip-fade:has(.film-card:focus-within)::before,
+      .film-strip-fade:has(.film-card:focus-within)::after,
+      .film-strip-fade:has(.film-card.is-open)::before,
+      .film-strip-fade:has(.film-card.is-open)::after,
+      .film-strip-fade:has(:focus-visible)::before,
+      .film-strip-fade:has(:focus-visible)::after {
+        opacity: 0;
+      }
+    }
+
+    @media (min-width: 1200px) {
+      .film-strip-fade {
+        width: 1140px;
+        margin-left: calc(50% - 570px);
+      }
+    }
+
+    @media (min-width: 1400px) {
+      .film-strip-fade {
+        width: 1320px;
+        margin-left: calc(50% - 660px);
+      }
+    }
+
     .film-scroller {
       overflow-x: auto;
       overflow-y: hidden;
@@ -977,7 +1081,7 @@
         justify-content: center;
         position: absolute;
         top: calc(var(--poster-h) / 2);
-        z-index: 2;
+        z-index: 3;
         width: 2.75rem;
         height: 2.75rem;
         padding: 0;
@@ -1192,6 +1296,7 @@
       <div class="d-flex align-items-center gap-2 mb-4">
         <h1 id="now-showing-heading" class="km-section-title mb-0">Teraz gramy</h1>
       </div>
+      <div class="film-strip-fade">
       <div class="film-strip">
         <button type="button" class="strip-arrow strip-arrow-prev" aria-label="Poprzedni film">‹</button>
         <div class="film-scroller" role="region" aria-label="Pas z filmami" tabindex="0">
@@ -2121,6 +2226,7 @@
         </div>
         <button type="button" class="strip-arrow strip-arrow-next" aria-label="Następny film">›</button>
       </div>
+      </div>
 
     </section>
     <section class="container km-section" aria-labelledby="repertoire-heading">
@@ -2136,24 +2242,29 @@
           <li class="nav-item"><a class="nav-link" href="#">czw 3.12</a></li>
         </ul>
       </nav>
-      <form method="get" action="#">
-        <!-- Ukryte pole date oraz select film odpowiadają parametrom ?date= i ?film= w widoku repertuaru. -->
-        <input type="hidden" name="date" value="2026-11-27">
-        <label class="form-label" for="film-select">Wybierz film</label>
-        <select class="form-select" id="film-select" name="film">
-            <option value="">Wszystkie filmy</option>
-            <option value="1">Latarnia na wydmie</option>
-            <option value="2">Szept w kotłowni</option>
-            <option value="3">Bilet do północy</option>
-            <option value="4">Mapa słonych deszczów</option>
-            <option value="5">Ostatni seans na molo</option>
-            <option value="6">Cień pod wiaduktem</option>
-            <option value="7">Herbaciany ekspres</option>
-            <option value="8">Archiwum burz</option>
-            <option value="9">Nocny fryzjer</option>
-            <option value="10">Szklany peron</option>
-        </select>
-      </form>
+      <div class="dropdown km-film-filter">
+        <!-- Dropdown „Wybierz film”: linki z parametrami ?date= i ?film= (pozycja „Wszystkie filmy” bez parametru film). -->
+        <!-- W Django linki generowane pętlą po filmach: ?date={{ date }}&film={{ film.id }} -->
+        <label class="form-label" id="film-filter-label" for="film-filter-toggle">Wybierz film</label>
+        <!-- [POZA MATERIAŁAMI] Ikona kamery jako inline SVG, bez biblioteki ikon. -->
+        <button type="button" class="km-categories-toggle dropdown-toggle" id="film-filter-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-controls="film-filter-menu" aria-labelledby="film-filter-label">
+          <svg class="km-grid-icon" viewBox="0 0 24 24" width="18" height="18" focusable="false" aria-hidden="true"><path d="M9 7.4 10.2 5.4h3.6L15 7.4h2.2A1.8 1.8 0 0 1 19 9.2v7.4a1.8 1.8 0 0 1-1.8 1.8H6.8A1.8 1.8 0 0 1 5 16.6V9.2a1.8 1.8 0 0 1 1.8-1.8H9Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path><circle cx="12" cy="12.5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.7"></circle></svg>
+          Wszystkie filmy
+        </button>
+        <div class="dropdown-menu km-categories-menu km-film-menu" id="film-filter-menu" aria-labelledby="film-filter-label">
+          <a class="dropdown-item km-category active" href="?date=2026-11-27" aria-current="true">Wszystkie filmy<span class="km-category-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></a>
+          <a class="dropdown-item km-category" href="?date=2026-11-27&film=1">Latarnia na wydmie<span class="km-category-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></a>
+          <a class="dropdown-item km-category" href="?date=2026-11-27&film=2">Szept w kotłowni<span class="km-category-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></a>
+          <a class="dropdown-item km-category" href="?date=2026-11-27&film=3">Bilet do północy<span class="km-category-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></a>
+          <a class="dropdown-item km-category" href="?date=2026-11-27&film=4">Mapa słonych deszczów<span class="km-category-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></a>
+          <a class="dropdown-item km-category" href="?date=2026-11-27&film=5">Ostatni seans na molo<span class="km-category-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></a>
+          <a class="dropdown-item km-category" href="?date=2026-11-27&film=6">Cień pod wiaduktem<span class="km-category-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></a>
+          <a class="dropdown-item km-category" href="?date=2026-11-27&film=7">Herbaciany ekspres<span class="km-category-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></a>
+          <a class="dropdown-item km-category" href="?date=2026-11-27&film=8">Archiwum burz<span class="km-category-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></a>
+          <a class="dropdown-item km-category" href="?date=2026-11-27&film=9">Nocny fryzjer<span class="km-category-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></a>
+          <a class="dropdown-item km-category" href="?date=2026-11-27&film=10">Szklany peron<span class="km-category-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></a>
+        </div>
+      </div>
       <ul class="screening-list list-unstyled mb-0 mt-3">
         <li class="screening-row d-flex align-items-start gap-3 border-bottom py-3">
           <img class="screening-poster" src="plakat_1.jpg" alt="Plakat filmu Latarnia na wydmie" width="160" height="240" loading="lazy">

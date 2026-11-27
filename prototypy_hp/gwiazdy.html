@@ -275,16 +275,28 @@
       }
     }
 
+    /* [POZA MATERIAŁAMI] Przezroczysty panel i backdrop-filter są poza lekcjami 13-15 i 19-33. */
     .km-categories-menu {
       border: 1px solid var(--km-border);
       border-radius: var(--km-radius-lg);
-      background: var(--km-surface);
+      background: color-mix(in srgb, var(--km-active) 83%, transparent);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
       padding: 0.85rem;
       box-shadow: 0 1.25rem 2.5rem rgb(0 0 0 / 16%);
     }
 
     [data-bs-theme="dark"] .km-categories-menu {
+      background: color-mix(in srgb, var(--km-active) 78%, transparent);
       box-shadow: 0 1.25rem 2.5rem rgb(0 0 0 / 45%);
+    }
+
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .km-categories-menu {
+        background: var(--km-surface);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
     }
 
     .km-categories-grid {
@@ -320,9 +332,17 @@
     .km-categories-menu .km-category:focus,
     .km-categories-menu .km-category:focus-visible,
     .km-categories-menu .km-category.active {
-      background: var(--km-active);
+      /* Jaśniejszy (ciemny motyw) albo głębszy (jasny) odcień --km-active, żeby wiersz odcinał się od szkła. */
+      background: color-mix(in srgb, var(--km-active) 78%, var(--km-text));
       color: var(--km-text);
       font-weight: 700;
+    }
+
+    [data-bs-theme="dark"] .km-categories-menu .km-category:hover,
+    [data-bs-theme="dark"] .km-categories-menu .km-category:focus,
+    [data-bs-theme="dark"] .km-categories-menu .km-category:focus-visible,
+    [data-bs-theme="dark"] .km-categories-menu .km-category.active {
+      background: color-mix(in srgb, var(--km-active) 74%, var(--km-text));
     }
 
     .km-category-go {
