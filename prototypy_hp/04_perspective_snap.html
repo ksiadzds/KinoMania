@@ -1,0 +1,757 @@
+<!--
+  Wzór: https://codepen.io/jsulpis/pen/VwBNoEb
+  Autor wzoru: Julien Sulpis
+  własna implementacja
+-->
+<!DOCTYPE html>
+<html lang="pl" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KinoMania — obrót 3D w perspektywie, rząd</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      min-height: 100vh;
+    }
+
+    .page-kicker {
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    /* Karta stoi lekko obrócona. Najazd składa dwa obroty: zawias w środku i salto, które prostuje rewers. */
+    .film-card {
+      --turn: 1.05s;
+      position: relative;
+      display: block;
+      flex: 0 0 auto;
+      width: min(72vw, 13.75rem);
+      aspect-ratio: 2 / 3;
+      color: #f6f3ee;
+      text-decoration: none;
+      perspective: 46rem;
+    }
+
+    .film-card:focus-visible {
+      outline: 2px solid var(--bs-warning);
+      outline-offset: 4px;
+    }
+
+    .film-card::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      left: 10%;
+      right: 10%;
+      bottom: -0.35rem;
+      height: 0.75rem;
+      background: radial-gradient(ellipse at center, rgb(0 0 0 / 50%), transparent 70%);
+      pointer-events: none;
+    }
+
+    .film-pivot,
+    .film-tumble {
+      display: block;
+      height: 100%;
+      transform-style: preserve-3d;
+    }
+
+    .film-pivot {
+      position: relative;
+      transform: rotateX(12deg) rotateY(-16deg);
+      transform-origin: 50% 55%;
+      transition: transform var(--turn) ease-out;
+    }
+
+    .film-tumble {
+      position: relative;
+      transform: rotateX(0deg) rotateY(0deg);
+      transition: transform 0.9s ease;
+    }
+
+    .film-card:hover .film-pivot,
+    .film-card:focus .film-pivot,
+    .film-card:focus-within .film-pivot,
+    .film-card:active .film-pivot {
+      transform: rotateX(0deg) rotateY(180deg);
+    }
+
+    .film-card:hover .film-tumble,
+    .film-card:focus .film-tumble,
+    .film-card:focus-within .film-tumble,
+    .film-card:active .film-tumble {
+      transform: rotateX(180deg) rotateY(180deg);
+      transition-delay: 0.1s;
+    }
+
+    /* Płaszczyzna za plakatem daje grubość, gdy karta jest przekrzywiona. */
+    .film-tumble::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 0.85rem;
+      background: linear-gradient(160deg, #3a3128, #100e0c 55%);
+      transform: translateZ(-12px);
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+    }
+
+    .film-face {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 0.85rem;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      box-shadow: 0 0.85rem 1.6rem rgb(0 0 0 / 38%);
+    }
+
+    .film-face-back {
+      transform: rotateX(180deg);
+      background:
+        linear-gradient(165deg, rgb(7 9 14 / 92%), rgb(7 9 14 / 74%)),
+        linear-gradient(-45deg, var(--c2), var(--c1) 55%, var(--c3));
+    }
+
+    .film-poster {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at var(--spot-x) var(--spot-y), var(--spot) 0 14%, transparent 15%),
+        linear-gradient(var(--angle), var(--c1), var(--c2) 52%, var(--c3));
+    }
+
+    .film-poster::after {
+      content: "";
+      position: absolute;
+      inset: 0.7rem;
+      border: 1px solid rgb(255 255 255 / 28%);
+      border-radius: 0.35rem;
+    }
+
+    .film-front-title,
+    .film-back-title {
+      margin: 0;
+      font-weight: 650;
+      line-height: 1.25;
+    }
+
+    .film-front-title {
+      position: relative;
+      z-index: 1;
+      margin-top: auto;
+      padding: 2.2rem 0.85rem 0.85rem;
+      background: linear-gradient(to top, rgb(0 0 0 / 82%), rgb(0 0 0 / 0));
+      font-size: 1rem;
+      text-shadow: 0 0.08rem 0.35rem rgb(0 0 0 / 75%);
+    }
+
+    .film-back-title {
+      flex: 0 0 auto;
+      padding: 0.85rem 0.85rem 0.35rem;
+      font-size: 0.98rem;
+    }
+
+    .film-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 0 0.85rem 0.85rem;
+      overflow: auto;
+    }
+
+    .film-genres {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      margin: 0 0 0.45rem;
+      padding: 0;
+      list-style: none;
+    }
+
+    .film-genres li {
+      padding: 0.05rem 0.45rem;
+      border: 1px solid rgb(255 255 255 / 35%);
+      border-radius: 999px;
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .film-meta {
+      display: flex;
+      gap: 0.6rem;
+      margin: 0 0 0.4rem;
+      color: #f0d48a;
+      font-size: 0.78rem;
+    }
+
+    .film-description {
+      margin: 0;
+      color: rgb(246 243 238 / 86%);
+      font-size: 0.8rem;
+      line-height: 1.35;
+    }
+
+    .film-tone-1 { --c1:#0e3a3c; --c2:#d7b07a; --c3:#1b120c; --spot:#f3e6cf; --spot-x:72%; --spot-y:24%; --angle:158deg; }
+    .film-tone-2 { --c1:#2a1210; --c2:#8a3b2a; --c3:#100c0c; --spot:#e7b39a; --spot-x:30%; --spot-y:70%; --angle:200deg; }
+    .film-tone-3 { --c1:#14213d; --c2:#c9a227; --c3:#0b1020; --spot:#f6e7a8; --spot-x:78%; --spot-y:18%; --angle:145deg; }
+    .film-tone-4 { --c1:#12352e; --c2:#7fbfc4; --c3:#101820; --spot:#e8fff8; --spot-x:40%; --spot-y:32%; --angle:170deg; }
+    .film-tone-5 { --c1:#3a1d3c; --c2:#e07a5f; --c3:#141826; --spot:#ffd6c9; --spot-x:64%; --spot-y:36%; --angle:150deg; }
+    .film-tone-6 { --c1:#1c2430; --c2:#5c6b7a; --c3:#0c0e12; --spot:#f0c36a; --spot-x:22%; --spot-y:22%; --angle:190deg; }
+    .film-tone-7 { --c1:#3d4a1e; --c2:#e0a35a; --c3:#24180f; --spot:#fff1d2; --spot-x:68%; --spot-y:62%; --angle:135deg; }
+    .film-tone-8 { --c1:#101833; --c2:#3d6cb5; --c3:#070910; --spot:#b9d4ff; --spot-x:50%; --spot-y:20%; --angle:185deg; }
+    .film-tone-9 { --c1:#4a1c2a; --c2:#d4c4b0; --c3:#140c10; --spot:#f7efe6; --spot-x:76%; --spot-y:30%; --angle:160deg; }
+    .film-tone-10 { --c1:#10242e; --c2:#6ec8c8; --c3:#1a1030; --spot:#e7fbff; --spot-x:34%; --spot-y:28%; --angle:175deg; }
+
+    /* Dwie równe listy. Odległość między nimi jest okresem pętli, więc zawinięcie nie skacze. */
+    .snap-row {
+      display: flex;
+      margin: 0;
+      padding: 2.25rem 0 2.6rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: auto;
+      overscroll-behavior-x: contain;
+    }
+
+    .snap-row.is-smooth {
+      scroll-snap-type: none;
+      scrollbar-width: none;
+    }
+
+    .snap-row.is-smooth::-webkit-scrollbar {
+      display: none;
+    }
+
+    .snap-row.is-smooth.is-snapping {
+      scroll-snap-type: x mandatory;
+    }
+
+    .film-row {
+      display: flex;
+      flex: 0 0 auto;
+      gap: 1rem;
+      margin: 0;
+      padding: 0 1rem 0 0;
+      list-style: none;
+    }
+
+    .snap-row .film-card {
+      scroll-snap-align: start;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .film-pivot,
+      .film-tumble,
+      .film-face,
+      .film-face-back,
+      .film-card:hover .film-pivot,
+      .film-card:focus .film-pivot,
+      .film-card:focus-within .film-pivot,
+      .film-card:active .film-pivot,
+      .film-card:hover .film-tumble,
+      .film-card:focus .film-tumble,
+      .film-card:focus-within .film-tumble,
+      .film-card:active .film-tumble {
+        transition: none;
+        transform: none;
+      }
+
+      .film-tumble::before {
+        content: none;
+      }
+
+      .film-face {
+        -webkit-backface-visibility: visible;
+        backface-visibility: visible;
+      }
+
+      .film-face-back {
+        opacity: 0;
+      }
+
+      .film-card:hover .film-face-front,
+      .film-card:focus .film-face-front,
+      .film-card:focus-within .film-face-front,
+      .film-card:active .film-face-front {
+        opacity: 0;
+      }
+
+      .film-card:hover .film-face-back,
+      .film-card:focus .film-face-back,
+      .film-card:focus-within .film-face-back,
+      .film-card:active .film-face-back {
+        opacity: 1;
+      }
+
+      .film-row-clone {
+        display: none;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <main class="container-fluid py-4 px-3 px-lg-4">
+    <p class="page-kicker text-warning small mb-2">Prototyp 04 · obrót 3D w perspektywie</p>
+    <h1 class="h3 mb-2">W repertuarze</h1>
+    <p class="text-secondary mb-4">Rząd jedzie sam. Najedź, dotknij albo przejdź tabulatorem, żeby go zatrzymać. Kółkiem i palcem przewijasz ręcznie. Karta obraca się w głąb i pokazuje rewers.</p>
+    <div class="snap-row" data-snap-row>
+        <ul class="film-row">
+        <li>
+          <!-- W Django link: {% url 'film_detail' film.id %} -->
+          <a class="film-card film-tone-1" href="#">
+            <span class="film-pivot">
+              <span class="film-tumble">
+                <span class="film-face film-face-front">
+                  <span class="film-poster" aria-hidden="true"></span>
+                  <span class="film-front-title">Latarnia na wydmie</span>
+                </span>
+                <span class="film-face film-face-back">
+                  <span class="film-back-title">Latarnia na wydmie</span>
+                  <span class="film-body">
+                    <ul class="film-genres">
+                  <li>Dramat</li>
+                  <li>Przygodowy</li>
+                    </ul>
+                    <p class="film-meta">
+                      <span class="film-duration">118 min</span>
+                      <time datetime="2024-03-14">14.03.2024</time>
+                    </p>
+                    <p class="film-description">Strażniczka latarni znajduje na plaży mapę, która prowadzi w głąb wydm. Im dalej idzie, tym rzadziej wraca światło.</p>
+                  </span>
+                </span>
+              </span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <!-- W Django link: {% url 'film_detail' film.id %} -->
+          <a class="film-card film-tone-2" href="#">
+            <span class="film-pivot">
+              <span class="film-tumble">
+                <span class="film-face film-face-front">
+                  <span class="film-poster" aria-hidden="true"></span>
+                  <span class="film-front-title">Szept w kotłowni</span>
+                </span>
+                <span class="film-face film-face-back">
+                  <span class="film-back-title">Szept w kotłowni</span>
+                  <span class="film-body">
+                    <ul class="film-genres">
+                  <li>Thriller</li>
+                    </ul>
+                    <p class="film-meta">
+                      <span class="film-duration">104 min</span>
+                      <time datetime="2023-11-02">02.11.2023</time>
+                    </p>
+                    <p class="film-description">Dozorca słyszy nocą głosy w rurach starej kamienicy. Żaden lokator nie przyznaje się, że schodzi na dół.</p>
+                  </span>
+                </span>
+              </span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <!-- W Django link: {% url 'film_detail' film.id %} -->
+          <a class="film-card film-tone-3" href="#">
+            <span class="film-pivot">
+              <span class="film-tumble">
+                <span class="film-face film-face-front">
+                  <span class="film-poster" aria-hidden="true"></span>
+                  <span class="film-front-title">Bilet do północy</span>
+                </span>
+                <span class="film-face film-face-back">
+                  <span class="film-back-title">Bilet do północy</span>
+                  <span class="film-body">
+                    <ul class="film-genres">
+                  <li>Komedia</li>
+                    </ul>
+                    <p class="film-meta">
+                      <span class="film-duration">96 min</span>
+                      <time datetime="2025-01-18">18.01.2025</time>
+                    </p>
+                    <p class="film-description">Kasjer sprzedaje jeden bilet za dużo i musi wpuścić widza, którego nie ma na żadnej liście. Seans i tak się zaczyna.</p>
+                  </span>
+                </span>
+              </span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <!-- W Django link: {% url 'film_detail' film.id %} -->
+          <a class="film-card film-tone-4" href="#">
+            <span class="film-pivot">
+              <span class="film-tumble">
+                <span class="film-face film-face-front">
+                  <span class="film-poster" aria-hidden="true"></span>
+                  <span class="film-front-title">Mapa słonych deszczów</span>
+                </span>
+                <span class="film-face film-face-back">
+                  <span class="film-back-title">Mapa słonych deszczów</span>
+                  <span class="film-body">
+                    <ul class="film-genres">
+                  <li>Fantasy</li>
+                    </ul>
+                    <p class="film-meta">
+                      <span class="film-duration">132 min</span>
+                      <time datetime="2022-09-07">07.09.2022</time>
+                    </p>
+                    <p class="film-description">W miasteczku pada deszcz, który zostawia sól na parapetach. Dzieci rysują z niej drogi do miejsc, których dorośli nie widzą.</p>
+                  </span>
+                </span>
+              </span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <!-- W Django link: {% url 'film_detail' film.id %} -->
+          <a class="film-card film-tone-5" href="#">
+            <span class="film-pivot">
+              <span class="film-tumble">
+                <span class="film-face film-face-front">
+                  <span class="film-poster" aria-hidden="true"></span>
+                  <span class="film-front-title">Ostatni seans na molo</span>
+                </span>
+                <span class="film-face film-face-back">
+                  <span class="film-back-title">Ostatni seans na molo</span>
+                  <span class="film-body">
+                    <ul class="film-genres">
+                  <li>Dramat</li>
+                  <li>Romans</li>
+                    </ul>
+                    <p class="film-meta">
+                      <span class="film-duration">110 min</span>
+                      <time datetime="2024-06-21">21.06.2024</time>
+                    </p>
+                    <p class="film-description">Letnie kino na molo gra jeden film przez całe wakacje. Dwoje widzów siada zawsze w tym samym rzędzie, ale nigdy obok siebie.</p>
+                  </span>
+                </span>
+              </span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <!-- W Django link: {% url 'film_detail' film.id %} -->
+          <a class="film-card film-tone-6" href="#">
+            <span class="film-pivot">
+              <span class="film-tumble">
+                <span class="film-face film-face-front">
+                  <span class="film-poster" aria-hidden="true"></span>
+                  <span class="film-front-title">Cień pod wiaduktem</span>
+                </span>
+                <span class="film-face film-face-back">
+                  <span class="film-back-title">Cień pod wiaduktem</span>
+                  <span class="film-body">
+                    <ul class="film-genres">
+                  <li>Kryminał</li>
+                    </ul>
+                    <p class="film-meta">
+                      <span class="film-duration">121 min</span>
+                      <time datetime="2021-12-03">03.12.2021</time>
+                    </p>
+                    <p class="film-description">Śledcza wraca do dzielnicy, w której zniknął jej brat. Pod wiaduktem ktoś zostawia bilety do kina, które już nie działa.</p>
+                  </span>
+                </span>
+              </span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <!-- W Django link: {% url 'film_detail' film.id %} -->
+          <a class="film-card film-tone-7" href="#">
+            <span class="film-pivot">
+              <span class="film-tumble">
+                <span class="film-face film-face-front">
+                  <span class="film-poster" aria-hidden="true"></span>
+                  <span class="film-front-title">Herbaciany ekspres</span>
+                </span>
+                <span class="film-face film-face-back">
+                  <span class="film-back-title">Herbaciany ekspres</span>
+                  <span class="film-body">
+                    <ul class="film-genres">
+                  <li>Familijny</li>
+                  <li>Animacja</li>
+                    </ul>
+                    <p class="film-meta">
+                      <span class="film-duration">89 min</span>
+                      <time datetime="2025-05-30">30.05.2025</time>
+                    </p>
+                    <p class="film-description">Mały pociąg wozi herbatę między wzgórzami i zbiera pasażerów, którzy zgubili dzień tygodnia. Każdy wagon pachnie inaczej.</p>
+                  </span>
+                </span>
+              </span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <!-- W Django link: {% url 'film_detail' film.id %} -->
+          <a class="film-card film-tone-8" href="#">
+            <span class="film-pivot">
+              <span class="film-tumble">
+                <span class="film-face film-face-front">
+                  <span class="film-poster" aria-hidden="true"></span>
+                  <span class="film-front-title">Archiwum burz</span>
+                </span>
+                <span class="film-face film-face-back">
+                  <span class="film-back-title">Archiwum burz</span>
+                  <span class="film-body">
+                    <ul class="film-genres">
+                  <li>Science fiction</li>
+                    </ul>
+                    <p class="film-meta">
+                      <span class="film-duration">128 min</span>
+                      <time datetime="2023-04-11">11.04.2023</time>
+                    </p>
+                    <p class="film-description">W podziemnej bibliotece kataloguje się burze, zanim spadną na miasto. Jedna teczka opisuje deszcz, który już padał.</p>
+                  </span>
+                </span>
+              </span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <!-- W Django link: {% url 'film_detail' film.id %} -->
+          <a class="film-card film-tone-9" href="#">
+            <span class="film-pivot">
+              <span class="film-tumble">
+                <span class="film-face film-face-front">
+                  <span class="film-poster" aria-hidden="true"></span>
+                  <span class="film-front-title">Nocny fryzjer</span>
+                </span>
+                <span class="film-face film-face-back">
+                  <span class="film-back-title">Nocny fryzjer</span>
+                  <span class="film-body">
+                    <ul class="film-genres">
+                  <li>Komedia</li>
+                  <li>Dramat</li>
+                    </ul>
+                    <p class="film-meta">
+                      <span class="film-duration">101 min</span>
+                      <time datetime="2020-08-19">19.08.2020</time>
+                    </p>
+                    <p class="film-description">Zakład otwiera się dopiero po ostatnim seansie. Klienci opowiadają fabuły filmów, których nie było w repertuarze.</p>
+                  </span>
+                </span>
+              </span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <!-- W Django link: {% url 'film_detail' film.id %} -->
+          <a class="film-card film-tone-10" href="#">
+            <span class="film-pivot">
+              <span class="film-tumble">
+                <span class="film-face film-face-front">
+                  <span class="film-poster" aria-hidden="true"></span>
+                  <span class="film-front-title">Szklany peron</span>
+                </span>
+                <span class="film-face film-face-back">
+                  <span class="film-back-title">Szklany peron</span>
+                  <span class="film-body">
+                    <ul class="film-genres">
+                  <li>Thriller</li>
+                  <li>Science fiction</li>
+                    </ul>
+                    <p class="film-meta">
+                      <span class="film-duration">115 min</span>
+                      <time datetime="2026-02-08">08.02.2026</time>
+                    </p>
+                    <p class="film-description">Pociąg staje na stacji ze szkła, której nie ma na rozkładzie. Pasażerowie widzą na szybach jutrzejsze nagłówki.</p>
+                  </span>
+                </span>
+              </span>
+            </span>
+          </a>
+        </li>
+        </ul>
+    </div>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Płynny automat, ten sam ruch co pas: stała prędkość i ciche zawinięcie drugiej listy.
+    (function () {
+      var LOOP_MS = 48000;
+      var row = document.querySelector("[data-snap-row]");
+      if (!row) return;
+
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+      var paused = false;
+      var touching = false;
+      var ignoreStickyHover = false;
+      var blockResume = false;
+      var wheelTimer = 0;
+      var last = 0;
+      var loop = 0;
+      var wrapping = false;
+      var resumeTimer = 0;
+
+      function measure() {
+        var rows = row.querySelectorAll(".film-row");
+        if (rows.length < 2) {
+          loop = 0;
+          return;
+        }
+        loop = rows[1].getBoundingClientRect().left - rows[0].getBoundingClientRect().left;
+      }
+
+      function wrap() {
+        if (wrapping || loop <= 0 || row.scrollLeft < loop) return;
+        wrapping = true;
+        row.scrollLeft = row.scrollLeft % loop;
+        wrapping = false;
+      }
+
+      function ensureClone() {
+        if (row.querySelector(".film-row-clone")) return;
+        var source = row.querySelector(".film-row");
+        if (!source) return;
+        var clone = source.cloneNode(true);
+        clone.classList.add("film-row-clone");
+        clone.setAttribute("aria-hidden", "true");
+        var links = clone.querySelectorAll("a");
+        for (var i = 0; i < links.length; i++) links[i].tabIndex = -1;
+        row.appendChild(clone);
+      }
+
+      function syncMotion() {
+        var clone = row.querySelector(".film-row-clone");
+        if (reduce.matches) {
+          if (clone) clone.remove();
+          row.classList.remove("is-smooth");
+          row.classList.remove("is-snapping");
+          paused = true;
+          loop = 0;
+          return;
+        }
+        ensureClone();
+        row.classList.add("is-smooth");
+        measure();
+        paused = row.matches(":hover") || row.contains(document.activeElement);
+      }
+
+      function pause(snapping) {
+        paused = true;
+        last = 0;
+        if (snapping) row.classList.add("is-snapping");
+      }
+
+      function held() {
+        if (touching || blockResume) return true;
+        if (!ignoreStickyHover && row.matches(":hover")) return true;
+        if (row.contains(document.activeElement)) return true;
+        return false;
+      }
+
+      function resume() {
+        if (!paused || held() || reduce.matches) return;
+        row.classList.remove("is-snapping");
+        paused = false;
+        last = 0;
+      }
+
+      function scheduleResume(delay) {
+        window.clearTimeout(resumeTimer);
+        resumeTimer = window.setTimeout(resume, delay);
+      }
+
+      function snapToNearest() {
+        var cards = row.querySelectorAll(".film-card");
+        if (!cards.length) return;
+        var edge = row.getBoundingClientRect().left;
+        var best = 0;
+        var bestAbs = Infinity;
+        for (var i = 0; i < cards.length; i++) {
+          var delta = cards[i].getBoundingClientRect().left - edge;
+          var abs = Math.abs(delta);
+          if (abs < bestAbs) {
+            bestAbs = abs;
+            best = delta;
+          }
+        }
+        if (bestAbs > 0.5) row.scrollLeft += best;
+        wrap();
+      }
+
+      row.addEventListener("mouseenter", function () { pause(false); });
+      row.addEventListener("mouseleave", resume);
+      row.addEventListener("pointerdown", function (event) {
+        if (event.pointerType === "mouse") return;
+        touching = true;
+        pause(true);
+      });
+      row.addEventListener("pointermove", function (event) {
+        if (event.pointerType !== "mouse") return;
+        ignoreStickyHover = false;
+        if (row.matches(":hover")) pause(false);
+      });
+      row.addEventListener("pointerup", function (event) {
+        if (event.pointerType === "mouse") return;
+        touching = false;
+        ignoreStickyHover = true;
+        scheduleResume(120);
+      });
+      row.addEventListener("pointercancel", function (event) {
+        if (event.pointerType === "mouse") return;
+        touching = false;
+        scheduleResume(120);
+      });
+      row.addEventListener("focusin", function () { pause(false); });
+      row.addEventListener("focusout", function (event) {
+        if (!row.contains(event.relatedTarget)) resume();
+      });
+      row.addEventListener("wheel", function (event) {
+        var vertical = Math.abs(event.deltaY) > Math.abs(event.deltaX);
+        if (vertical && event.deltaY !== 0) {
+          row.scrollLeft += event.deltaY;
+          event.preventDefault();
+        } else if (event.deltaX === 0 && event.deltaY === 0) {
+          return;
+        }
+        pause(false);
+        blockResume = true;
+        window.clearTimeout(wheelTimer);
+        wheelTimer = window.setTimeout(function () {
+          blockResume = false;
+          snapToNearest();
+          resume();
+        }, 180);
+      }, { passive: false });
+      row.addEventListener("scroll", function () {
+        wrap();
+        if (paused && !touching && !blockResume) scheduleResume(120);
+      }, { passive: true });
+      row.addEventListener("scrollend", function () {
+        if (!touching && !blockResume) resume();
+      });
+      window.addEventListener("resize", function () {
+        measure();
+        wrap();
+      });
+      if (reduce.addEventListener) reduce.addEventListener("change", syncMotion);
+
+      syncMotion();
+
+      function frame(now) {
+        if (paused || reduce.matches || loop <= 0) {
+          last = 0;
+        } else {
+          if (!last) last = now;
+          var dt = now - last;
+          last = now;
+          if (dt > 50) dt = 50;
+          if (dt > 0) {
+            row.scrollLeft += (loop / LOOP_MS) * dt;
+            wrap();
+          }
+        }
+        window.requestAnimationFrame(frame);
+      }
+
+      window.requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
