@@ -1,0 +1,8 @@
+venv/
+.git/
+__pycache__/
+*.pyc
+.env
+media/
+prototypy_hp/
+Claude outputs/
