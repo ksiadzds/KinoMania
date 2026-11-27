@@ -56,7 +56,7 @@
   }
 }
 
-.film-card:focus-visible {
+.film-card:has(:focus-visible) {
   outline: 2px solid var(--bs-warning);
   outline-offset: -4px;
 }
@@ -84,7 +84,7 @@
   height: 78%;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: visible;
   transform: translateY(calc(100% - var(--title-peek)));
   transition: transform 0.35s ease;
   background: linear-gradient(
@@ -96,30 +96,36 @@
 
 @media (hover: hover) and (pointer: fine) {
   .film-card:hover .film-sheet,
-  .film-card:focus-within .film-sheet {
+  .film-card:has(:focus-visible) .film-sheet,
+  .film-card:hover .film-card-link::after,
+  .film-card:has(:focus-visible) .film-card-link::after {
     transform: translateY(0);
   }
 
   .film-card:hover .film-poster,
-  .film-card:focus-within .film-poster {
+  .film-card:has(:focus-visible) .film-poster {
     transform: scale(1.05);
   }
 }
 
 @media (hover: none), (pointer: coarse) {
   .film-poster,
-  .film-sheet {
+  .film-sheet,
+  .film-card-link::after {
     transition-duration: 0.35s;
   }
 
-  .film-card.is-active .film-sheet {
+  .film-card.is-active:not(.is-collapsed) .film-sheet,
+  .film-card.is-active:not(.is-collapsed) .film-card-link::after {
     transform: translateY(0);
   }
 
-  .film-card:hover .film-poster,
-  .film-card:focus-within .film-poster,
   .film-card.is-active .film-poster {
     transform: none;
+  }
+
+  .film-card.is-active .film-panel-toggle {
+    display: inline-flex;
   }
 }
 
@@ -176,14 +182,70 @@
   line-height: 1.35;
 }
 
+.film-card-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.film-card-link:hover,
+.film-card-link:focus {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Warstwa kliknięcia na całą kartę. Panel jest przesunięty, więc pseudoelement wraca o ten sam wektor. */
+.film-card-link::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  width: 100%;
+  top: calc(-100% * 22 / 78);
+  height: calc(100% * 100 / 78);
+  transform: translateY(calc(-78% + var(--title-peek)));
+  transition: transform 0.35s ease;
+}
+
+.film-showtimes {
+  position: relative;
+  z-index: 2;
+  margin-top: 0.6rem;
+}
+
+.film-panel-toggle {
+  display: none;
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  z-index: 3;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 50%;
+  background: var(--bs-body-bg);
+  color: var(--bs-emphasis-color);
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.film-panel-toggle:focus-visible {
+  outline: 2px solid var(--bs-warning);
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .film-poster,
-  .film-sheet {
+  .film-sheet,
+  .film-card-link::after {
     transition: none;
   }
 
   .film-card:hover .film-poster,
-  .film-card:focus-within .film-poster {
+  .film-card:has(:focus-visible) .film-poster {
     transform: none;
   }
 }
@@ -230,6 +292,11 @@
       scroll-behavior: auto;
     }
 
+    .film-scroller.is-animating {
+      scroll-snap-type: none;
+      scroll-behavior: auto;
+    }
+
     .film-track {
       display: flex;
       gap: 1rem;
@@ -249,7 +316,7 @@
     }
 
     .strip-pause {
-      display: none;
+      display: inline-block;
     }
 
     @media (hover: hover) and (pointer: fine) {
@@ -293,10 +360,6 @@
       .strip-arrow:focus-visible {
         outline: 2px solid var(--bs-warning);
         outline-offset: 3px;
-      }
-
-      .strip-pause {
-        display: inline-block;
       }
     }
 
@@ -463,12 +526,13 @@
           <div class="film-track">
         <ul class="film-row film-row-before film-row-clone" aria-hidden="true">
         <li>
-          <!-- W Django link: {% url 'film_detail' film.id %} -->
-          <a class="film-card" href="#"
-            tabindex="-1">
+          <article class="film-card">
             <span class="film-poster film-poster-1" aria-hidden="true"></span>
             <span class="film-sheet">
-              <span class="film-title">Latarnia na wydmie</span>
+              <!-- W Django link: {% url 'film_detail' film.id %} -->
+              <a class="film-card-link" href="#" tabindex="-1">
+                <span class="film-title">Latarnia na wydmie</span>
+              </a>
               <span class="film-body">
                 <ul class="film-genres">
             <li>Dramat</li>
@@ -479,17 +543,22 @@
                   <time datetime="2024-03-14">14.03.2024</time>
                 </p>
                 <p class="film-description">Strażniczka latarni znajduje na plaży mapę, która prowadzi w głąb wydm. Im dalej idzie, tym rzadziej wraca światło.</p>
-              </span>
+              
+                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
+                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                </span>
             </span>
-          </a>
+            <button type="button" class="film-panel-toggle" aria-expanded="true" aria-label="Zamknij szczegóły" tabindex="-1">×</button>
+          </article>
         </li>
         <li>
-          <!-- W Django link: {% url 'film_detail' film.id %} -->
-          <a class="film-card" href="#"
-            tabindex="-1">
+          <article class="film-card">
             <span class="film-poster film-poster-2" aria-hidden="true"></span>
             <span class="film-sheet">
-              <span class="film-title">Szept w kotłowni</span>
+              <!-- W Django link: {% url 'film_detail' film.id %} -->
+              <a class="film-card-link" href="#" tabindex="-1">
+                <span class="film-title">Szept w kotłowni</span>
+              </a>
               <span class="film-body">
                 <ul class="film-genres">
             <li>Thriller</li>
@@ -499,17 +568,22 @@
                   <time datetime="2023-11-02">02.11.2023</time>
                 </p>
                 <p class="film-description">Dozorca słyszy nocą głosy w rurach starej kamienicy. Żaden lokator nie przyznaje się, że schodzi na dół.</p>
-              </span>
+              
+                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
+                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                </span>
             </span>
-          </a>
+            <button type="button" class="film-panel-toggle" aria-expanded="true" aria-label="Zamknij szczegóły" tabindex="-1">×</button>
+          </article>
         </li>
         <li>
-          <!-- W Django link: {% url 'film_detail' film.id %} -->
-          <a class="film-card" href="#"
-            tabindex="-1">
+          <article class="film-card">
             <span class="film-poster film-poster-3" aria-hidden="true"></span>
             <span class="film-sheet">
-              <span class="film-title">Bilet do północy</span>
+              <!-- W Django link: {% url 'film_detail' film.id %} -->
+              <a class="film-card-link" href="#" tabindex="-1">
+                <span class="film-title">Bilet do północy</span>
+              </a>
               <span class="film-body">
                 <ul class="film-genres">
             <li>Komedia</li>
@@ -519,17 +593,22 @@
                   <time datetime="2025-01-18">18.01.2025</time>
                 </p>
                 <p class="film-description">Kasjer sprzedaje jeden bilet za dużo i musi wpuścić widza, którego nie ma na żadnej liście. Seans i tak się zaczyna.</p>
-              </span>
+              
+                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
+                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                </span>
             </span>
-          </a>
+            <button type="button" class="film-panel-toggle" aria-expanded="true" aria-label="Zamknij szczegóły" tabindex="-1">×</button>
+          </article>
         </li>
         <li>
-          <!-- W Django link: {% url 'film_detail' film.id %} -->
-          <a class="film-card" href="#"
-            tabindex="-1">
+          <article class="film-card">
             <span class="film-poster film-poster-4" aria-hidden="true"></span>
             <span class="film-sheet">
-              <span class="film-title">Mapa słonych deszczów</span>
+              <!-- W Django link: {% url 'film_detail' film.id %} -->
+              <a class="film-card-link" href="#" tabindex="-1">
+                <span class="film-title">Mapa słonych deszczów</span>
+              </a>
               <span class="film-body">
                 <ul class="film-genres">
             <li>Fantasy</li>
@@ -539,17 +618,22 @@
                   <time datetime="2022-09-07">07.09.2022</time>
                 </p>
                 <p class="film-description">W miasteczku pada deszcz, który zostawia sól na parapetach. Dzieci rysują z niej drogi do miejsc, których dorośli nie widzą.</p>
-              </span>
+              
+                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
+                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                </span>
             </span>
-          </a>
+            <button type="button" class="film-panel-toggle" aria-expanded="true" aria-label="Zamknij szczegóły" tabindex="-1">×</button>
+          </article>
         </li>
         <li>
-          <!-- W Django link: {% url 'film_detail' film.id %} -->
-          <a class="film-card" href="#"
-            tabindex="-1">
+          <article class="film-card">
             <span class="film-poster film-poster-5" aria-hidden="true"></span>
             <span class="film-sheet">
-              <span class="film-title">Ostatni seans na molo</span>
+              <!-- W Django link: {% url 'film_detail' film.id %} -->
+              <a class="film-card-link" href="#" tabindex="-1">
+                <span class="film-title">Ostatni seans na molo</span>
+              </a>
               <span class="film-body">
                 <ul class="film-genres">
             <li>Dramat</li>
@@ -560,17 +644,22 @@
                   <time datetime="2024-06-21">21.06.2024</time>
                 </p>
                 <p class="film-description">Letnie kino na molo gra jeden film przez całe wakacje. Dwoje widzów siada zawsze w tym samym rzędzie, ale nigdy obok siebie.</p>
-              </span>
+              
+                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
+                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                </span>
             </span>
-          </a>
+            <button type="button" class="film-panel-toggle" aria-expanded="true" aria-label="Zamknij szczegóły" tabindex="-1">×</button>
+          </article>
         </li>
         <li>
-          <!-- W Django link: {% url 'film_detail' film.id %} -->
-          <a class="film-card" href="#"
-            tabindex="-1">
+          <article class="film-card">
             <span class="film-poster film-poster-6" aria-hidden="true"></span>
             <span class="film-sheet">
-              <span class="film-title">Cień pod wiaduktem</span>
+              <!-- W Django link: {% url 'film_detail' film.id %} -->
+              <a class="film-card-link" href="#" tabindex="-1">
+                <span class="film-title">Cień pod wiaduktem</span>
+              </a>
               <span class="film-body">
                 <ul class="film-genres">
             <li>Kryminał</li>
@@ -580,17 +669,22 @@
                   <time datetime="2021-12-03">03.12.2021</time>
                 </p>
                 <p class="film-description">Śledcza wraca do dzielnicy, w której zniknął jej brat. Pod wiaduktem ktoś zostawia bilety do kina, które już nie działa.</p>
-              </span>
+              
+                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
+                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                </span>
             </span>
-          </a>
+            <button type="button" class="film-panel-toggle" aria-expanded="true" aria-label="Zamknij szczegóły" tabindex="-1">×</button>
+          </article>
         </li>
         <li>
-          <!-- W Django link: {% url 'film_detail' film.id %} -->
-          <a class="film-card" href="#"
-            tabindex="-1">
+          <article class="film-card">
             <span class="film-poster film-poster-7" aria-hidden="true"></span>
             <span class="film-sheet">
-              <span class="film-title">Herbaciany ekspres</span>
+              <!-- W Django link: {% url 'film_detail' film.id %} -->
+              <a class="film-card-link" href="#" tabindex="-1">
+                <span class="film-title">Herbaciany ekspres</span>
+              </a>
               <span class="film-body">
                 <ul class="film-genres">
             <li>Familijny</li>
@@ -601,17 +695,22 @@
                   <time datetime="2025-05-30">30.05.2025</time>
                 </p>
                 <p class="film-description">Mały pociąg wozi herbatę między wzgórzami i zbiera pasażerów, którzy zgubili dzień tygodnia. Każdy wagon pachnie inaczej.</p>
-              </span>
+              
+                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
+                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                </span>
             </span>
-          </a>
+            <button type="button" class="film-panel-toggle" aria-expanded="true" aria-label="Zamknij szczegóły" tabindex="-1">×</button>
+          </article>
         </li>
         <li>
-          <!-- W Django link: {% url 'film_detail' film.id %} -->
-          <a class="film-card" href="#"
-            tabindex="-1">
+          <article class="film-card">
             <span class="film-poster film-poster-8" aria-hidden="true"></span>
             <span class="film-sheet">
-              <span class="film-title">Archiwum burz</span>
+              <!-- W Django link: {% url 'film_detail' film.id %} -->
+              <a class="film-card-link" href="#" tabindex="-1">
+                <span class="film-title">Archiwum burz</span>
+              </a>
               <span class="film-body">
                 <ul class="film-genres">
             <li>Science fiction</li>
@@ -621,17 +720,22 @@
                   <time datetime="2023-04-11">11.04.2023</time>
                 </p>
                 <p class="film-description">W podziemnej bibliotece kataloguje się burze, zanim spadną na miasto. Jedna teczka opisuje deszcz, który już padał.</p>
-              </span>
+              
+                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
+                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                </span>
             </span>
-          </a>
+            <button type="button" class="film-panel-toggle" aria-expanded="true" aria-label="Zamknij szczegóły" tabindex="-1">×</button>
+          </article>
         </li>
         <li>
-          <!-- W Django link: {% url 'film_detail' film.id %} -->
-          <a class="film-card" href="#"
-            tabindex="-1">
+          <article class="film-card">
             <span class="film-poster film-poster-9" aria-hidden="true"></span>
             <span class="film-sheet">
-              <span class="film-title">Nocny fryzjer</span>
+              <!-- W Django link: {% url 'film_detail' film.id %} -->
+              <a class="film-card-link" href="#" tabindex="-1">
+                <span class="film-title">Nocny fryzjer</span>
+              </a>
               <span class="film-body">
                 <ul class="film-genres">
             <li>Komedia</li>
@@ -642,17 +746,22 @@
                   <time datetime="2020-08-19">19.08.2020</time>
                 </p>
                 <p class="film-description">Zakład otwiera się dopiero po ostatnim seansie. Klienci opowiadają fabuły filmów, których nie było w repertuarze.</p>
-              </span>
+              
+                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
+                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                </span>
             </span>
-          </a>
+            <button type="button" class="film-panel-toggle" aria-expanded="true" aria-label="Zamknij szczegóły" tabindex="-1">×</button>
+          </article>
         </li>
         <li>
-          <!-- W Django link: {% url 'film_detail' film.id %} -->
-          <a class="film-card" href="#"
-            tabindex="-1">
+          <article class="film-card">
             <span class="film-poster film-poster-10" aria-hidden="true"></span>
             <span class="film-sheet">
-              <span class="film-title">Szklany peron</span>
+              <!-- W Django link: {% url 'film_detail' film.id %} -->
+              <a class="film-card-link" href="#" tabindex="-1">
+                <span class="film-title">Szklany peron</span>
+              </a>
               <span class="film-body">
                 <ul class="film-genres">
             <li>Thriller</li>
@@ -663,18 +772,24 @@
                   <time datetime="2026-02-08">08.02.2026</time>
                 </p>
                 <p class="film-description">Pociąg staje na stacji ze szkła, której nie ma na rozkładzie. Pasażerowie widzą na szybach jutrzejsze nagłówki.</p>
-              </span>
+              
+                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
+                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                </span>
             </span>
-          </a>
+            <button type="button" class="film-panel-toggle" aria-expanded="true" aria-label="Zamknij szczegóły" tabindex="-1">×</button>
+          </article>
         </li>
         </ul>
         <ul class="film-row">
         <li>
-          <!-- W Django link: {% url 'film_detail' film.id %} -->
-          <a class="film-card" href="#">
+          <article class="film-card">
             <span class="film-poster film-poster-1" aria-hidden="true"></span>
             <span class="film-sheet">
-              <span class="film-title">Latarnia na wydmie</span>
+              <!-- W Django link: {% url 'film_detail' film.id %} -->
+              <a class="film-card-link" href="#">
+                <span class="film-title">Latarnia na wydmie</span>
+              </a>
               <span class="film-body">
                 <ul class="film-genres">
             <li>Dramat</li>
@@ -685,16 +800,22 @@
                   <time datetime="2024-03-14">14.03.2024</time>
                 </p>
                 <p class="film-description">Strażniczka latarni znajduje na plaży mapę, która prowadzi w głąb wydm. Im dalej idzie, tym rzadziej wraca światło.</p>
-              </span>
+              
+                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
+                <a class="film-showtimes btn btn-sm btn-warning" href="#">Seanse</a>
+                </span>
             </span>
-          </a>
+            <button type="button" class="film-panel-toggle" aria-expanded="true" aria-label="Zamknij szczegóły">×</button>
+          </article>
         </li>
         <li>
-          <!-- W Django link: {% url 'film_detail' film.id %} -->
-          <a class="film-card" href="#">
+          <article class="film-card">
             <span class="film-poster film-poster-2" aria-hidden="true"></span>
             <span class="film-sheet">
-              <span class="film-title">Szept w kotłowni</span>
+              <!-- W Django link: {% url 'film_detail' film.id %} -->
+              <a class="film-card-link" href="#">
+                <span class="film-title">Szept w kotłowni</span>
+              </a>
               <span class="film-body">
                 <ul class="film-genres">
             <li>Thriller</li>
@@ -704,16 +825,22 @@
                   <time datetime="2023-11-02">02.11.2023</time>
                 </p>
                 <p class="film-description">Dozorca słyszy nocą głosy w rurach starej kamienicy. Żaden lokator nie przyznaje się, że schodzi na dół.</p>
-              </span>
+              
+                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
+                <a class="film-showtimes btn btn-sm btn-warning" href="#">Seanse</a>
+                </span>
             </span>
-          </a>
+            <button type="button" class="film-panel-toggle" aria-expanded="true" aria-label="Zamknij szczegóły">×</button>
+          </article>
         </li>
         <li>
-          <!-- W Django link: {% url 'film_detail' film.id %} -->
-          <a class="film-card" href="#">
+          <article class="film-card">
             <span class="film-poster film-poster-3" aria-hidden="true"></span>
             <span class="film-sheet">
-              <span class="film-title">Bilet do północy</span>
+              <!-- W Django link: {% url 'film_detail' film.id %} -->
+              <a class="film-card-link" href="#">
+                <span class="film-title">Bilet do północy</span>
+              </a>
               <span class="film-body">
                 <ul class="film-genres">
             <li>Komedia</li>
@@ -723,16 +850,22 @@
                   <time datetime="2025-01-18">18.01.2025</time>
                 </p>
                 <p class="film-description">Kasjer sprzedaje jeden bilet za dużo i musi wpuścić widza, którego nie ma na żadnej liście. Seans i tak się zaczyna.</p>
-              </span>
+              
+                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
+                <a class="film-showtimes btn btn-sm btn-warning" href="#">Seanse</a>
+                </span>
             </span>
-          </a>
+            <button type="button" class="film-panel-toggle" aria-expanded="true" aria-label="Zamknij szczegóły">×</button>
+          </article>
         </li>
         <li>
-          <!-- W Django link: {% url 'film_detail' film.id %} -->
-          <a class="film-card" href="#">
+          <article class="film-card">
             <span class="film-poster film-poster-4" aria-hidden="true"></span>
             <span class="film-sheet">
-              <span class="film-title">Mapa słonych deszczów</span>
+              <!-- W Django link: {% url 'film_detail' film.id %} -->
+              <a class="film-card-link" href="#">
+                <span class="film-title">Mapa słonych deszczów</span>
+              </a>
               <span class="film-body">
                 <ul class="film-genres">
             <li>Fantasy</li>
@@ -742,16 +875,22 @@
                   <time datetime="2022-09-07">07.09.2022</time>
                 </p>
                 <p class="film-description">W miasteczku pada deszcz, który zostawia sól na parapetach. Dzieci rysują z niej drogi do miejsc, których dorośli nie widzą.</p>
-              </span>
+              
+                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
+                <a class="film-showtimes btn btn-sm btn-warning" href="#">Seanse</a>
+                </span>
             </span>
-          </a>
+            <button type="button" class="film-panel-toggle" aria-expanded="true" aria-label="Zamknij szczegóły">×</button>
+          </article>
         </li>
         <li>
-          <!-- W Django link: {% url 'film_detail' film.id %} -->
-          <a class="film-card" href="#">
+          <article class="film-card">
             <span class="film-poster film-poster-5" aria-hidden="true"></span>
             <span class="film-sheet">
-              <span class="film-title">Ostatni seans na molo</span>
+              <!-- W Django link: {% url 'film_detail' film.id %} -->
+              <a class="film-card-link" href="#">
+                <span class="film-title">Ostatni seans na molo</span>
+              </a>
               <span class="film-body">
                 <ul class="film-genres">
             <li>Dramat</li>
@@ -762,16 +901,22 @@
                   <time datetime="2024-06-21">21.06.2024</time>
                 </p>
                 <p class="film-description">Letnie kino na molo gra jeden film przez całe wakacje. Dwoje widzów siada zawsze w tym samym rzędzie, ale nigdy obok siebie.</p>
-              </span>
+              
+                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
+                <a class="film-showtimes btn btn-sm btn-warning" href="#">Seanse</a>
+                </span>
             </span>
-          </a>
+            <button type="button" class="film-panel-toggle" aria-expanded="true" aria-label="Zamknij szczegóły">×</button>
+          </article>
         </li>
         <li>
-          <!-- W Django link: {% url 'film_detail' film.id %} -->
-          <a class="film-card" href="#">
+          <article class="film-card">
             <span class="film-poster film-poster-6" aria-hidden="true"></span>
             <span class="film-sheet">
-              <span class="film-title">Cień pod wiaduktem</span>
+              <!-- W Django link: {% url 'film_detail' film.id %} -->
+              <a class="film-card-link" href="#">
+                <span class="film-title">Cień pod wiaduktem</span>
+              </a>
               <span class="film-body">
                 <ul class="film-genres">
             <li>Kryminał</li>
@@ -781,16 +926,22 @@
                   <time datetime="2021-12-03">03.12.2021</time>
                 </p>
                 <p class="film-description">Śledcza wraca do dzielnicy, w której zniknął jej brat. Pod wiaduktem ktoś zostawia bilety do kina, które już nie działa.</p>
-              </span>
+              
+                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
+                <a class="film-showtimes btn btn-sm btn-warning" href="#">Seanse</a>
+                </span>
             </span>
-          </a>
+            <button type="button" class="film-panel-toggle" aria-expanded="true" aria-label="Zamknij szczegóły">×</button>
+          </article>
         </li>
         <li>
-          <!-- W Django link: {% url 'film_detail' film.id %} -->
-          <a class="film-card" href="#">
+          <article class="film-card">
             <span class="film-poster film-poster-7" aria-hidden="true"></span>
             <span class="film-sheet">
-              <span class="film-title">Herbaciany ekspres</span>
+              <!-- W Django link: {% url 'film_detail' film.id %} -->
+              <a class="film-card-link" href="#">
+                <span class="film-title">Herbaciany ekspres</span>
+              </a>
               <span class="film-body">
                 <ul class="film-genres">
             <li>Familijny</li>
@@ -801,16 +952,22 @@
                   <time datetime="2025-05-30">30.05.2025</time>
                 </p>
                 <p class="film-description">Mały pociąg wozi herbatę między wzgórzami i zbiera pasażerów, którzy zgubili dzień tygodnia. Każdy wagon pachnie inaczej.</p>
-              </span>
+              
+                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
+                <a class="film-showtimes btn btn-sm btn-warning" href="#">Seanse</a>
+                </span>
             </span>
-          </a>
+            <button type="button" class="film-panel-toggle" aria-expanded="true" aria-label="Zamknij szczegóły">×</button>
+          </article>
         </li>
         <li>
-          <!-- W Django link: {% url 'film_detail' film.id %} -->
-          <a class="film-card" href="#">
+          <article class="film-card">
             <span class="film-poster film-poster-8" aria-hidden="true"></span>
             <span class="film-sheet">
-              <span class="film-title">Archiwum burz</span>
+              <!-- W Django link: {% url 'film_detail' film.id %} -->
+              <a class="film-card-link" href="#">
+                <span class="film-title">Archiwum burz</span>
+              </a>
               <span class="film-body">
                 <ul class="film-genres">
             <li>Science fiction</li>
@@ -820,16 +977,22 @@
                   <time datetime="2023-04-11">11.04.2023</time>
                 </p>
                 <p class="film-description">W podziemnej bibliotece kataloguje się burze, zanim spadną na miasto. Jedna teczka opisuje deszcz, który już padał.</p>
-              </span>
+              
+                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
+                <a class="film-showtimes btn btn-sm btn-warning" href="#">Seanse</a>
+                </span>
             </span>
-          </a>
+            <button type="button" class="film-panel-toggle" aria-expanded="true" aria-label="Zamknij szczegóły">×</button>
+          </article>
         </li>
         <li>
-          <!-- W Django link: {% url 'film_detail' film.id %} -->
-          <a class="film-card" href="#">
+          <article class="film-card">
             <span class="film-poster film-poster-9" aria-hidden="true"></span>
             <span class="film-sheet">
-              <span class="film-title">Nocny fryzjer</span>
+              <!-- W Django link: {% url 'film_detail' film.id %} -->
+              <a class="film-card-link" href="#">
+                <span class="film-title">Nocny fryzjer</span>
+              </a>
               <span class="film-body">
                 <ul class="film-genres">
             <li>Komedia</li>
@@ -840,16 +1003,22 @@
                   <time datetime="2020-08-19">19.08.2020</time>
                 </p>
                 <p class="film-description">Zakład otwiera się dopiero po ostatnim seansie. Klienci opowiadają fabuły filmów, których nie było w repertuarze.</p>
-              </span>
+              
+                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
+                <a class="film-showtimes btn btn-sm btn-warning" href="#">Seanse</a>
+                </span>
             </span>
-          </a>
+            <button type="button" class="film-panel-toggle" aria-expanded="true" aria-label="Zamknij szczegóły">×</button>
+          </article>
         </li>
         <li>
-          <!-- W Django link: {% url 'film_detail' film.id %} -->
-          <a class="film-card" href="#">
+          <article class="film-card">
             <span class="film-poster film-poster-10" aria-hidden="true"></span>
             <span class="film-sheet">
-              <span class="film-title">Szklany peron</span>
+              <!-- W Django link: {% url 'film_detail' film.id %} -->
+              <a class="film-card-link" href="#">
+                <span class="film-title">Szklany peron</span>
+              </a>
               <span class="film-body">
                 <ul class="film-genres">
             <li>Thriller</li>
@@ -860,19 +1029,24 @@
                   <time datetime="2026-02-08">08.02.2026</time>
                 </p>
                 <p class="film-description">Pociąg staje na stacji ze szkła, której nie ma na rozkładzie. Pasażerowie widzą na szybach jutrzejsze nagłówki.</p>
-              </span>
+              
+                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
+                <a class="film-showtimes btn btn-sm btn-warning" href="#">Seanse</a>
+                </span>
             </span>
-          </a>
+            <button type="button" class="film-panel-toggle" aria-expanded="true" aria-label="Zamknij szczegóły">×</button>
+          </article>
         </li>
         </ul>
         <ul class="film-row film-row-after film-row-clone" aria-hidden="true">
         <li>
-          <!-- W Django link: {% url 'film_detail' film.id %} -->
-          <a class="film-card" href="#"
-            tabindex="-1">
+          <article class="film-card">
             <span class="film-poster film-poster-1" aria-hidden="true"></span>
             <span class="film-sheet">
-              <span class="film-title">Latarnia na wydmie</span>
+              <!-- W Django link: {% url 'film_detail' film.id %} -->
+              <a class="film-card-link" href="#" tabindex="-1">
+                <span class="film-title">Latarnia na wydmie</span>
+              </a>
               <span class="film-body">
                 <ul class="film-genres">
             <li>Dramat</li>
@@ -883,17 +1057,22 @@
                   <time datetime="2024-03-14">14.03.2024</time>
                 </p>
                 <p class="film-description">Strażniczka latarni znajduje na plaży mapę, która prowadzi w głąb wydm. Im dalej idzie, tym rzadziej wraca światło.</p>
-              </span>
+              
+                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
+                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                </span>
             </span>
-          </a>
+            <button type="button" class="film-panel-toggle" aria-expanded="true" aria-label="Zamknij szczegóły" tabindex="-1">×</button>
+          </article>
         </li>
         <li>
-          <!-- W Django link: {% url 'film_detail' film.id %} -->
-          <a class="film-card" href="#"
-            tabindex="-1">
+          <article class="film-card">
             <span class="film-poster film-poster-2" aria-hidden="true"></span>
             <span class="film-sheet">
-              <span class="film-title">Szept w kotłowni</span>
+              <!-- W Django link: {% url 'film_detail' film.id %} -->
+              <a class="film-card-link" href="#" tabindex="-1">
+                <span class="film-title">Szept w kotłowni</span>
+              </a>
               <span class="film-body">
                 <ul class="film-genres">
             <li>Thriller</li>
@@ -903,17 +1082,22 @@
                   <time datetime="2023-11-02">02.11.2023</time>
                 </p>
                 <p class="film-description">Dozorca słyszy nocą głosy w rurach starej kamienicy. Żaden lokator nie przyznaje się, że schodzi na dół.</p>
-              </span>
+              
+                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
+                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                </span>
             </span>
-          </a>
+            <button type="button" class="film-panel-toggle" aria-expanded="true" aria-label="Zamknij szczegóły" tabindex="-1">×</button>
+          </article>
         </li>
         <li>
-          <!-- W Django link: {% url 'film_detail' film.id %} -->
-          <a class="film-card" href="#"
-            tabindex="-1">
+          <article class="film-card">
             <span class="film-poster film-poster-3" aria-hidden="true"></span>
             <span class="film-sheet">
-              <span class="film-title">Bilet do północy</span>
+              <!-- W Django link: {% url 'film_detail' film.id %} -->
+              <a class="film-card-link" href="#" tabindex="-1">
+                <span class="film-title">Bilet do północy</span>
+              </a>
               <span class="film-body">
                 <ul class="film-genres">
             <li>Komedia</li>
@@ -923,17 +1107,22 @@
                   <time datetime="2025-01-18">18.01.2025</time>
                 </p>
                 <p class="film-description">Kasjer sprzedaje jeden bilet za dużo i musi wpuścić widza, którego nie ma na żadnej liście. Seans i tak się zaczyna.</p>
-              </span>
+              
+                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
+                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                </span>
             </span>
-          </a>
+            <button type="button" class="film-panel-toggle" aria-expanded="true" aria-label="Zamknij szczegóły" tabindex="-1">×</button>
+          </article>
         </li>
         <li>
-          <!-- W Django link: {% url 'film_detail' film.id %} -->
-          <a class="film-card" href="#"
-            tabindex="-1">
+          <article class="film-card">
             <span class="film-poster film-poster-4" aria-hidden="true"></span>
             <span class="film-sheet">
-              <span class="film-title">Mapa słonych deszczów</span>
+              <!-- W Django link: {% url 'film_detail' film.id %} -->
+              <a class="film-card-link" href="#" tabindex="-1">
+                <span class="film-title">Mapa słonych deszczów</span>
+              </a>
               <span class="film-body">
                 <ul class="film-genres">
             <li>Fantasy</li>
@@ -943,17 +1132,22 @@
                   <time datetime="2022-09-07">07.09.2022</time>
                 </p>
                 <p class="film-description">W miasteczku pada deszcz, który zostawia sól na parapetach. Dzieci rysują z niej drogi do miejsc, których dorośli nie widzą.</p>
-              </span>
+              
+                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
+                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                </span>
             </span>
-          </a>
+            <button type="button" class="film-panel-toggle" aria-expanded="true" aria-label="Zamknij szczegóły" tabindex="-1">×</button>
+          </article>
         </li>
         <li>
-          <!-- W Django link: {% url 'film_detail' film.id %} -->
-          <a class="film-card" href="#"
-            tabindex="-1">
+          <article class="film-card">
             <span class="film-poster film-poster-5" aria-hidden="true"></span>
             <span class="film-sheet">
-              <span class="film-title">Ostatni seans na molo</span>
+              <!-- W Django link: {% url 'film_detail' film.id %} -->
+              <a class="film-card-link" href="#" tabindex="-1">
+                <span class="film-title">Ostatni seans na molo</span>
+              </a>
               <span class="film-body">
                 <ul class="film-genres">
             <li>Dramat</li>
@@ -964,17 +1158,22 @@
                   <time datetime="2024-06-21">21.06.2024</time>
                 </p>
                 <p class="film-description">Letnie kino na molo gra jeden film przez całe wakacje. Dwoje widzów siada zawsze w tym samym rzędzie, ale nigdy obok siebie.</p>
-              </span>
+              
+                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
+                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                </span>
             </span>
-          </a>
+            <button type="button" class="film-panel-toggle" aria-expanded="true" aria-label="Zamknij szczegóły" tabindex="-1">×</button>
+          </article>
         </li>
         <li>
-          <!-- W Django link: {% url 'film_detail' film.id %} -->
-          <a class="film-card" href="#"
-            tabindex="-1">
+          <article class="film-card">
             <span class="film-poster film-poster-6" aria-hidden="true"></span>
             <span class="film-sheet">
-              <span class="film-title">Cień pod wiaduktem</span>
+              <!-- W Django link: {% url 'film_detail' film.id %} -->
+              <a class="film-card-link" href="#" tabindex="-1">
+                <span class="film-title">Cień pod wiaduktem</span>
+              </a>
               <span class="film-body">
                 <ul class="film-genres">
             <li>Kryminał</li>
@@ -984,17 +1183,22 @@
                   <time datetime="2021-12-03">03.12.2021</time>
                 </p>
                 <p class="film-description">Śledcza wraca do dzielnicy, w której zniknął jej brat. Pod wiaduktem ktoś zostawia bilety do kina, które już nie działa.</p>
-              </span>
+              
+                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
+                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                </span>
             </span>
-          </a>
+            <button type="button" class="film-panel-toggle" aria-expanded="true" aria-label="Zamknij szczegóły" tabindex="-1">×</button>
+          </article>
         </li>
         <li>
-          <!-- W Django link: {% url 'film_detail' film.id %} -->
-          <a class="film-card" href="#"
-            tabindex="-1">
+          <article class="film-card">
             <span class="film-poster film-poster-7" aria-hidden="true"></span>
             <span class="film-sheet">
-              <span class="film-title">Herbaciany ekspres</span>
+              <!-- W Django link: {% url 'film_detail' film.id %} -->
+              <a class="film-card-link" href="#" tabindex="-1">
+                <span class="film-title">Herbaciany ekspres</span>
+              </a>
               <span class="film-body">
                 <ul class="film-genres">
             <li>Familijny</li>
@@ -1005,17 +1209,22 @@
                   <time datetime="2025-05-30">30.05.2025</time>
                 </p>
                 <p class="film-description">Mały pociąg wozi herbatę między wzgórzami i zbiera pasażerów, którzy zgubili dzień tygodnia. Każdy wagon pachnie inaczej.</p>
-              </span>
+              
+                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
+                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                </span>
             </span>
-          </a>
+            <button type="button" class="film-panel-toggle" aria-expanded="true" aria-label="Zamknij szczegóły" tabindex="-1">×</button>
+          </article>
         </li>
         <li>
-          <!-- W Django link: {% url 'film_detail' film.id %} -->
-          <a class="film-card" href="#"
-            tabindex="-1">
+          <article class="film-card">
             <span class="film-poster film-poster-8" aria-hidden="true"></span>
             <span class="film-sheet">
-              <span class="film-title">Archiwum burz</span>
+              <!-- W Django link: {% url 'film_detail' film.id %} -->
+              <a class="film-card-link" href="#" tabindex="-1">
+                <span class="film-title">Archiwum burz</span>
+              </a>
               <span class="film-body">
                 <ul class="film-genres">
             <li>Science fiction</li>
@@ -1025,17 +1234,22 @@
                   <time datetime="2023-04-11">11.04.2023</time>
                 </p>
                 <p class="film-description">W podziemnej bibliotece kataloguje się burze, zanim spadną na miasto. Jedna teczka opisuje deszcz, który już padał.</p>
-              </span>
+              
+                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
+                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                </span>
             </span>
-          </a>
+            <button type="button" class="film-panel-toggle" aria-expanded="true" aria-label="Zamknij szczegóły" tabindex="-1">×</button>
+          </article>
         </li>
         <li>
-          <!-- W Django link: {% url 'film_detail' film.id %} -->
-          <a class="film-card" href="#"
-            tabindex="-1">
+          <article class="film-card">
             <span class="film-poster film-poster-9" aria-hidden="true"></span>
             <span class="film-sheet">
-              <span class="film-title">Nocny fryzjer</span>
+              <!-- W Django link: {% url 'film_detail' film.id %} -->
+              <a class="film-card-link" href="#" tabindex="-1">
+                <span class="film-title">Nocny fryzjer</span>
+              </a>
               <span class="film-body">
                 <ul class="film-genres">
             <li>Komedia</li>
@@ -1046,17 +1260,22 @@
                   <time datetime="2020-08-19">19.08.2020</time>
                 </p>
                 <p class="film-description">Zakład otwiera się dopiero po ostatnim seansie. Klienci opowiadają fabuły filmów, których nie było w repertuarze.</p>
-              </span>
+              
+                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
+                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                </span>
             </span>
-          </a>
+            <button type="button" class="film-panel-toggle" aria-expanded="true" aria-label="Zamknij szczegóły" tabindex="-1">×</button>
+          </article>
         </li>
         <li>
-          <!-- W Django link: {% url 'film_detail' film.id %} -->
-          <a class="film-card" href="#"
-            tabindex="-1">
+          <article class="film-card">
             <span class="film-poster film-poster-10" aria-hidden="true"></span>
             <span class="film-sheet">
-              <span class="film-title">Szklany peron</span>
+              <!-- W Django link: {% url 'film_detail' film.id %} -->
+              <a class="film-card-link" href="#" tabindex="-1">
+                <span class="film-title">Szklany peron</span>
+              </a>
               <span class="film-body">
                 <ul class="film-genres">
             <li>Thriller</li>
@@ -1067,9 +1286,13 @@
                   <time datetime="2026-02-08">08.02.2026</time>
                 </p>
                 <p class="film-description">Pociąg staje na stacji ze szkła, której nie ma na rozkładzie. Pasażerowie widzą na szybach jutrzejsze nagłówki.</p>
-              </span>
+              
+                <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
+                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                </span>
             </span>
-          </a>
+            <button type="button" class="film-panel-toggle" aria-expanded="true" aria-label="Zamknij szczegóły" tabindex="-1">×</button>
+          </article>
         </li>
         </ul>
           </div>
@@ -1270,26 +1493,26 @@
       var originalRow = scroller.querySelector(".film-row:not(.film-row-clone)");
       var beforeRow = scroller.querySelector(".film-row-before");
       var afterRow = scroller.querySelector(".film-row-after");
-      var fineQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
       var reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
       var touchQuery = window.matchMedia("(hover: none), (pointer: coarse)");
       var hasScrollEnd = "onscrollend" in scroller;
       var held = false;
-      var over = false;
-      var focused = false;
       var quietUntil = 0;
-      var tickTimer = null;
-      var resumeTimer = null;
+      var stepTimer = null;
       var scrollEndTimer = null;
       var settling = false;
       var suppressLoop = 0;
       var pointerOriginX = 0;
       var pointerOriginY = 0;
+      var pointerDown = false;
       var pointerDragged = false;
+      var animFrame = 0;
+      var animating = false;
+      var activeObserver = null;
 
-      // [POZA MATERIAŁAMI] Autoplay tylko przy precyzyjnym wskaźniku i bez ograniczenia ruchu.
+      // [POZA MATERIAŁAMI] Autoplay jest wyłączony tylko przy ograniczeniu ruchu.
       function autoplayAllowed() {
-        return fineQuery.matches && !reducedQuery.matches;
+        return !reducedQuery.matches;
       }
 
       // [POZA MATERIAŁAMI] Czy system prosi o ograniczenie animacji.
@@ -1300,6 +1523,16 @@
       // [POZA MATERIAŁAMI] Czy pasek jest w trybie dotykowym.
       function touchMode() {
         return touchQuery.matches;
+      }
+
+      // [POZA MATERIAŁAMI] Odstęp między krokami: 4 s na desktopie, 5 s na dotyku.
+      function stepDelay() {
+        return touchMode() ? 5000 : 4000;
+      }
+
+      // [POZA MATERIAŁAMI] Cisza po geście: 8 s na dotyku, 6 s na desktopie.
+      function gestureQuiet() {
+        return touchMode() ? 8000 : 6000;
       }
 
       // [POZA MATERIAŁAMI] Szerokość jednego zestawu: pierwsza karta zestawu po minus pierwsza karta oryginału.
@@ -1338,6 +1571,11 @@
         return best;
       }
 
+      // [POZA MATERIAŁAMI] Pozycja scrollLeft, przy której karta jest na środku.
+      function centerOf(card) {
+        return card.offsetLeft - (scroller.clientWidth - card.offsetWidth) / 2;
+      }
+
       // [POZA MATERIAŁAMI] Przeskok o jeden zestaw, gdy wyśrodkowana karta jest w klonie.
       function jumpToOriginalIfNeeded() {
         if (settling || suppressLoop > 0) {
@@ -1367,72 +1605,160 @@
 
       // [POZA MATERIAŁAMI] Po zakończeniu przewijania sprawdź, czy trzeba zapętlić.
       function onScrollEnd() {
-        if (suppressLoop > 0 || settling) {
+        if (suppressLoop > 0 || settling || animating) {
           return;
         }
         jumpToOriginalIfNeeded();
       }
 
-      // [POZA MATERIAŁAMI] Zatrzymaj krok autoplay.
+      // [POZA MATERIAŁAMI] Zatrzymaj zaplanowany krok autoplay.
       function stopTicks() {
-        if (tickTimer !== null) {
-          window.clearInterval(tickTimer);
-          tickTimer = null;
+        if (stepTimer !== null) {
+          window.clearTimeout(stepTimer);
+          stepTimer = null;
         }
       }
 
-      // [POZA MATERIAŁAMI] Wznów autoplay, gdy nie ma pauzy, fokusu, kursora ani ciszy po geście.
+      // [POZA MATERIAŁAMI] Twarda pauza: przycisk, ukryta karta, ograniczenie ruchu albo fokus z klawiatury.
+      function hardPaused() {
+        return !autoplayAllowed() || held || document.hidden || strip.matches(":has(:focus-visible)");
+      }
+
+      // [POZA MATERIAŁAMI] Wznów autoplay. Kursor sprawdza się na żywo; przy następnym ticku stan jest liczony od nowa.
       function tryStart() {
-        if (!autoplayAllowed() || held || document.hidden || over || focused) {
+        stopTicks();
+        if (hardPaused()) {
           return;
         }
         var wait = quietUntil - Date.now();
-        if (wait > 0) {
-          window.clearTimeout(resumeTimer);
-          resumeTimer = window.setTimeout(tryStart, wait);
-          return;
+        var delay = stepDelay();
+        if (!strip.matches(":hover") && wait > 0) {
+          delay = wait;
         }
-        if (tickTimer !== null) {
-          return;
-        }
-        tickTimer = window.setInterval(tick, 4000);
+        stepTimer = window.setTimeout(runStep, delay);
       }
 
-      // [POZA MATERIAŁAMI] Ręczny gest wstrzymuje autoplay na 6 sekund.
-      function noteInteraction() {
+      // [POZA MATERIAŁAMI] Ręczny gest wstrzymuje autoplay na podany czas.
+      function noteQuiet(ms) {
         if (!autoplayAllowed()) {
           return;
         }
-        quietUntil = Date.now() + 6000;
-        stopTicks();
+        quietUntil = Date.now() + ms;
         tryStart();
       }
 
-      // [POZA MATERIAŁAMI] Jeden krok autoplay do przodu.
-      function tick() {
-        if (!autoplayAllowed() || held || document.hidden || over || focused || Date.now() < quietUntil) {
-          stopTicks();
+      // [POZA MATERIAŁAMI] easeInOut na czas własnego kroku.
+      function easeInOut(progress) {
+        if (progress < 0.5) {
+          return 4 * progress * progress * progress;
+        }
+        return 1 - Math.pow(-2 * progress + 2, 3) / 2;
+      }
+
+      // [POZA MATERIAŁAMI] Przerwij własną animację, gdy użytkownik sam ruszy pas.
+      function cancelAnimation() {
+        if (animFrame) {
+          window.cancelAnimationFrame(animFrame);
+          animFrame = 0;
+        }
+        if (animating) {
+          suppressLoop = Math.max(0, suppressLoop - 1);
+        }
+        animating = false;
+        scroller.classList.remove("is-animating");
+      }
+
+      // [POZA MATERIAŁAMI] Po kroku dociągnij kartę do środka i dopiero wtedy zapętlij.
+      function finishAnimation(done) {
+        animFrame = 0;
+        animating = false;
+        suppressLoop = Math.max(0, suppressLoop - 1);
+        var card = centeredCard();
+        if (card) {
+          scroller.scrollLeft = centerOf(card);
+        }
+        jumpToOriginalIfNeeded();
+        scroller.classList.remove("is-animating");
+        if (done) {
+          done();
+        }
+      }
+
+      // [POZA MATERIAŁAMI] Animacja scrollLeft przez requestAnimationFrame, około 600 ms.
+      function animateTo(targetLeft, done) {
+        cancelAnimation();
+        var start = scroller.scrollLeft;
+        var change = targetLeft - start;
+        suppressLoop += 1;
+        scroller.classList.add("is-animating");
+        if (reducedMotion() || Math.abs(change) < 0.5) {
+          scroller.scrollLeft = targetLeft;
+          finishAnimation(done);
           return;
         }
-        scroller.scrollBy({
-          left: cardStep(),
-          behavior: reducedMotion() ? "auto" : "smooth"
+        animating = true;
+        var startedAt = 0;
+        var duration = 600;
+        function frame(now) {
+          if (!animating) {
+            return;
+          }
+          if (!startedAt) {
+            startedAt = now;
+          }
+          var progress = Math.min(1, (now - startedAt) / duration);
+          scroller.scrollLeft = start + change * easeInOut(progress);
+          if (progress < 1) {
+            animFrame = window.requestAnimationFrame(frame);
+          } else {
+            finishAnimation(done);
+          }
+        }
+        animFrame = window.requestAnimationFrame(frame);
+      }
+
+      // [POZA MATERIAŁAMI] Przewiń o jedną kartę w podaną stronę własną animacją.
+      function animateBy(direction, done) {
+        animateTo(scroller.scrollLeft + direction * cardStep(), done);
+      }
+
+      // [POZA MATERIAŁAMI] Jeden krok autoplay do przodu.
+      function runStep() {
+        stepTimer = null;
+        if (hardPaused()) {
+          return;
+        }
+        if (strip.matches(":hover") || Date.now() < quietUntil || animating) {
+          tryStart();
+          return;
+        }
+        animateBy(1, function () {
+          tryStart();
         });
       }
 
       // [POZA MATERIAŁAMI] Przewiń o jedną kartę w podaną stronę.
       function scrollOne(direction) {
-        noteInteraction();
-        scroller.scrollBy({
-          left: direction * cardStep(),
-          behavior: reducedMotion() ? "auto" : "smooth"
-        });
+        noteQuiet(gestureQuiet());
+        animateBy(direction);
       }
 
       // [POZA MATERIAŁAMI] Ustaw napis i stan przycisku pauzy.
       function setPauseLabel() {
         pauseButton.textContent = held ? "Wznów" : "Pauza";
         pauseButton.setAttribute("aria-pressed", held ? "true" : "false");
+      }
+
+      // [POZA MATERIAŁAMI] Przywróć panel i napis przycisku, gdy karta schodzi ze środka.
+      function resetPanelToggle(card) {
+        card.classList.remove("is-collapsed");
+        var toggle = card.querySelector(".film-panel-toggle");
+        if (!toggle) {
+          return;
+        }
+        toggle.textContent = "×";
+        toggle.setAttribute("aria-expanded", "true");
+        toggle.setAttribute("aria-label", "Zamknij szczegóły");
       }
 
       // [POZA MATERIAŁAMI] Na dotyku klasę is-active dostaje karta w wąskim pasie środka.
@@ -1446,13 +1772,20 @@
         if (!touchMode()) {
           for (index = 0; index < cards.length; index += 1) {
             cards[index].classList.remove("is-active");
+            resetPanelToggle(cards[index]);
           }
           return;
         }
         activeObserver = new IntersectionObserver(function (entries) {
           var entryIndex = 0;
           for (entryIndex = 0; entryIndex < entries.length; entryIndex += 1) {
-            entries[entryIndex].target.classList.toggle("is-active", entries[entryIndex].isIntersecting);
+            var entryCard = entries[entryIndex].target;
+            if (entries[entryIndex].isIntersecting) {
+              entryCard.classList.add("is-active");
+            } else {
+              entryCard.classList.remove("is-active");
+              resetPanelToggle(entryCard);
+            }
           }
         }, {
           root: scroller,
@@ -1478,14 +1811,20 @@
         var card = originalRow.querySelector(".film-card");
         suppressLoop += 1;
         scroller.classList.add("is-jumping");
-        scroller.scrollLeft = card.offsetLeft - (scroller.clientWidth - card.offsetWidth) / 2;
+        scroller.scrollLeft = centerOf(card);
         window.requestAnimationFrame(function () {
           scroller.classList.remove("is-jumping");
           suppressLoop = Math.max(0, suppressLoop - 1);
         });
       }
 
-      var activeObserver = null;
+      // [POZA MATERIAŁAMI] Klik w klon nie zostawia w nim fokusu.
+      function blurCloneFocus(event) {
+        var target = event.target;
+        if (target && typeof target.blur === "function") {
+          target.blur();
+        }
+      }
 
       if (hasScrollEnd) {
         scroller.addEventListener("scrollend", onScrollEnd);
@@ -1510,58 +1849,79 @@
           stopTicks();
         } else {
           quietUntil = 0;
-          window.clearTimeout(resumeTimer);
           tryStart();
         }
       });
 
-      strip.addEventListener("pointerenter", function (event) {
-        if (event.pointerType !== "mouse") {
-          return;
-        }
-        over = true;
-        stopTicks();
-      });
       strip.addEventListener("pointerleave", function (event) {
-        if (event.pointerType !== "mouse") {
+        if (event.pointerType && event.pointerType !== "mouse") {
           return;
         }
-        over = false;
         tryStart();
       });
-      strip.addEventListener("focusin", function () {
-        focused = true;
-        stopTicks();
-      });
+
       strip.addEventListener("focusout", function () {
-        window.setTimeout(function () {
-          focused = strip.contains(document.activeElement);
-          if (!focused) {
-            tryStart();
-          }
-        }, 0);
+        window.setTimeout(tryStart, 0);
       });
 
       scroller.addEventListener("wheel", function () {
-        noteInteraction();
+        cancelAnimation();
+        noteQuiet(gestureQuiet());
+      }, { passive: true });
+
+      scroller.addEventListener("touchstart", function () {
+        cancelAnimation();
+        noteQuiet(8000);
       }, { passive: true });
 
       scroller.addEventListener("pointerdown", function (event) {
+        cancelAnimation();
+        pointerDown = true;
         pointerOriginX = event.clientX;
         pointerOriginY = event.clientY;
         pointerDragged = false;
+        if (event.pointerType === "touch") {
+          noteQuiet(8000);
+        }
       });
       scroller.addEventListener("pointermove", function (event) {
+        if (!pointerDown) {
+          return;
+        }
         var dx = Math.abs(event.clientX - pointerOriginX);
         var dy = Math.abs(event.clientY - pointerOriginY);
         if (dx > 10 || dy > 10) {
           pointerDragged = true;
           if (event.pointerType !== "touch") {
-            noteInteraction();
+            noteQuiet(gestureQuiet());
           }
         }
       });
+      scroller.addEventListener("pointerup", function () {
+        pointerDown = false;
+      });
+      scroller.addEventListener("pointercancel", function () {
+        pointerDown = false;
+      });
+
       scroller.addEventListener("click", function (event) {
+        var toggle = event.target.closest(".film-panel-toggle");
+        if (toggle && scroller.contains(toggle)) {
+          event.preventDefault();
+          event.stopPropagation();
+          var toggleCard = toggle.closest(".film-card");
+          var collapsed = toggleCard.classList.toggle("is-collapsed");
+          if (collapsed) {
+            toggle.textContent = "i";
+            toggle.setAttribute("aria-expanded", "false");
+            toggle.setAttribute("aria-label", "Pokaż szczegóły");
+          } else {
+            toggle.textContent = "×";
+            toggle.setAttribute("aria-expanded", "true");
+            toggle.setAttribute("aria-label", "Zamknij szczegóły");
+          }
+          return;
+        }
         if (!touchMode()) {
           return;
         }
@@ -1569,22 +1929,22 @@
         if (!card || !scroller.contains(card)) {
           return;
         }
+        var link = event.target.closest("a");
         if (pointerDragged || !card.classList.contains("is-active")) {
-          event.preventDefault();
+          if (link) {
+            event.preventDefault();
+          }
+          if (!pointerDragged && !card.classList.contains("is-active")) {
+            noteQuiet(8000);
+            animateTo(centerOf(card));
+          }
         }
-        if (pointerDragged || card.classList.contains("is-active")) {
-          return;
-        }
-        card.scrollIntoView({
-          inline: "center",
-          block: "nearest",
-          behavior: reducedMotion() ? "auto" : "smooth"
-        });
       });
 
       strip.addEventListener("keydown", function (event) {
         if (event.key === "ArrowLeft" || event.key === "ArrowRight" || event.key === "PageUp" || event.key === "PageDown" || event.key === "Home" || event.key === "End") {
-          noteInteraction();
+          cancelAnimation();
+          noteQuiet(gestureQuiet());
         }
       });
 
@@ -1596,8 +1956,13 @@
         }
       });
 
-      if (fineQuery.addEventListener) {
-        fineQuery.addEventListener("change", onMediaChange);
+      var cloneRows = scroller.querySelectorAll(".film-row-clone");
+      var cloneIndex = 0;
+      for (cloneIndex = 0; cloneIndex < cloneRows.length; cloneIndex += 1) {
+        cloneRows[cloneIndex].addEventListener("focusin", blurCloneFocus);
+      }
+
+      if (reducedQuery.addEventListener) {
         reducedQuery.addEventListener("change", onMediaChange);
         touchQuery.addEventListener("change", onMediaChange);
       }
