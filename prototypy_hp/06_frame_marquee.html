@@ -4,7 +4,7 @@
   własna implementacja
 -->
 <!DOCTYPE html>
-<html lang="pl" data-bs-theme="dark">
+<html lang="pl" data-bs-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,7 +13,6 @@
   <style>
     body {
       min-height: 100vh;
-      background: #07060a;
     }
 
     .page-kicker {
@@ -31,23 +30,23 @@
       aspect-ratio: 2 / 3;
       padding: 3px;
       border-radius: 1.2rem;
-      color: #f6f3ee;
+      color: var(--bs-body-color);
       text-decoration: none;
       background: linear-gradient(
         118deg,
-        color-mix(in srgb, var(--rim) 16%, #221e24) 0%,
+        color-mix(in srgb, var(--rim) 22%, #ffffff) 0%,
         var(--rim) 47%,
-        color-mix(in srgb, var(--rim) 12%, #0a090c) 100%
+        color-mix(in srgb, var(--rim) 30%, #ffffff) 100%
       );
       box-shadow:
-        0 0.85rem 1.45rem rgb(0 0 0 / 48%),
-        0 0 1.1rem color-mix(in srgb, var(--rim) 24%, transparent);
+        0 0.85rem 1.45rem rgb(0 0 0 / 22%),
+        0 0 1.1rem color-mix(in srgb, var(--rim) 40%, transparent);
     }
 
     .film-card:hover,
     .film-card:focus,
     .film-card:active {
-      color: #f6f3ee;
+      color: var(--bs-body-color);
     }
 
     .film-card:focus-visible {
@@ -61,7 +60,7 @@
       height: 100%;
       overflow: hidden;
       border-radius: calc(1.2rem - 3px);
-      background: linear-gradient(165deg, #17141a 0%, #0a090c 58%);
+      background: linear-gradient(165deg, #ffffff 0%, #f3efe9 58%);
     }
 
     .film-poster {
@@ -139,7 +138,7 @@
       padding: 0.05rem 0.45rem;
       border: 1px solid color-mix(in srgb, var(--rim) 55%, transparent);
       border-radius: 999px;
-      color: var(--rim);
+      color: color-mix(in srgb, var(--rim) 45%, #1f2328);
       font-size: 0.68rem;
       letter-spacing: 0.04em;
       text-transform: uppercase;
@@ -149,13 +148,13 @@
       display: flex;
       gap: 0.6rem;
       margin: 0 0 0.4rem;
-      color: var(--rim);
+      color: color-mix(in srgb, var(--rim) 45%, #1f2328);
       font-size: 0.78rem;
     }
 
     .film-description {
       margin: 0;
-      color: rgb(246 243 238 / 72%);
+      color: var(--bs-secondary-color);
       font-size: 0.8rem;
       line-height: 1.35;
     }

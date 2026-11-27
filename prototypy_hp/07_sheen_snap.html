@@ -4,7 +4,7 @@
   własna implementacja
 -->
 <!DOCTYPE html>
-<html lang="pl" data-bs-theme="dark">
+<html lang="pl" data-bs-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,7 +13,6 @@
   <style>
     body {
       min-height: 100vh;
-      background: #09080c;
     }
 
     .page-kicker {
@@ -31,18 +30,18 @@
       aspect-ratio: 2 / 3;
       overflow: hidden;
       border-radius: 0.95rem;
-      color: #f6f3ee;
+      color: var(--bs-body-color);
       text-decoration: none;
-      background: #100e14;
+      background: #ffffff;
       box-shadow:
-        0 0.85rem 1.5rem rgb(0 0 0 / 48%),
-        inset 0 1px 0 rgb(255 255 255 / 38%);
+        0 0.85rem 1.5rem rgb(0 0 0 / 22%),
+        inset 0 1px 0 rgb(255 255 255 / 60%);
     }
 
     .film-card:hover,
     .film-card:focus,
     .film-card:active {
-      color: #f6f3ee;
+      color: var(--bs-body-color);
     }
 
     .film-card:focus-visible {
@@ -114,7 +113,7 @@
       margin: 0;
       padding: 1.15rem 0.85rem 0.55rem;
       overflow: hidden;
-      background: linear-gradient(to top, rgb(8 7 10 / 92%), rgb(8 7 10 / 0%));
+      background: linear-gradient(to top, rgb(255 255 255 / 94%), rgb(255 255 255 / 0%));
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 2;
       font-size: 1rem;
@@ -165,7 +164,7 @@
 
     .film-genres li {
       padding: 0.05rem 0.45rem;
-      border: 1px solid rgb(255 255 255 / 38%);
+      border: 1px solid var(--bs-border-color);
       border-radius: 999px;
       font-size: 0.68rem;
       letter-spacing: 0.04em;
@@ -176,13 +175,13 @@
       display: flex;
       gap: 0.6rem;
       margin: 0 0 0.4rem;
-      color: var(--spot);
+      color: var(--bs-warning-text-emphasis);
       font-size: 0.78rem;
     }
 
     .film-description {
       margin: 0;
-      color: rgb(246 243 238 / 78%);
+      color: var(--bs-secondary-color);
       font-size: 0.8rem;
       line-height: 1.35;
     }

@@ -4,7 +4,7 @@
   własna implementacja
 -->
 <!DOCTYPE html>
-<html lang="pl" data-bs-theme="dark">
+<html lang="pl" data-bs-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -31,10 +31,10 @@
       aspect-ratio: 2 / 3;
       overflow: hidden;
       border-radius: 0.85rem;
-      color: #fff;
+      color: #000;
       text-decoration: none;
-      background: #000;
-      box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 35%);
+      background: #fff;
+      box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 18%);
       isolation: isolate;
     }
 
@@ -43,7 +43,7 @@
     .film-card:focus,
     .film-card:active,
     .film-card:visited {
-      color: #fff;
+      color: #000;
       text-decoration: none;
     }
 
@@ -59,9 +59,9 @@
       background:
         linear-gradient(
           var(--angle),
-          color-mix(in srgb, var(--spot) 58%, white),
-          color-mix(in srgb, var(--c2) 72%, white) 46%,
-          color-mix(in srgb, var(--spot) 42%, #efeaf8)
+          color-mix(in srgb, var(--spot) 58%, black),
+          color-mix(in srgb, var(--c2) 72%, black) 46%,
+          color-mix(in srgb, var(--spot) 42%, #1b1230)
         );
     }
 
@@ -86,11 +86,11 @@
       animation: film-blob-drift 3s var(--drift-delay) infinite ease-in-out alternate;
     }
 
-    .film-blob:nth-child(1) { --spin-delay: 0s; --drift-delay: 0s; --blob: #ff4d4d; }
-    .film-blob:nth-child(2) { --spin-delay: -3s; --drift-delay: -0.6s; --blob: #ffe14a; }
-    .film-blob:nth-child(3) { --spin-delay: -6s; --drift-delay: -1.2s; --blob: #3dff9a; }
-    .film-blob:nth-child(4) { --spin-delay: -9s; --drift-delay: -1.8s; --blob: #4db4ff; }
-    .film-blob:nth-child(5) { --spin-delay: -12s; --drift-delay: -2.4s; --blob: #e06bff; }
+    .film-blob:nth-child(1) { --spin-delay: 0s; --drift-delay: 0s; --blob: #d61f1f; }
+    .film-blob:nth-child(2) { --spin-delay: -3s; --drift-delay: -0.6s; --blob: #c98f00; }
+    .film-blob:nth-child(3) { --spin-delay: -6s; --drift-delay: -1.2s; --blob: #00a05a; }
+    .film-blob:nth-child(4) { --spin-delay: -9s; --drift-delay: -1.8s; --blob: #1f6fd6; }
+    .film-blob:nth-child(5) { --spin-delay: -12s; --drift-delay: -2.4s; --blob: #a82ad6; }
 
     @keyframes film-blob-spin {
       from { transform: rotate(0deg); }
@@ -123,9 +123,9 @@
 
     .film-title-rest,
     .film-sheet {
-      background: #000;
-      color: #fff;
-      mix-blend-mode: darken;
+      background: #fff;
+      color: #000;
+      mix-blend-mode: lighten;
     }
 
     .film-title-rest {
@@ -199,7 +199,7 @@
 
     .film-genres li {
       padding: 0.05rem 0.45rem;
-      border: 1px solid #fff;
+      border: 1px solid #000;
       border-radius: 999px;
       font-size: 0.68rem;
       letter-spacing: 0.04em;
