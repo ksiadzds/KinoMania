@@ -1,0 +1,36 @@
+# Rozwiązanie tymczasowe do uruchamiania projektu w sieci domowej.
+# Serwer to runserver (DEBUG=True w .env), bo w projekcie nie ma serwera produkcyjnego.
+# Zmienne (SECRET_KEY, DB_*, ALLOWED_HOSTS) czytamy z pliku .env, a adres bazy
+# (DB_HOST=db) nadpisujemy poniżej, żeby ten sam .env działał lokalnie i w Dockerze.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - kinomania_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  web:
+    build: .
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    env_file: .env
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  kinomania_db:
