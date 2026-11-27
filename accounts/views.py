@@ -3,6 +3,7 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 
+from catalog.models import Genre
 from reservations.models import Reservation
 
 from .forms import UserRegisterForm
@@ -25,7 +26,11 @@ def register(request):
     else:
         form = UserRegisterForm()
 
-    return render(request, "accounts/register.html", {"form": form})
+    return render(
+        request,
+        "accounts/register.html",
+        {"form": form, "genres": Genre.objects.order_by("name")},
+    )
 
 
 @login_required
@@ -44,5 +49,5 @@ def my_reservations(request):
     return render(
         request,
         "accounts/my_reservations.html",
-        {"reservations": reservations},
+        {"reservations": reservations, "genres": Genre.objects.order_by("name")},
     )

@@ -2,7 +2,7 @@ from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 from django.utils.dateparse import parse_date
 
-from catalog.models import Film
+from catalog.models import Film, Genre
 
 from .models import Screening
 
@@ -58,5 +58,6 @@ def screening_list(request):
             "film": film,
             "selected_date": selected_date,
             "now": timezone.now(),
+            "genres": Genre.objects.order_by("name"),
         },
     )
