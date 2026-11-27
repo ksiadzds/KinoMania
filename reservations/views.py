@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
+from catalog.models import Genre
 from repertoire.models import Screening
 
 from .constants import ERROR_MESSAGES
@@ -53,5 +54,6 @@ def reserve(request, screening_id):
             "form": form,
             "available_seats": get_available_seats(screening),
             "has_started": screening.start_time <= timezone.now(),
+            "genres": Genre.objects.order_by("name"),
         },
     )
