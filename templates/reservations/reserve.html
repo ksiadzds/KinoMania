@@ -4,27 +4,29 @@
 {% block title %}Rezerwacja{% endblock %}
 
 {% block content %}
-    <div class="row">
-        <div class="col-lg-6">
-            <h1 class="h3">Rezerwacja: {{ screening.film.title }}</h1>
-            <p class="mb-1">{{ screening.start_time|date:"d.m.Y H:i" }}</p>
-            <p class="mb-1">{{ screening.hall }}</p>
-            <p class="mb-1">{{ screening.price }} zł za miejsce</p>
-            <p>Wolne miejsca: {{ available_seats }}</p>
-            {% if has_started %}
-                <p class="alert alert-warning" role="alert">Ten seans już się rozpoczął, nie można zarezerwować miejsc.</p>
-            {% else %}
-                <div class="card">
-                    <div class="card-body">
-                        <form method="post">
-                            {% csrf_token %}
-                            {{ form.as_p }}
-                            <button type="submit" class="btn btn-primary">Zarezerwuj</button>
-                        </form>
+    <section class="container km-section">
+        <div class="row">
+            <div class="col-lg-6">
+                <h1 class="km-section-title h3">Rezerwacja: {{ screening.film.title }}</h1>
+                <p class="mb-1">{{ screening.start_time|date:"d.m.Y H:i" }}</p>
+                <p class="mb-1">{{ screening.hall }}</p>
+                <p class="mb-1">{{ screening.price }} zł za miejsce</p>
+                <p>Wolne miejsca: {{ available_seats }}</p>
+                {% if has_started %}
+                    <p class="alert alert-warning" role="alert">Ten seans już się rozpoczął, nie można zarezerwować miejsc.</p>
+                {% else %}
+                    <div class="km-page-card">
+                        <div class="p-4">
+                            <form method="post">
+                                {% csrf_token %}
+                                {{ form.as_p }}
+                                <button type="submit" class="btn btn-warning">Zarezerwuj</button>
+                            </form>
+                        </div>
                     </div>
-                </div>
-            {% endif %}
-            <p class="mt-3"><a class="btn btn-outline-secondary" href="{% url 'screening_list' %}">Wróć do repertuaru</a></p>
+                {% endif %}
+                <p class="mt-3"><a class="btn btn-outline-secondary" href="{% url 'screening_list' %}">Wróć do repertuaru</a></p>
+            </div>
         </div>
-    </div>
+    </section>
 {% endblock %}

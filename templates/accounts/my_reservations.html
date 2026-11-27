@@ -4,11 +4,11 @@
 {% block title %}Moje rezerwacje{% endblock %}
 
 {% block content %}
-    <h1 class="mb-4">Moje rezerwacje</h1>
-    {% for reservation in reservations %}
-        <article class="card mb-3">
-            <div class="card-body">
-                <h2 class="card-title h5">{{ reservation.screening.film.title }}</h2>
+    <section class="container km-section">
+        <h1 class="km-section-title mb-4">Moje rezerwacje</h1>
+        {% for reservation in reservations %}
+            <article class="km-page-card p-4 mb-3">
+                <h2 class="h5">{{ reservation.screening.film.title }}</h2>
                 <p class="mb-1">Data i godzina: {{ reservation.screening.start_time|date:"d.m.Y H:i" }}</p>
                 <p class="mb-1">Sala: {{ reservation.screening.hall }}</p>
                 <p class="mb-1">Liczba miejsc: {{ reservation.seats_count }}</p>
@@ -20,10 +20,10 @@
                         <span class="badge text-bg-secondary">{{ reservation.get_status_display }}</span>
                     {% endif %}
                 </p>
-            </div>
-        </article>
-    {% empty %}
-        <p>Nie masz jeszcze rezerwacji.</p>
-    {% endfor %}
-    <p><a class="btn btn-outline-secondary" href="{% url 'home' %}">Wróć do filmów</a></p>
+            </article>
+        {% empty %}
+            <p>Nie masz jeszcze rezerwacji.</p>
+        {% endfor %}
+        <p><a class="btn btn-outline-secondary" href="{% url 'film_list' %}">Wróć do filmów</a></p>
+    </section>
 {% endblock %}
