@@ -4,9 +4,11 @@
 {% block title %}Nie znaleziono strony{% endblock %}
 
 {% block content %}
-    <div class="text-center py-5">
-        <h1>Nie znaleziono strony</h1>
-        <p>Podany adres nie istnieje.</p>
-        <p><a class="btn btn-primary" href="{% url 'home' %}">Wróć na stronę główną</a></p>
-    </div>
+    <section class="container km-section">
+        <div class="km-page-card text-center p-5">
+            <h1 class="km-section-title">Nie znaleziono strony</h1>
+            <p class="mt-3">Podany adres nie istnieje.</p>
+            <p class="mb-0"><a class="btn btn-warning" href="{% url 'home' %}">Wróć na stronę główną</a></p>
+        </div>
+    </section>
 {% endblock %}

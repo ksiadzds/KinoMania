@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% load static %}
+{% comment %}Strona główna: pasek filmów, repertuar dnia i gwiazdy.{% endcomment %}
+
+{% block title %}KinoMania{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'catalog/home.css' %}">
+{% endblock %}
+
+{% block content %}
+    <section class="km-section px-3 px-lg-4" aria-labelledby="now-showing-heading">
+        <div class="d-flex align-items-center gap-2 mb-4 km-now-showing-title container-lg">
+            <h1 id="now-showing-heading" class="km-section-title mb-0">Teraz gramy</h1>
+        </div>
+        {% if strip_films %}
+            <div class="film-strip-fade container-lg">
+                <div class="film-strip">
+                    <button type="button" class="strip-arrow strip-arrow-prev" aria-label="Poprzedni film">‹</button>
+                    <div class="film-scroller" role="region" aria-label="Pas z filmami" tabindex="0">
+                        <div class="film-track">
+                            <ul class="film-row">
+                                {% for film in strip_films %}
+                                    <li>
+                                        <article class="film-card">
+                                            <a class="film-card-link" href="{% url 'film_detail' film.id %}">
+                                                <span class="film-frame">
+                                                    <span class="film-poster" aria-hidden="true">
+                                                        {% if film.poster %}
+                                                            <img src="{{ film.poster.url }}" alt="">
+                                                        {% else %}
+                                                            <img src="{% static 'catalog/img/placeholder_film.svg' %}" alt="">
+                                                        {% endif %}
+                                                    </span>
+                                                </span>
+                                                <span class="visually-hidden">{{ film.title }}</span>
+                                            </a>
+                                            <span class="film-sheet-port">
+                                                <span class="film-sheet">
+                                                    <a class="film-title" href="{% url 'film_detail' film.id %}">{{ film.title }}</a>
+                                                    <span class="film-body">
+                                                        <ul class="film-genres">
+                                                            {% for g in film.genres.all %}
+                                                                <li>{{ g.name }}</li>
+                                                            {% endfor %}
+                                                        </ul>
+                                                        <p class="film-meta">
+                                                            <span class="film-duration">{{ film.duration_minutes }} min</span>
+                                                            <time datetime="{{ film.release_date|date:'Y-m-d' }}">{{ film.release_date|date:"d.m.Y" }}</time>
+                                                        </p>
+                                                        <p class="film-description">{{ film.description|truncatewords:25 }}</p>
+                                                    </span>
+                                                    <a class="film-showtimes btn btn-sm km-show-btn" href="{% url 'screening_list' %}?film={{ film.id }}">Seanse</a>
+                                                </span>
+                                            </span>
+                                            <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" hidden>×</button>
+                                        </article>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                    <button type="button" class="strip-arrow strip-arrow-next" aria-label="Następny film">›</button>
+                </div>
+            </div>
+        {% else %}
+            <p class="container-lg mb-0">Brak filmów w repertuarze.</p>
+        {% endif %}
+    </section>
+    <section id="repertuar" class="container km-section" aria-labelledby="repertoire-heading">
+        <h2 id="repertoire-heading" class="km-section-title mb-4">Repertuar</h2>
+        <nav class="day-tabs mb-3" aria-label="Dni repertuaru">
+            <ul class="nav nav-pills">
+                {% for day in days %}
+                    <li class="nav-item">
+                        <a class="nav-link{% if day == selected_date %} active{% endif %}" href="{% url 'home' %}?date={{ day|date:'Y-m-d' }}{% if film %}&film={{ film.id }}{% endif %}"{% if day == selected_date %} aria-current="page"{% endif %}>
+                            {% comment %}Pierwsza data listy to dziś, druga jutro. Skrót dnia pochodzi z formatu Django.{% endcomment %}
+                            {% if forloop.counter0 == 0 %}
+                                Dziś ({{ day|date:"D"|lower }} {{ day|date:"j.m" }})
+                            {% elif forloop.counter0 == 1 %}
+                                Jutro ({{ day|date:"D"|lower }} {{ day|date:"j.m" }})
+                            {% else %}
+                                {{ day|date:"D"|lower }} {{ day|date:"j.n" }}
+                            {% endif %}
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </nav>
+        <div class="dropdown km-film-filter">
+            <label class="form-label" id="film-filter-label" for="film-filter-toggle">Wybierz film</label>
+            <!-- [POZA MATERIAŁAMI] Ikona kamery jako inline SVG, bez biblioteki ikon. -->
+            <button type="button" class="km-categories-toggle dropdown-toggle" id="film-filter-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-controls="film-filter-menu" aria-labelledby="film-filter-label">
+                <svg class="km-grid-icon" viewBox="0 0 24 24" width="18" height="18" focusable="false" aria-hidden="true"><path d="M9 7.4 10.2 5.4h3.6L15 7.4h2.2A1.8 1.8 0 0 1 19 9.2v7.4a1.8 1.8 0 0 1-1.8 1.8H6.8A1.8 1.8 0 0 1 5 16.6V9.2a1.8 1.8 0 0 1 1.8-1.8H9Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path><circle cx="12" cy="12.5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.7"></circle></svg>
+                {% if film %}{{ film.title }}{% else %}Wszystkie filmy{% endif %}
+            </button>
+            <div class="dropdown-menu km-categories-menu km-film-menu" id="film-filter-menu" aria-labelledby="film-filter-label">
+                <a class="dropdown-item km-category{% if not film %} active{% endif %}" href="{% url 'home' %}?date={{ selected_date|date:'Y-m-d' }}"{% if not film %} aria-current="true"{% endif %}>Wszystkie filmy<span class="km-category-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></a>
+                {% for item in dropdown_films %}
+                    <a class="dropdown-item km-category{% if film == item %} active{% endif %}" href="{% url 'home' %}?date={{ selected_date|date:'Y-m-d' }}&film={{ item.id }}"{% if film == item %} aria-current="true"{% endif %}>{{ item.title }}<span class="km-category-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></a>
+                {% endfor %}
+            </div>
+        </div>
+        {% if film_groups %}
+            <ul class="screening-list list-unstyled mb-0 mt-3">
+                {% for group in film_groups %}
+                    <li class="screening-row d-flex align-items-start gap-3 border-bottom py-3">
+                        {% if group.film.poster %}
+                            <img class="screening-poster" src="{{ group.film.poster.url }}" alt="Plakat filmu {{ group.film.title }}" width="160" height="240" loading="lazy">
+                        {% else %}
+                            <img class="screening-poster" src="{% static 'catalog/img/placeholder_film.svg' %}" alt="Plakat filmu {{ group.film.title }}" width="160" height="240" loading="lazy">
+                        {% endif %}
+                        <div class="screening-body">
+                            <h3 class="screening-title h5 mb-1"><a class="link-body-emphasis" href="{% url 'film_detail' group.film.id %}">{{ group.film.title }}</a></h3>
+                            <p class="screening-meta text-body-secondary mb-2">{% for g in group.film.genres.all %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if group.film.genres.all %} | {% endif %}{{ group.film.duration_minutes }} min</p>
+                            <div class="screening-times d-flex flex-wrap gap-2">
+                                {% for s in group.screenings %}
+                                    {% comment %}Rozpoczęty seans nie jest linkiem do rezerwacji.{% endcomment %}
+                                    {% if s.start_time < now %}
+                                        <span class="km-time km-time-past" aria-disabled="true">{{ s.start_time|date:"H:i" }}</span>
+                                    {% else %}
+                                        <a class="km-time" href="{% url 'reserve' s.id %}">{{ s.start_time|date:"H:i" }}</a>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="mt-3 mb-0">{% if film %}Ten film nie ma seansów tego dnia.{% else %}Brak seansów tego dnia.{% endif %}</p>
+        {% endif %}
+    </section>
+    {% if actors %}
+        <section class="container km-section" aria-labelledby="stars-heading">
+            <div class="km-section-head">
+                <h2 id="stars-heading" class="km-section-title">Gwiazdy</h2>
+                <a class="km-more" href="{% url 'actors' %}">Zobacz wszystkich</a>
+            </div>
+            <div class="row row-cols-1 row-cols-md-3 g-4">
+                {% for actor in actors %}
+                    <div class="col">
+                        <a class="km-star-card" href="{% url 'film_list' %}?actor={{ actor.id }}">
+                            {% if actor.photo %}
+                                <img class="km-star-photo" src="{{ actor.photo.url }}" alt="">
+                            {% else %}
+                                <img class="km-star-photo" src="{% static 'catalog/img/placeholder_person.svg' %}" alt="">
+                            {% endif %}
+                            <span class="km-star-bar">
+                                <span class="km-star-name">{{ actor.full_name }}</span>
+                                <span class="km-star-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+                            </span>
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'catalog/scroll.js' %}"></script>
+    {% if strip_films %}
+        <script src="{% static 'catalog/strip.js' %}"></script>
+    {% endif %}
+{% endblock %}

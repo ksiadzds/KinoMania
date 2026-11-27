@@ -23,11 +23,6 @@ class Actor(models.Model):
     def __str__(self):
         return self.full_name
 
-    @property
-    def initials(self):
-        """Inicjały (pierwsze litery dwóch pierwszych słów) do zaślepki zdjęcia."""
-        return "".join(word[0] for word in self.full_name.split()[:2]).upper()
-
 
 class Director(models.Model):
     """Reżyser z opcjonalnym zdjęciem. Powiązany z filmami przez Film.directors (wiele do wielu)."""
