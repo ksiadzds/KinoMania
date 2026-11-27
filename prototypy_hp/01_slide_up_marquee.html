@@ -26,7 +26,7 @@
   position: relative;
   display: block;
   flex: 0 0 auto;
-  width: min(72vw, 13.75rem);
+  width: min(calc(72vw * 2), calc(13.75rem * 2));
   aspect-ratio: 2 / 3;
   overflow: hidden;
   border-radius: 0.85rem;
@@ -44,9 +44,7 @@
 .film-poster {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(circle at var(--spot-x) var(--spot-y), var(--spot) 0 14%, transparent 15%),
-    linear-gradient(var(--angle), var(--c1), var(--c2) 52%, var(--c3));
+  background: #141414 center / cover no-repeat;
   transition: transform 0.45s ease;
 }
 
@@ -205,6 +203,87 @@
       }
     }
 
+  
+    /* Plakaty z plików w tym katalogu. */
+    .film-poster-1.film-poster,
+    .film-poster-1 .film-poster,
+    .film-poster-1 .film-mirror,
+    .film-tone-1 .film-poster,
+    .film-tone-1 .film-mirror {
+      background-image: url("plakat_1.jpg");
+    }
+
+    .film-poster-2.film-poster,
+    .film-poster-2 .film-poster,
+    .film-poster-2 .film-mirror,
+    .film-tone-2 .film-poster,
+    .film-tone-2 .film-mirror {
+      background-image: url("plakat_2.jpg");
+    }
+
+    .film-poster-3.film-poster,
+    .film-poster-3 .film-poster,
+    .film-poster-3 .film-mirror,
+    .film-tone-3 .film-poster,
+    .film-tone-3 .film-mirror {
+      background-image: url("plakat_3.jpg");
+    }
+
+    .film-poster-4.film-poster,
+    .film-poster-4 .film-poster,
+    .film-poster-4 .film-mirror,
+    .film-tone-4 .film-poster,
+    .film-tone-4 .film-mirror {
+      background-image: url("plakat_4.jpg");
+    }
+
+    .film-poster-5.film-poster,
+    .film-poster-5 .film-poster,
+    .film-poster-5 .film-mirror,
+    .film-tone-5 .film-poster,
+    .film-tone-5 .film-mirror {
+      background-image: url("plakat_5.jpg");
+    }
+
+    .film-poster-6.film-poster,
+    .film-poster-6 .film-poster,
+    .film-poster-6 .film-mirror,
+    .film-tone-6 .film-poster,
+    .film-tone-6 .film-mirror {
+      background-image: url("plakat_6.jpg");
+    }
+
+    .film-poster-7.film-poster,
+    .film-poster-7 .film-poster,
+    .film-poster-7 .film-mirror,
+    .film-tone-7 .film-poster,
+    .film-tone-7 .film-mirror {
+      background-image: url("plakat_7.jpg");
+    }
+
+    .film-poster-8.film-poster,
+    .film-poster-8 .film-poster,
+    .film-poster-8 .film-mirror,
+    .film-tone-8 .film-poster,
+    .film-tone-8 .film-mirror {
+      background-image: url("plakat_8.jpg");
+    }
+
+    .film-poster-9.film-poster,
+    .film-poster-9 .film-poster,
+    .film-poster-9 .film-mirror,
+    .film-tone-9 .film-poster,
+    .film-tone-9 .film-mirror {
+      background-image: url("plakat_9.jpg");
+    }
+
+    .film-poster-10.film-poster,
+    .film-poster-10 .film-poster,
+    .film-poster-10 .film-mirror,
+    .film-tone-10 .film-poster,
+    .film-tone-10 .film-mirror {
+      background-image: url("plakat_10.jpg");
+    }
   </style>
 </head>
 <body>
