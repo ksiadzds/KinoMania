@@ -482,8 +482,6 @@
       }
 
       /* Obrys fokusu leży pod nakładką, więc przy fokusie gradient schodzi. Najazd karty go nie gasi. */
-      .film-strip-fade:has(.film-card:focus-within)::before,
-      .film-strip-fade:has(.film-card:focus-within)::after,
       .film-strip-fade:has(.film-card.is-open)::before,
       .film-strip-fade:has(.film-card.is-open)::after,
       .film-strip-fade:has(:focus-visible)::before,
