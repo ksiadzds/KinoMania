@@ -9,6 +9,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
   <title>KinoMania</title>
   <script>
     // [POZA MATERIAŁAMI] Przełącznik motywu: mały JS spoza lekcji 13-15 i 19-33, dodany świadomie.
@@ -25,8 +26,606 @@
   </script>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
   <style>
+    /* [POZA MATERIAŁAMI] Paleta --km-*, pigułki, panel kategorii, karty gwiazd i stopka. Świadomie poza lekcjami 13-15 i 19-33. */
+    :root,
+    [data-bs-theme="light"] {
+      --km-bg: #FFFFFF;
+      --km-surface: #F6F1EA;
+      --km-border: #E4DACB;
+      --km-accent: #F19E39;
+      --km-on-accent: #1D1D1D;
+      --km-accent-text: #B05A00;
+      --km-active: #FBE7CC;
+      --km-text: #1D1D1D;
+      --km-muted: #5C534A;
+      /* #F19E39 na bieli ma 2,17:1, więc obrys fokusu jest ciemniejszym bursztynem. */
+      --km-focus: #7A3E00;
+      --km-chip-bg: #1D1D1D;
+      --km-chip-fg: #F4F1EC;
+      --km-bar: rgb(5 5 5 / 88%);
+      --km-bar-text: #F4F1EC;
+      --km-star-chip-bg: #D5D0C8;
+      --km-star-chip-fg: #1D1D1D;
+      --km-radius-sm: 0.75rem;
+      --km-radius-md: 1rem;
+      --km-radius-lg: 1.5rem;
+      --bs-body-bg: var(--km-bg);
+      --bs-body-color: var(--km-text);
+      --bs-heading-color: var(--km-text);
+      --bs-emphasis-color: var(--km-text);
+      --bs-secondary-color: var(--km-muted);
+      --bs-tertiary-color: var(--km-muted);
+      --bs-secondary-bg: var(--km-surface);
+      --bs-tertiary-bg: var(--km-surface);
+      --bs-border-color: var(--km-border);
+      --bs-link-color: var(--km-accent-text);
+      --bs-link-hover-color: var(--km-accent-text);
+      --bs-primary: var(--km-accent);
+      --bs-warning: var(--km-accent);
+      --bs-warning-text-emphasis: var(--km-accent-text);
+      --bs-focus-ring-color: var(--km-focus);
+      --bs-dropdown-bg: var(--km-surface);
+      --bs-dropdown-color: var(--km-text);
+      --bs-dropdown-link-color: var(--km-text);
+      --bs-dropdown-link-hover-bg: var(--km-active);
+      --bs-dropdown-link-hover-color: var(--km-text);
+      --bs-dropdown-link-active-bg: var(--km-active);
+      --bs-dropdown-link-active-color: var(--km-text);
+      --bs-dropdown-border-color: var(--km-border);
+      --bs-nav-link-color: var(--km-text);
+      --bs-nav-pills-link-active-bg: var(--km-accent);
+      --bs-nav-pills-link-active-color: var(--km-on-accent);
+      --bs-navbar-color: var(--km-text);
+      --bs-navbar-hover-color: var(--km-text);
+      --bs-navbar-active-color: var(--km-text);
+      --bs-navbar-brand-color: var(--km-text);
+      --bs-navbar-brand-hover-color: var(--km-text);
+      --bs-navbar-toggler-border-color: var(--km-border);
+      color-scheme: light;
+    }
+
+    [data-bs-theme="dark"] {
+      --km-bg: #050505;
+      --km-surface: #1D1D1D;
+      --km-border: #3A3A3A;
+      --km-accent: #F19E39;
+      --km-on-accent: #1D1D1D;
+      --km-accent-text: #F19E39;
+      --km-active: #413325;
+      --km-text: #F4F1EC;
+      --km-muted: #C4B8A8;
+      --km-focus: #F19E39;
+      --km-chip-bg: #D5D0C8;
+      --km-chip-fg: #1D1D1D;
+      --km-bar: rgb(5 5 5 / 88%);
+      --km-bar-text: #F4F1EC;
+      --km-star-chip-bg: #D5D0C8;
+      --km-star-chip-fg: #1D1D1D;
+      --km-radius-sm: 0.75rem;
+      --km-radius-md: 1rem;
+      --km-radius-lg: 1.5rem;
+      --bs-body-bg: var(--km-bg);
+      --bs-body-color: var(--km-text);
+      --bs-heading-color: var(--km-text);
+      --bs-emphasis-color: var(--km-text);
+      --bs-secondary-color: var(--km-muted);
+      --bs-tertiary-color: var(--km-muted);
+      --bs-secondary-bg: var(--km-surface);
+      --bs-tertiary-bg: var(--km-surface);
+      --bs-border-color: var(--km-border);
+      --bs-link-color: var(--km-accent-text);
+      --bs-link-hover-color: var(--km-accent-text);
+      --bs-primary: var(--km-accent);
+      --bs-warning: var(--km-accent);
+      --bs-warning-text-emphasis: var(--km-accent-text);
+      --bs-focus-ring-color: var(--km-focus);
+      --bs-dropdown-bg: var(--km-surface);
+      --bs-dropdown-color: var(--km-text);
+      --bs-dropdown-link-color: var(--km-text);
+      --bs-dropdown-link-hover-bg: var(--km-active);
+      --bs-dropdown-link-hover-color: var(--km-text);
+      --bs-dropdown-link-active-bg: var(--km-active);
+      --bs-dropdown-link-active-color: var(--km-text);
+      --bs-dropdown-border-color: var(--km-border);
+      --bs-nav-link-color: var(--km-text);
+      --bs-nav-pills-link-active-bg: var(--km-accent);
+      --bs-nav-pills-link-active-color: var(--km-on-accent);
+      --bs-navbar-color: var(--km-text);
+      --bs-navbar-hover-color: var(--km-text);
+      --bs-navbar-active-color: var(--km-text);
+      --bs-navbar-brand-color: var(--km-text);
+      --bs-navbar-brand-hover-color: var(--km-text);
+      --bs-navbar-toggler-border-color: var(--km-border);
+      color-scheme: dark;
+    }
+
     body {
+      background: var(--km-bg);
+      color: var(--km-text);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--km-focus);
+      outline-offset: 2px;
+    }
+
+    .km-navbar {
+      position: relative;
+      z-index: 1030;
+      background: var(--km-bg);
+      border-bottom: 1px solid var(--km-border);
+    }
+
+    .km-brand {
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--km-text);
+      text-decoration: none;
+    }
+
+    .km-brand:hover,
+    .km-brand:focus-visible {
+      color: var(--km-text);
+    }
+
+    .km-brand-accent {
+      color: var(--km-accent-text);
+    }
+
+    .km-theme-toggle {
+      border: 1px solid var(--km-border);
+      border-radius: 999px;
+      background: var(--km-surface);
+      color: var(--km-text);
+      font-weight: 600;
+      padding: 0.35rem 0.9rem;
+      line-height: 1.2;
+    }
+
+    .km-theme-toggle:hover {
+      background: var(--km-active);
+      color: var(--km-text);
+    }
+
+    .navbar-toggler {
+      border-radius: 999px;
+    }
+
+    .km-navbar .navbar-nav {
+      gap: 0.25rem;
+    }
+
+    .km-navbar .nav-link {
+      border-radius: 999px;
+      color: var(--km-text);
+      font-weight: 500;
+    }
+
+    .km-navbar .nav-link:hover {
+      background: var(--km-surface);
+      color: var(--km-text);
+    }
+
+    .km-navbar .nav-link.active {
+      background: var(--km-active);
+      color: var(--km-text);
+      font-weight: 700;
+    }
+
+    .km-login {
+      border: 1px solid var(--km-accent-text);
+      color: var(--km-accent-text);
+      font-weight: 650;
+      padding-inline: 1rem;
+    }
+
+    .km-login:hover,
+    .km-login:focus-visible {
+      background: var(--km-accent);
+      border-color: var(--km-accent);
+      color: var(--km-on-accent);
+    }
+
+    .km-categories-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      border: 1px solid var(--km-border);
+      border-radius: 999px;
+      background: var(--km-surface);
+      color: var(--km-text);
+      font-weight: 600;
+      padding: 0.45rem 1rem;
+      line-height: 1.2;
+    }
+
+    .km-categories-toggle:hover,
+    .km-categories-toggle:focus-visible,
+    .km-categories-toggle.show {
+      background: var(--km-active);
+      color: var(--km-text);
+    }
+
+    .km-categories-toggle::after {
+      margin-left: 0.15rem;
+    }
+
+    .km-grid-icon {
+      display: block;
+      flex: 0 0 auto;
+    }
+
+    @media (min-width: 992px) {
+      .km-categories-item {
+        position: static;
+      }
+
+      .km-navbar .km-categories-menu[data-bs-popper] {
+        left: 50%;
+        right: auto;
+        top: 100%;
+        width: min(44rem, calc(100vw - 2rem));
+        transform: translateX(-50%);
+        margin-top: 0.65rem;
+      }
+    }
+
+    @media (max-width: 991.98px) {
+      .km-categories-menu {
+        width: 100%;
+        transform: none;
+      }
+    }
+
+    .km-categories-menu {
+      border: 1px solid var(--km-border);
+      border-radius: var(--km-radius-lg);
+      background: var(--km-surface);
+      padding: 0.85rem;
+      box-shadow: 0 1.25rem 2.5rem rgb(0 0 0 / 16%);
+    }
+
+    [data-bs-theme="dark"] .km-categories-menu {
+      box-shadow: 0 1.25rem 2.5rem rgb(0 0 0 / 45%);
+    }
+
+    .km-categories-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.15rem;
+    }
+
+    @media (min-width: 768px) {
+      .km-categories-grid {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: repeat(7, minmax(3rem, auto));
+        grid-auto-flow: column;
+        column-gap: 1.25rem;
+      }
+    }
+
+    .km-category {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      min-height: 3rem;
+      margin: 0;
+      border-radius: 0.9rem;
+      padding: 0.4rem 0.7rem 0.4rem 0.95rem;
+      color: var(--km-text);
+      font-size: 1.05rem;
+      font-weight: 500;
+    }
+
+    .km-categories-menu .km-category:hover,
+    .km-categories-menu .km-category:focus,
+    .km-categories-menu .km-category:focus-visible,
+    .km-categories-menu .km-category.active {
+      background: var(--km-active);
+      color: var(--km-text);
+      font-weight: 700;
+    }
+
+    .km-category-go {
+      display: inline-flex;
+      flex: 0 0 2.25rem;
+      align-items: center;
+      justify-content: center;
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 50%;
+      background: transparent;
+      color: transparent;
+    }
+
+    .km-category:hover .km-category-go,
+    .km-category:focus .km-category-go,
+    .km-category:focus-visible .km-category-go,
+    .km-category.active .km-category-go {
+      background: var(--km-chip-bg);
+      color: var(--km-chip-fg);
+    }
+
+    .km-section {
+      padding-top: 3.25rem;
+      padding-bottom: 3.25rem;
+    }
+
+    .km-section-title {
+      margin: 0;
+      color: var(--km-text);
+      font-size: 2rem;
+      font-weight: 500;
+      line-height: 1.2;
+    }
+
+    .km-section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .km-more {
+      color: var(--km-accent-text);
+      font-weight: 650;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .km-more:hover,
+    .km-more:focus-visible {
+      color: var(--km-accent-text);
+      text-decoration: underline;
+    }
+
+    .day-tabs .nav {
+      gap: 0.5rem;
+    }
+
+    .day-tabs .nav-link {
+      border: 1px solid var(--km-border);
+      border-radius: 999px;
+      background: var(--km-surface);
+      color: var(--km-text);
+      font-weight: 500;
+    }
+
+    .day-tabs .nav-link:hover {
+      background: var(--km-active);
+      color: var(--km-text);
+    }
+
+    .day-tabs .nav-link.active,
+    .day-tabs .nav-link.active:hover {
+      border-color: var(--km-accent);
+      background: var(--km-accent);
+      color: var(--km-on-accent);
+      font-weight: 700;
+    }
+
+    #film-select {
+      max-width: 28rem;
+      min-height: 3rem;
+      border-color: var(--km-border);
+      border-radius: var(--km-radius-sm);
+      background-color: var(--km-surface);
+      color: var(--km-text);
+    }
+
+    #film-select:focus {
+      border-color: var(--km-accent);
+      outline: 2px solid var(--km-focus);
+      outline-offset: 2px;
+      box-shadow: none;
+    }
+
+    .form-label {
+      color: var(--km-text);
+      font-weight: 600;
+    }
+
+    .screening-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .screening-row {
+      border: 1px solid var(--km-border);
+      border-radius: var(--km-radius-md);
+      background: var(--km-surface);
+      padding: 1rem;
+    }
+
+    .screening-poster {
+      border-radius: calc(var(--km-radius-sm) - 0.15rem);
+    }
+
+    .screening-title a {
+      color: var(--km-text);
+      font-weight: 650;
+      text-decoration: none;
+    }
+
+    .screening-title a:hover,
+    .screening-title a:focus-visible {
+      color: var(--km-text);
+      text-decoration: underline;
+    }
+
+    .screening-meta {
+      color: var(--km-muted);
+    }
+
+    .km-time {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 4.5rem;
+      min-height: 2.5rem;
+      padding: 0.3rem 0.85rem;
+      border: 1px solid var(--km-accent-text);
+      border-radius: var(--km-radius-sm);
+      background: transparent;
+      color: var(--km-text);
+      font-weight: 650;
+      text-decoration: none;
+    }
+
+    .km-time:hover,
+    .km-time:focus-visible {
+      border-color: var(--km-accent);
+      background: var(--km-accent);
+      color: var(--km-on-accent);
+    }
+
+    .km-show-btn.btn {
+      border: 1px solid var(--km-accent);
+      border-radius: 999px;
+      background: var(--km-accent);
+      color: var(--km-on-accent);
+      font-weight: 650;
+    }
+
+    .km-show-btn.btn:hover,
+    .km-show-btn.btn:focus,
+    .km-show-btn.btn:focus-visible {
+      border-color: var(--km-accent);
+      background: var(--km-accent);
+      color: var(--km-on-accent);
+    }
+
+    .km-star-card {
+      position: relative;
+      display: block;
+      aspect-ratio: 3 / 4;
+      overflow: hidden;
+      border: 1px solid var(--km-border);
+      border-radius: var(--km-radius-md);
+      color: var(--km-bar-text);
+      text-decoration: none;
+      transition: transform 0.25s ease;
+    }
+
+    .km-star-card:hover {
+      transform: translateY(-0.35rem);
+      color: var(--km-bar-text);
+    }
+
+    .km-star-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(165deg, var(--km-surface), var(--km-active));
+      color: var(--km-accent-text);
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .km-star-bar {
+      position: absolute;
+      right: 0.65rem;
+      bottom: 0.65rem;
+      left: 0.65rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      min-height: 3.25rem;
+      padding: 0.55rem 0.55rem 0.55rem 1rem;
+      border-radius: 1rem;
+      background: var(--km-bar);
+      color: var(--km-bar-text);
+    }
+
+    .km-star-name {
+      font-size: 1rem;
+      font-weight: 650;
+      line-height: 1.25;
+    }
+
+    .km-star-go {
+      display: inline-flex;
+      flex: 0 0 2.25rem;
+      align-items: center;
+      justify-content: center;
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 50%;
+      background: var(--km-star-chip-bg);
+      color: var(--km-star-chip-fg);
+    }
+
+    .km-footer {
+      margin-top: auto;
+      padding: 2rem 0 1.5rem;
+      border-top: 1px solid var(--km-border);
+      background: var(--km-bg);
+      color: var(--km-text);
+    }
+
+    .km-footer-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .km-footer-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.75rem 1.25rem;
+    }
+
+    .km-footer-nav a {
+      color: var(--km-accent-text);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .km-footer-nav a:hover,
+    .km-footer-nav a:focus-visible {
+      color: var(--km-accent-text);
+      text-decoration: underline;
+    }
+
+    .km-copyright {
+      margin: 1.25rem 0 0;
+      color: var(--km-muted);
+      font-size: 0.9rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .km-star-card,
+      .km-login,
+      .km-time,
+      .km-show-btn,
+      .day-tabs .nav-link,
+      .km-categories-toggle {
+        transition: none;
+      }
+
+      .km-star-card:hover {
+        transform: none;
+      }
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
       min-height: 100vh;
+    }
+
+    main {
+      flex: 1 0 auto;
     }
 
 .film-card {
@@ -52,7 +651,7 @@
   width: 100%;
   height: var(--poster-h);
   overflow: hidden;
-  border-radius: 0.85rem;
+  border-radius: var(--km-radius-md);
   background: var(--bs-tertiary-bg);
   box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 18%);
 }
@@ -65,7 +664,7 @@
   width: 100%;
   height: var(--poster-h);
   overflow: hidden;
-  border-radius: 0.85rem;
+  border-radius: var(--km-radius-md);
   pointer-events: none;
   z-index: 2;
 }
@@ -75,7 +674,7 @@
 }
 
 .film-card:has(:focus-visible) {
-  outline: 2px solid var(--bs-warning);
+  outline: 2px solid var(--km-focus);
   outline-offset: -4px;
 }
 
@@ -113,7 +712,7 @@
   background: linear-gradient(
     to top,
     color-mix(in srgb, var(--bs-body-bg) 94%, transparent),
-    color-mix(in srgb, var(--bs-body-bg) 78%, transparent)
+    color-mix(in srgb, var(--bs-body-bg) 88%, transparent)
   );
 }
 
@@ -207,7 +806,7 @@
   display: flex;
   gap: 0.6rem;
   margin: 0 0 0.4rem;
-  color: var(--bs-warning-text-emphasis);
+  color: var(--km-accent-text);
   font-size: 0.78rem;
 }
 
@@ -258,10 +857,10 @@
   width: 2.25rem;
   height: 2.25rem;
   padding: 0;
-  border: 1px solid var(--bs-border-color);
+  border: 1px solid var(--km-border);
   border-radius: 50%;
-  background: var(--bs-body-bg);
-  color: var(--bs-emphasis-color);
+  background: var(--km-surface);
+  color: var(--km-text);
   align-items: center;
   justify-content: center;
   font-size: 1.25rem;
@@ -269,7 +868,7 @@
 }
 
 .film-panel-toggle:focus-visible {
-  outline: 2px solid var(--bs-warning);
+  outline: 2px solid var(--km-focus);
   outline-offset: 2px;
 }
 
@@ -332,7 +931,7 @@
     }
 
     .film-scroller:focus-visible {
-      outline: 2px solid var(--bs-warning);
+      outline: 2px solid var(--km-focus);
       outline-offset: 2px;
     }
 
@@ -382,11 +981,11 @@
         width: 2.75rem;
         height: 2.75rem;
         padding: 0;
-        border: 1px solid var(--bs-border-color);
+        border: 1px solid var(--km-border);
         border-radius: 50%;
         transform: translateY(-50%);
-        background: var(--bs-body-bg);
-        color: var(--bs-emphasis-color);
+        background: var(--km-surface);
+        color: var(--km-text);
         font-size: 1.75rem;
         line-height: 1;
         box-shadow: 0 0.35rem 0.9rem rgb(0 0 0 / 18%);
@@ -405,12 +1004,12 @@
       }
 
       .strip-arrow:hover {
-        background: var(--bs-secondary-bg);
-        color: var(--bs-emphasis-color);
+        background: var(--km-active);
+        color: var(--km-text);
       }
 
       .strip-arrow:focus-visible {
-        outline: 2px solid var(--bs-warning);
+        outline: 2px solid var(--km-focus);
         outline-offset: 3px;
       }
     }
@@ -543,29 +1142,55 @@
 </head>
 <body>
   <header>
-    <nav class="navbar navbar-expand-lg bg-body-tertiary" aria-label="Menu główne">
-      <div class="container-fluid">
-        <a class="navbar-brand" href="#">KinoMania</a>
+    <nav class="navbar navbar-expand-lg km-navbar" aria-label="Menu główne">
+      <div class="container">
+        <a class="navbar-brand km-brand" href="home_statyczny.html">Kino<span class="km-brand-accent">Mania</span></a>
         <div class="d-flex align-items-center gap-2 ms-auto order-lg-last">
-          <button type="button" id="theme-toggle" class="btn btn-outline-secondary btn-sm" aria-label="Przełącz motyw jasny/ciemny">Ciemny</button>
+          <button type="button" id="theme-toggle" class="km-theme-toggle" aria-label="Przełącz motyw jasny/ciemny">Ciemny</button>
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav" aria-controls="main-nav" aria-expanded="false" aria-label="Przełącz menu">
             <span class="navbar-toggler-icon"></span>
           </button>
         </div>
         <div class="collapse navbar-collapse" id="main-nav">
-          <ul class="navbar-nav">
+          <ul class="navbar-nav align-items-lg-center">
             <li class="nav-item"><a class="nav-link" href="#">Repertuar</a></li>
             <li class="nav-item"><a class="nav-link" href="#">Filmy</a></li>
-            <li class="nav-item"><a class="nav-link" href="#">Zaloguj</a></li>
+            <li class="nav-item"><a class="nav-link" href="gwiazdy.html">Gwiazdy</a></li>
+            <li class="nav-item dropdown km-categories-item">
+              <!-- [POZA MATERIAŁAMI] Ikona siatki jako inline SVG, bez biblioteki ikon. -->
+              <button type="button" class="km-categories-toggle dropdown-toggle" id="categories-toggle" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" aria-controls="categories-menu">
+                <svg class="km-grid-icon" viewBox="0 0 24 24" width="18" height="18" focusable="false" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.6" fill="currentColor"></rect><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6" fill="currentColor"></rect><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6" fill="currentColor"></rect><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6" fill="currentColor"></rect></svg>
+                Kategorie
+              </button>
+              <div class="dropdown-menu km-categories-menu" id="categories-menu" aria-labelledby="categories-toggle">
+                <!-- W Django link: ?genre=<id> w liście filmów -->
+                <div class="km-categories-grid">
+                <a class="dropdown-item km-category" href="#">Akcja<span class="km-category-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></a>
+                <a class="dropdown-item km-category" href="#">Animacja<span class="km-category-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></a>
+                <a class="dropdown-item km-category" href="#">Dokumentalny<span class="km-category-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></a>
+                <a class="dropdown-item km-category" href="#">Dramat<span class="km-category-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></a>
+                <a class="dropdown-item km-category" href="#">Familijny<span class="km-category-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></a>
+                <a class="dropdown-item km-category" href="#">Fantasy<span class="km-category-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></a>
+                <a class="dropdown-item km-category" href="#">Horror<span class="km-category-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></a>
+                <a class="dropdown-item km-category" href="#">Komedia<span class="km-category-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></a>
+                <a class="dropdown-item km-category" href="#">Kryminał<span class="km-category-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></a>
+                <a class="dropdown-item km-category" href="#">Przygodowy<span class="km-category-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></a>
+                <a class="dropdown-item km-category" href="#">Romans<span class="km-category-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></a>
+                <a class="dropdown-item km-category" href="#">Science fiction<span class="km-category-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></a>
+                <a class="dropdown-item km-category" href="#">Thriller<span class="km-category-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></a>
+                </div>
+              </div>
+            </li>
+            <li class="nav-item"><a class="nav-link km-login" href="#">Zaloguj</a></li>
           </ul>
         </div>
       </div>
     </nav>
   </header>
   <main>
-    <section class="py-4 px-3 px-lg-4" aria-labelledby="now-showing-heading">
+    <section class="km-section px-3 px-lg-4" aria-labelledby="now-showing-heading">
       <div class="d-flex align-items-center gap-2 mb-4">
-        <h1 id="now-showing-heading" class="h3 mb-0">Teraz gramy</h1>
+        <h1 id="now-showing-heading" class="km-section-title mb-0">Teraz gramy</h1>
       </div>
       <div class="film-strip">
         <button type="button" class="strip-arrow strip-arrow-prev" aria-label="Poprzedni film">‹</button>
@@ -597,7 +1222,7 @@
               
                 </span>
                 <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
               </span>
             </span>
             <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
@@ -627,7 +1252,7 @@
               
                 </span>
                 <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
               </span>
             </span>
             <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
@@ -657,7 +1282,7 @@
               
                 </span>
                 <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
               </span>
             </span>
             <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
@@ -687,7 +1312,7 @@
               
                 </span>
                 <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
               </span>
             </span>
             <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
@@ -718,7 +1343,7 @@
               
                 </span>
                 <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
               </span>
             </span>
             <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
@@ -748,7 +1373,7 @@
               
                 </span>
                 <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
               </span>
             </span>
             <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
@@ -779,7 +1404,7 @@
               
                 </span>
                 <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
               </span>
             </span>
             <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
@@ -809,7 +1434,7 @@
               
                 </span>
                 <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
               </span>
             </span>
             <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
@@ -840,7 +1465,7 @@
               
                 </span>
                 <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
               </span>
             </span>
             <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
@@ -871,7 +1496,7 @@
               
                 </span>
                 <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
               </span>
             </span>
             <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
@@ -904,7 +1529,7 @@
               
                 </span>
                 <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm btn-warning" href="#">Seanse</a>
+                <a class="film-showtimes btn btn-sm km-show-btn" href="#">Seanse</a>
               </span>
             </span>
             <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" hidden>×</button>
@@ -934,7 +1559,7 @@
               
                 </span>
                 <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm btn-warning" href="#">Seanse</a>
+                <a class="film-showtimes btn btn-sm km-show-btn" href="#">Seanse</a>
               </span>
             </span>
             <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" hidden>×</button>
@@ -964,7 +1589,7 @@
               
                 </span>
                 <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm btn-warning" href="#">Seanse</a>
+                <a class="film-showtimes btn btn-sm km-show-btn" href="#">Seanse</a>
               </span>
             </span>
             <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" hidden>×</button>
@@ -994,7 +1619,7 @@
               
                 </span>
                 <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm btn-warning" href="#">Seanse</a>
+                <a class="film-showtimes btn btn-sm km-show-btn" href="#">Seanse</a>
               </span>
             </span>
             <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" hidden>×</button>
@@ -1025,7 +1650,7 @@
               
                 </span>
                 <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm btn-warning" href="#">Seanse</a>
+                <a class="film-showtimes btn btn-sm km-show-btn" href="#">Seanse</a>
               </span>
             </span>
             <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" hidden>×</button>
@@ -1055,7 +1680,7 @@
               
                 </span>
                 <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm btn-warning" href="#">Seanse</a>
+                <a class="film-showtimes btn btn-sm km-show-btn" href="#">Seanse</a>
               </span>
             </span>
             <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" hidden>×</button>
@@ -1086,7 +1711,7 @@
               
                 </span>
                 <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm btn-warning" href="#">Seanse</a>
+                <a class="film-showtimes btn btn-sm km-show-btn" href="#">Seanse</a>
               </span>
             </span>
             <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" hidden>×</button>
@@ -1116,7 +1741,7 @@
               
                 </span>
                 <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm btn-warning" href="#">Seanse</a>
+                <a class="film-showtimes btn btn-sm km-show-btn" href="#">Seanse</a>
               </span>
             </span>
             <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" hidden>×</button>
@@ -1147,7 +1772,7 @@
               
                 </span>
                 <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm btn-warning" href="#">Seanse</a>
+                <a class="film-showtimes btn btn-sm km-show-btn" href="#">Seanse</a>
               </span>
             </span>
             <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" hidden>×</button>
@@ -1178,7 +1803,7 @@
               
                 </span>
                 <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm btn-warning" href="#">Seanse</a>
+                <a class="film-showtimes btn btn-sm km-show-btn" href="#">Seanse</a>
               </span>
             </span>
             <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" hidden>×</button>
@@ -1211,7 +1836,7 @@
               
                 </span>
                 <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
               </span>
             </span>
             <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
@@ -1241,7 +1866,7 @@
               
                 </span>
                 <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
               </span>
             </span>
             <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
@@ -1271,7 +1896,7 @@
               
                 </span>
                 <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
               </span>
             </span>
             <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
@@ -1301,7 +1926,7 @@
               
                 </span>
                 <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
               </span>
             </span>
             <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
@@ -1332,7 +1957,7 @@
               
                 </span>
                 <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
               </span>
             </span>
             <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
@@ -1362,7 +1987,7 @@
               
                 </span>
                 <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
               </span>
             </span>
             <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
@@ -1393,7 +2018,7 @@
               
                 </span>
                 <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
               </span>
             </span>
             <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
@@ -1423,7 +2048,7 @@
               
                 </span>
                 <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
               </span>
             </span>
             <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
@@ -1454,7 +2079,7 @@
               
                 </span>
                 <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
               </span>
             </span>
             <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
@@ -1485,7 +2110,7 @@
               
                 </span>
                 <!-- W Django link: {% url 'screening_list' %}?film={{ film.id }} (parametr ?film= jak w widoku repertuaru). -->
-                <a class="film-showtimes btn btn-sm btn-warning" href="#" tabindex="-1">Seanse</a>
+                <a class="film-showtimes btn btn-sm km-show-btn" href="#" tabindex="-1">Seanse</a>
               </span>
             </span>
             <button type="button" class="film-panel-toggle" aria-expanded="false" aria-label="Zamknij szczegóły" tabindex="-1" hidden>×</button>
@@ -1498,8 +2123,8 @@
       </div>
 
     </section>
-    <section class="container pb-5" aria-labelledby="repertoire-heading">
-      <h2 id="repertoire-heading" class="h3 mb-3">Repertuar</h2>
+    <section class="container km-section" aria-labelledby="repertoire-heading">
+      <h2 id="repertoire-heading" class="km-section-title mb-4">Repertuar</h2>
       <nav class="day-tabs mb-3" aria-label="Dni repertuaru">
         <ul class="nav nav-pills">
           <li class="nav-item"><a class="nav-link active" href="#" aria-current="page">Dziś (pt 27.11)</a></li>
@@ -1536,9 +2161,9 @@
             <h3 class="screening-title h5 mb-1"><a class="link-body-emphasis" href="#">Latarnia na wydmie</a></h3>
             <p class="screening-meta text-body-secondary mb-2">Dramat, Przygodowy | 118 min</p>
             <div class="screening-times d-flex flex-wrap gap-2">
-            <a class="btn btn-warning" href="#">12:00</a>
-            <a class="btn btn-warning" href="#">15:00</a>
-            <a class="btn btn-warning" href="#">18:30</a>
+            <a class="km-time" href="#">12:00</a>
+            <a class="km-time" href="#">15:00</a>
+            <a class="km-time" href="#">18:30</a>
             </div>
           </div>
         </li>
@@ -1548,9 +2173,9 @@
             <h3 class="screening-title h5 mb-1"><a class="link-body-emphasis" href="#">Szept w kotłowni</a></h3>
             <p class="screening-meta text-body-secondary mb-2">Thriller | 104 min</p>
             <div class="screening-times d-flex flex-wrap gap-2">
-            <a class="btn btn-warning" href="#">16:15</a>
-            <a class="btn btn-warning" href="#">19:00</a>
-            <a class="btn btn-warning" href="#">21:30</a>
+            <a class="km-time" href="#">16:15</a>
+            <a class="km-time" href="#">19:00</a>
+            <a class="km-time" href="#">21:30</a>
             </div>
           </div>
         </li>
@@ -1560,10 +2185,10 @@
             <h3 class="screening-title h5 mb-1"><a class="link-body-emphasis" href="#">Bilet do północy</a></h3>
             <p class="screening-meta text-body-secondary mb-2">Komedia | 96 min</p>
             <div class="screening-times d-flex flex-wrap gap-2">
-            <a class="btn btn-warning" href="#">11:30</a>
-            <a class="btn btn-warning" href="#">14:00</a>
-            <a class="btn btn-warning" href="#">17:15</a>
-            <a class="btn btn-warning" href="#">20:00</a>
+            <a class="km-time" href="#">11:30</a>
+            <a class="km-time" href="#">14:00</a>
+            <a class="km-time" href="#">17:15</a>
+            <a class="km-time" href="#">20:00</a>
             </div>
           </div>
         </li>
@@ -1573,9 +2198,9 @@
             <h3 class="screening-title h5 mb-1"><a class="link-body-emphasis" href="#">Mapa słonych deszczów</a></h3>
             <p class="screening-meta text-body-secondary mb-2">Fantasy | 132 min</p>
             <div class="screening-times d-flex flex-wrap gap-2">
-            <a class="btn btn-warning" href="#">13:00</a>
-            <a class="btn btn-warning" href="#">17:00</a>
-            <a class="btn btn-warning" href="#">20:30</a>
+            <a class="km-time" href="#">13:00</a>
+            <a class="km-time" href="#">17:00</a>
+            <a class="km-time" href="#">20:30</a>
             </div>
           </div>
         </li>
@@ -1585,8 +2210,8 @@
             <h3 class="screening-title h5 mb-1"><a class="link-body-emphasis" href="#">Ostatni seans na molo</a></h3>
             <p class="screening-meta text-body-secondary mb-2">Dramat, Romans | 110 min</p>
             <div class="screening-times d-flex flex-wrap gap-2">
-            <a class="btn btn-warning" href="#">15:45</a>
-            <a class="btn btn-warning" href="#">18:15</a>
+            <a class="km-time" href="#">15:45</a>
+            <a class="km-time" href="#">18:15</a>
             </div>
           </div>
         </li>
@@ -1596,9 +2221,9 @@
             <h3 class="screening-title h5 mb-1"><a class="link-body-emphasis" href="#">Cień pod wiaduktem</a></h3>
             <p class="screening-meta text-body-secondary mb-2">Kryminał | 121 min</p>
             <div class="screening-times d-flex flex-wrap gap-2">
-            <a class="btn btn-warning" href="#">14:30</a>
-            <a class="btn btn-warning" href="#">19:30</a>
-            <a class="btn btn-warning" href="#">22:00</a>
+            <a class="km-time" href="#">14:30</a>
+            <a class="km-time" href="#">19:30</a>
+            <a class="km-time" href="#">22:00</a>
             </div>
           </div>
         </li>
@@ -1608,10 +2233,10 @@
             <h3 class="screening-title h5 mb-1"><a class="link-body-emphasis" href="#">Herbaciany ekspres</a></h3>
             <p class="screening-meta text-body-secondary mb-2">Familijny, Animacja | 89 min</p>
             <div class="screening-times d-flex flex-wrap gap-2">
-            <a class="btn btn-warning" href="#">10:00</a>
-            <a class="btn btn-warning" href="#">12:15</a>
-            <a class="btn btn-warning" href="#">14:30</a>
-            <a class="btn btn-warning" href="#">16:45</a>
+            <a class="km-time" href="#">10:00</a>
+            <a class="km-time" href="#">12:15</a>
+            <a class="km-time" href="#">14:30</a>
+            <a class="km-time" href="#">16:45</a>
             </div>
           </div>
         </li>
@@ -1621,8 +2246,8 @@
             <h3 class="screening-title h5 mb-1"><a class="link-body-emphasis" href="#">Archiwum burz</a></h3>
             <p class="screening-meta text-body-secondary mb-2">Science fiction | 128 min</p>
             <div class="screening-times d-flex flex-wrap gap-2">
-            <a class="btn btn-warning" href="#">17:45</a>
-            <a class="btn btn-warning" href="#">21:00</a>
+            <a class="km-time" href="#">17:45</a>
+            <a class="km-time" href="#">21:00</a>
             </div>
           </div>
         </li>
@@ -1632,9 +2257,9 @@
             <h3 class="screening-title h5 mb-1"><a class="link-body-emphasis" href="#">Nocny fryzjer</a></h3>
             <p class="screening-meta text-body-secondary mb-2">Komedia, Dramat | 101 min</p>
             <div class="screening-times d-flex flex-wrap gap-2">
-            <a class="btn btn-warning" href="#">16:00</a>
-            <a class="btn btn-warning" href="#">18:45</a>
-            <a class="btn btn-warning" href="#">21:15</a>
+            <a class="km-time" href="#">16:00</a>
+            <a class="km-time" href="#">18:45</a>
+            <a class="km-time" href="#">21:15</a>
             </div>
           </div>
         </li>
@@ -1644,15 +2269,69 @@
             <h3 class="screening-title h5 mb-1"><a class="link-body-emphasis" href="#">Szklany peron</a></h3>
             <p class="screening-meta text-body-secondary mb-2">Thriller, Science fiction | 115 min</p>
             <div class="screening-times d-flex flex-wrap gap-2">
-            <a class="btn btn-warning" href="#">13:15</a>
-            <a class="btn btn-warning" href="#">19:15</a>
-            <a class="btn btn-warning" href="#">22:15</a>
+            <a class="km-time" href="#">13:15</a>
+            <a class="km-time" href="#">19:15</a>
+            <a class="km-time" href="#">22:15</a>
             </div>
           </div>
         </li>
       </ul>
     </section>
+    <section class="container km-section" aria-labelledby="stars-heading">
+      <div class="km-section-head">
+        <h2 id="stars-heading" class="km-section-title">Gwiazdy</h2>
+        <a class="km-more" href="gwiazdy.html">Zobacz wszystkich</a>
+      </div>
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+          <div class="col">
+            <!-- W Django link: lista filmów aktora -->
+            <a class="km-star-card" href="#">
+              <!-- W Django: <img> z actor.photo, gdy brak – placeholder -->
+              <span class="km-star-placeholder" aria-hidden="true">AM</span>
+              <span class="km-star-bar">
+                <span class="km-star-name">Anna Morska</span>
+                <span class="km-star-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+              </span>
+            </a>
+          </div>
+          <div class="col">
+            <!-- W Django link: lista filmów aktora -->
+            <a class="km-star-card" href="#">
+              <!-- W Django: <img> z actor.photo, gdy brak – placeholder -->
+              <span class="km-star-placeholder" aria-hidden="true">LB</span>
+              <span class="km-star-bar">
+                <span class="km-star-name">Leon Brzeg</span>
+                <span class="km-star-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+              </span>
+            </a>
+          </div>
+          <div class="col">
+            <!-- W Django link: lista filmów aktora -->
+            <a class="km-star-card" href="#">
+              <!-- W Django: <img> z actor.photo, gdy brak – placeholder -->
+              <span class="km-star-placeholder" aria-hidden="true">IW</span>
+              <span class="km-star-bar">
+                <span class="km-star-name">Iga Wietrzna</span>
+                <span class="km-star-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+              </span>
+            </a>
+          </div>
+        </div>
+    </section>
   </main>
+  <footer class="km-footer">
+    <div class="container">
+      <div class="km-footer-row">
+        <a class="km-brand" href="home_statyczny.html">Kino<span class="km-brand-accent">Mania</span></a>
+        <nav class="km-footer-nav" aria-label="Stopka">
+          <a href="#">Repertuar</a>
+          <a href="#">Filmy</a>
+          <a href="gwiazdy.html">Gwiazdy</a>
+        </nav>
+      </div>
+      <p class="km-copyright">© 2026 KinoMania</p>
+    </div>
+  </footer>
   <script>
     // [POZA MATERIAŁAMI] Przełącznik motywu: mały JS spoza lekcji 13-15 i 19-33, dodany świadomie.
     (function () {
@@ -2279,6 +2958,7 @@
       tryStart();
     })();
   </script>
+  <!-- [POZA MATERIAŁAMI] Bootstrap JS z CDN. -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
