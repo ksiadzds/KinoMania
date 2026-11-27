@@ -210,6 +210,20 @@
       border-radius: 999px;
     }
 
+    @media (min-width: 992px) {
+      .km-navbar .navbar-collapse {
+        flex-grow: 1;
+      }
+    }
+
+    .km-navbar .km-categories-toggle,
+    .km-navbar .km-categories-toggle:hover,
+    .km-navbar .km-categories-toggle:focus-visible,
+    .km-navbar .km-categories-toggle.show {
+      border-color: transparent;
+      background: transparent;
+    }
+
     .km-navbar .navbar-nav {
       gap: 0.25rem;
     }
@@ -746,6 +760,12 @@
   box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 35%);
 }
 
+@media (max-width: 991.98px) {
+  [data-bs-theme="light"] .film-frame {
+    box-shadow: none;
+  }
+}
+
 .film-card:has(:focus-visible) {
   outline: 2px solid var(--km-focus);
   outline-offset: -4px;
@@ -895,6 +915,28 @@
   color: var(--bs-secondary-color);
   font-size: 0.8rem;
   line-height: 1.35;
+}
+
+@media (max-width: 991.98px) {
+  .film-title {
+    font-size: 1.5rem;
+  }
+
+  .film-genres li {
+    font-size: 1.02rem;
+  }
+
+  .film-meta {
+    font-size: 1.17rem;
+  }
+
+  .film-description {
+    font-size: 1.2rem;
+  }
+
+  .km-show-btn.btn {
+    font-size: 1.3125rem;
+  }
 }
 
 .film-card-link {
@@ -1283,6 +1325,9 @@
     <nav class="navbar navbar-expand-lg km-navbar" aria-label="Menu główne">
       <div class="container">
         <a class="navbar-brand km-brand" href="home_statyczny.html">Kino<span class="km-brand-accent">Mania</span></a>
+        <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav" aria-controls="main-nav" aria-expanded="false" aria-label="Przełącz menu">
+          <span class="navbar-toggler-icon"></span>
+        </button>
         <div class="collapse navbar-collapse" id="main-nav">
           <ul class="navbar-nav align-items-lg-center">
             <li class="nav-item dropdown km-categories-item">
@@ -1314,17 +1359,14 @@
             <li class="nav-item"><a class="nav-link" href="#">Filmy</a></li>
             <li class="nav-item"><a class="nav-link" href="gwiazdy.html">Gwiazdy</a></li>
           </ul>
-        </div>
-        <div class="d-flex align-items-center gap-2 ms-auto km-nav-tools">
-          <!-- [POZA MATERIAŁAMI] Ikony słońca i księżyca jako inline SVG, bez biblioteki ikon. -->
-          <button type="button" id="theme-toggle" class="km-theme-toggle" aria-label="Przełącz motyw jasny/ciemny">
-            <svg class="km-theme-icon km-theme-icon-moon" viewBox="0 0 24 24" width="18" height="18" focusable="false" aria-hidden="true"><path fill="currentColor" d="M14.6 2.6a8.4 8.4 0 1 0 6.8 12.7A6.9 6.9 0 0 1 14.6 2.6z"></path></svg>
-            <svg class="km-theme-icon km-theme-icon-sun" viewBox="0 0 24 24" width="18" height="18" focusable="false" aria-hidden="true"><circle cx="12" cy="12" r="3.6" fill="currentColor"></circle><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.4v2.3M12 19.3v2.3M2.4 12h2.3M19.3 12h2.3M5.1 5.1l1.6 1.6M17.3 17.3l1.6 1.6M18.9 5.1l-1.6 1.6M6.7 17.3 5.1 18.9"></path></g></svg>
-          </button>
-          <a class="nav-link km-login" href="#">Zaloguj</a>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav" aria-controls="main-nav" aria-expanded="false" aria-label="Przełącz menu">
-            <span class="navbar-toggler-icon"></span>
-          </button>
+          <div class="d-flex align-items-center gap-2 ms-lg-auto mt-2 mt-lg-0 km-nav-tools">
+            <!-- [POZA MATERIAŁAMI] Ikony słońca i księżyca jako inline SVG, bez biblioteki ikon. -->
+            <button type="button" id="theme-toggle" class="km-theme-toggle" aria-label="Przełącz motyw jasny/ciemny">
+              <svg class="km-theme-icon km-theme-icon-moon" viewBox="0 0 24 24" width="18" height="18" focusable="false" aria-hidden="true"><path fill="currentColor" d="M14.6 2.6a8.4 8.4 0 1 0 6.8 12.7A6.9 6.9 0 0 1 14.6 2.6z"></path></svg>
+              <svg class="km-theme-icon km-theme-icon-sun" viewBox="0 0 24 24" width="18" height="18" focusable="false" aria-hidden="true"><circle cx="12" cy="12" r="3.6" fill="currentColor"></circle><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.4v2.3M12 19.3v2.3M2.4 12h2.3M19.3 12h2.3M5.1 5.1l1.6 1.6M17.3 17.3l1.6 1.6M18.9 5.1l-1.6 1.6M6.7 17.3 5.1 18.9"></path></g></svg>
+            </button>
+            <a class="nav-link km-login" href="#">Zaloguj</a>
+          </div>
         </div>
       </div>
     </nav>
