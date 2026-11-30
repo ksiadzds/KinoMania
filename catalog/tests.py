@@ -1,0 +1,136 @@
+from datetime import date
+
+from django.test import TestCase
+
+from .models import Actor, Director, Film, Genre
+
+
+def create_film(title, is_archived=False):
+    """Tworzy film testowy z minimalnym kompletem pól."""
+    return Film.objects.create(
+        title=title,
+        description="Opis filmu testowego.",
+        release_date=date(2024, 1, 1),
+        duration_minutes=120,
+        is_archived=is_archived,
+    )
+
+
+class CatalogTestCase(TestCase):
+    """Wspólne dane dla testów: film z aktorem, reżyserem i gatunkiem oraz film w archiwum."""
+
+    def setUp(self):
+        self.actor = Actor.objects.create(full_name="Aktor Testowy")
+        self.other_actor = Actor.objects.create(full_name="Inny Aktor")
+        self.director = Director.objects.create(full_name="Reżyser Testowy")
+        # Gatunki ze słownika tworzy migracja danych, więc testowy ma nazwę spoza tej puli.
+        self.genre = Genre.objects.create(name="Gatunek testowy")
+        self.other_genre = Genre.objects.create(name="Inny gatunek testowy")
+
+        self.film = create_film("Film z obsadą")
+        self.film.actors.add(self.actor)
+        self.film.directors.add(self.director)
+        self.film.genres.add(self.genre)
+
+        self.other_film = create_film("Film bez obsady")
+        self.other_film.actors.add(self.other_actor)
+        self.other_film.genres.add(self.other_genre)
+
+        self.archived_film = create_film("Film w archiwum", is_archived=True)
+
+
+class CatalogModelTests(CatalogTestCase):
+    def test_film_is_not_archived_by_default(self):
+        self.assertFalse(self.film.is_archived)
+
+    def test_str_returns_title_or_name(self):
+        self.assertEqual(str(self.film), "Film z obsadą")
+        self.assertEqual(str(self.actor), "Aktor Testowy")
+        self.assertEqual(str(self.director), "Reżyser Testowy")
+        self.assertEqual(str(self.genre), "Gatunek testowy")
+
+    def test_film_has_many_to_many_relations(self):
+        self.assertEqual(list(self.film.actors.all()), [self.actor])
+        self.assertEqual(list(self.film.directors.all()), [self.director])
+        self.assertEqual(list(self.film.genres.all()), [self.genre])
+
+    def test_reverse_relations_return_films(self):
+        # related_name="films" daje dostęp do filmów z drugiej strony relacji.
+        self.assertEqual(list(self.actor.films.all()), [self.film])
+        self.assertEqual(list(self.director.films.all()), [self.film])
+        self.assertEqual(list(self.genre.films.all()), [self.film])
+
+
+class HomeViewTests(CatalogTestCase):
+    def test_home_returns_200(self):
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_home_with_invalid_date_returns_200(self):
+        # Błędna data nie psuje strony, widok wraca do dzisiejszej daty.
+        response = self.client.get("/?date=nie-data")
+
+        self.assertEqual(response.status_code, 200)
+
+
+class FilmListViewTests(CatalogTestCase):
+    def test_list_returns_200_and_hides_archived_films(self):
+        response = self.client.get("/filmy/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Film z obsadą")
+        self.assertContains(response, "Film bez obsady")
+        self.assertNotContains(response, "Film w archiwum")
+
+    def test_genre_filter_returns_only_films_of_genre(self):
+        response = self.client.get(f"/filmy/?genre={self.genre.id}")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Film z obsadą")
+        self.assertNotContains(response, "Film bez obsady")
+
+    def test_actor_filter_returns_only_films_of_actor(self):
+        response = self.client.get(f"/filmy/?actor={self.actor.id}")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Film z obsadą")
+        self.assertNotContains(response, "Film bez obsady")
+
+    def test_not_existing_genre_returns_404(self):
+        response = self.client.get("/filmy/?genre=999999")
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_not_existing_actor_returns_404(self):
+        response = self.client.get("/filmy/?actor=999999")
+
+        self.assertEqual(response.status_code, 404)
+
+
+class ActorsViewTests(CatalogTestCase):
+    def test_actors_returns_200_and_lists_actors(self):
+        response = self.client.get("/gwiazdy/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Aktor Testowy")
+        self.assertContains(response, "Inny Aktor")
+
+
+class FilmDetailViewTests(CatalogTestCase):
+    def test_detail_returns_200_with_film_data(self):
+        response = self.client.get(f"/filmy/{self.film.id}/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Film z obsadą")
+        self.assertContains(response, "Aktor Testowy")
+
+    def test_not_existing_film_returns_404(self):
+        response = self.client.get("/filmy/999999/")
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_archived_film_returns_404(self):
+        response = self.client.get(f"/filmy/{self.archived_film.id}/")
+
+        self.assertEqual(response.status_code, 404)
