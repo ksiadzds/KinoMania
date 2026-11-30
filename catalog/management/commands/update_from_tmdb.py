@@ -79,13 +79,18 @@ class Command(BaseCommand):
             },
         )
 
-        # Opis nie może być pusty, więc przy braku polskiego bierzemy angielski.
         overview = (data.get("overview") or "").strip()
-        if not overview:
-            english = self.get_json(f"/movie/{tmdb_id}", {"language": "en-US"})
-            overview = (english.get("overview") or "").strip()
-
         title = (data.get("title") or "").strip()
+
+        # Gdy brakuje polskiego opisu albo tytuł nie ma liter łacińskich (np. telugu),
+        # bierzemy wersję angielską.
+        if not overview or not self.has_latin_letters(title):
+            english = self.get_json(f"/movie/{tmdb_id}", {"language": "en-US"})
+            if not overview:
+                overview = (english.get("overview") or "").strip()
+            if not self.has_latin_letters(title):
+                title = (english.get("title") or "").strip()
+
         poster_bytes = self.download_image(POSTER_SIZE, data.get("poster_path"))
 
         genres = []
@@ -158,6 +163,10 @@ class Command(BaseCommand):
             obj.photo.save(f"tmdb_{person['id']}.jpg", ContentFile(photo_bytes), save=True)
             summary["zdjęcia osób"] += 1
         return obj
+
+    def has_latin_letters(self, text):
+        """Czy tytuł zawiera choć jedną literę alfabetu łacińskiego (także z polskimi znakami)."""
+        return any(char.isalpha() and ord(char) < 0x250 for char in text)
 
     def trailer_url(self, videos):
         """Adres zwiastuna z YouTube (oficjalne i polskie najpierw) albo pusty tekst."""
