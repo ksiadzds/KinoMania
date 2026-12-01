@@ -1,26 +1,12 @@
 from django import forms
 
-# Kolumna liczby miejsc to IntegerField. Większa wartość skończyłaby się błędem bazy.
-NAJWIEKSZA_LICZBA_MIEJSC = 2_147_483_647
 
-KOMUNIKAT_LICZBY = "Podaj liczbę całkowitą."
-KOMUNIKAT_DODATNIEJ_LICZBY = "Podaj liczbę miejsc większą od zera."
-KOMUNIKAT_ZAKRESU_LICZBY = "Podaj liczbę miejsc z dozwolonego zakresu."
-KOMUNIKAT_WYMAGANEJ_LICZBY = "Podaj liczbę miejsc."
+class ReservationForm(forms.Form):
+    """Formularz rezerwacji: użytkownik podaje tylko liczbę miejsc.
 
+    Seans bierzemy z adresu URL, a użytkownika z request.user, więc nie ma
+    ich w formularzu. Dostępność miejsc sprawdza widok, bo wymaga zapytania
+    do bazy w tej samej transakcji, w której powstaje rezerwacja.
+    """
 
-class FormularzRezerwacji(forms.Form):
-    """Zamienia tekst na int. Dostępności i czasu seansu nie sprawdza."""
-
-    ilosc_miejsc = forms.IntegerField(
-        label="Liczba miejsc",
-        min_value=1,
-        max_value=NAJWIEKSZA_LICZBA_MIEJSC,
-        initial=1,
-        error_messages={
-            "required": KOMUNIKAT_WYMAGANEJ_LICZBY,
-            "invalid": KOMUNIKAT_LICZBY,
-            "min_value": KOMUNIKAT_DODATNIEJ_LICZBY,
-            "max_value": KOMUNIKAT_ZAKRESU_LICZBY,
-        },
-    )
+    seats_count = forms.IntegerField(label="Liczba miejsc", min_value=1)

@@ -11,32 +11,14 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 import os
+from datetime import timedelta
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-
-
-def _load_env_file(path):
-    """Wczytuje lokalny plik KEY=VALUE bez dodatkowej biblioteki.
-
-    Zmienne już obecne w środowisku zostają bez zmian.
-    """
-    if not path.is_file():
-        return
-    for raw_line in path.read_text(encoding="utf-8").splitlines():
-        line = raw_line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, value = line.split("=", 1)
-        key = key.strip()
-        value = value.strip()
-        if len(value) >= 2 and value[0] == value[-1] and value[0] in {'"', "'"}:
-            value = value[1:-1]
-        if key:
-            os.environ.setdefault(key, value)
 
 
 def _require_env(name):
@@ -48,10 +30,10 @@ def _require_env(name):
     return value
 
 
-_load_env_file(BASE_DIR / ".env")
+# Zmienne już obecne w środowisku zostają bez zmian (override=False).
+load_dotenv(BASE_DIR / ".env")
 
 SECRET_KEY = _require_env("SECRET_KEY")
-
 DEBUG = os.environ.get("DEBUG", "False").strip().lower() in {"1", "true", "yes"}
 ALLOWED_HOSTS = [
     host.strip()
@@ -69,49 +51,17 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "rest_framework",
-    "drf_spectacular",
     "catalog.apps.CatalogConfig",
     "repertoire.apps.RepertoireConfig",
     "reservations.apps.ReservationsConfig",
     "accounts.apps.AccountsConfig",
+    #
+    # DRF
+    "rest_framework",
+    "rest_framework_simplejwt",
+    "drf_spectacular",
+    "api.apps.ApiConfig",
 ]
-
-REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": [],
-    "DEFAULT_PERMISSION_CLASSES": [
-        "rest_framework.permissions.AllowAny",
-    ],
-    "DEFAULT_RENDERER_CLASSES": [
-        "rest_framework.renderers.JSONRenderer",
-    ],
-    "DEFAULT_PARSER_CLASSES": [
-        "rest_framework.parsers.JSONParser",
-    ],
-    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
-    "URL_FORMAT_OVERRIDE": None,
-    "EXCEPTION_HANDLER": "repertoire.api_bledy.obsluz_wyjatek",
-}
-
-SPECTACULAR_SETTINGS = {
-    "TITLE": "KinoMania API",
-    "DESCRIPTION": (
-        "Publiczne API KinoManii służy wyłącznie do odczytu listy seansów i szczegółów jednego seansu. "
-        "Błąd ma postać obiektu error z polami code i message; pole details występuje wyłącznie przy kodzie invalid_query."
-    ),
-    "VERSION": "1.0.0",
-    "SCHEMA_PATH_PREFIX": "/api/v1",
-    "SERVE_PERMISSIONS": ["rest_framework.permissions.AllowAny"],
-    "SERVE_AUTHENTICATION": [],
-    "SERVE_INCLUDE_SCHEMA": False,
-    # Domyślny opis wyborów dokleja angielską listę „kod - kod” do pola code.
-    "ENUM_GENERATE_CHOICE_DESCRIPTION": False,
-    # Django nazywa parametr seans_id. Kontrakt OpenAPI wymaga {id}.
-    "PREPROCESSING_HOOKS": [
-        "drf_spectacular.hooks.preprocess_exclude_path_format",
-        "repertoire.api_schema.przygotuj_sciezki",
-    ],
-}
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -140,8 +90,6 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = "config.wsgi.application"
-
 
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
@@ -163,15 +111,19 @@ DATABASES = {
 
 AUTH_PASSWORD_VALIDATORS = [
     {
+        # Hasło nie może być zbyt podobne do loginu (i innych danych użytkownika).
         "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
     },
     {
+        # Minimalna długość hasła: domyślnie 8 znaków.
         "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
     },
     {
+        # Odrzuca popularne hasła z listy ok. 20 tys. najczęstszych (np. "password123").
         "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
     },
     {
+        # Hasło nie może składać się wyłącznie z cyfr.
         "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
     },
 ]
@@ -194,18 +146,31 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 
-MEDIA_URL = "media/"
+MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
-LOGIN_URL = "accounts:login"
-LOGIN_REDIRECT_URL = "catalog:strona_glowna"
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "home"
+LOGOUT_REDIRECT_URL = "login"
 
+# Uwierzytelnianie API tokenem JWT (jak w lekcji 26).
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": (
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+    ),
+    # Generator schematu OpenAPI dla Swaggera (jak w lekcji 28).
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
 
-# Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
+# Domyślnie access token żyje 5 minut, tu godzinę (wygodniej przy testach).
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(hours=1),
+}
 
-MAILERS = {
-    "default": {
-        "BACKEND": "django.core.mail.backends.console.EmailBackend",
-    },
+# Dokumentacja API (Swagger UI) generowana przez drf-spectacular.
+SPECTACULAR_SETTINGS = {
+    "TITLE": "KinoMania API",
+    "DESCRIPTION": "API kina: filmy, seanse i rezerwacje miejsc.",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
 }

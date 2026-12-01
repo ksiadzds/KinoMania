@@ -2,9 +2,11 @@ from django.urls import path
 
 from . import views
 
-app_name = "reservations"
-
+# Dołączane w config/urls.py pod prefiksem "".
 urlpatterns = [
-    path("seans/<int:seans_id>/", views.rezerwuj, name="rezerwuj"),
-    path("<int:pk>/potwierdzenie/", views.potwierdzenie, name="potwierdzenie"),
+    path(
+        "seanse/<int:screening_id>/rezerwacja/",
+        views.reserve,
+        name="reserve",
+    ),
 ]

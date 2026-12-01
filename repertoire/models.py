@@ -1,34 +1,53 @@
-from datetime import UTC, timedelta
+from datetime import timedelta
 
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils import timezone
 
 
-class Seans(models.Model):
-    class Sala(models.IntegerChoices):
-        PIERWSZA = 1, "Sala 1"
-        DRUGA = 2, "Sala 2"
-        TRZECIA = 3, "Sala 3"
+class Hall(models.Model):
+    """Sala kinowa z numerem i stałą pojemnością. Seans wybiera salę, pojemność bierze z niej."""
+
+    number = models.IntegerField("numer", unique=True)
+    capacity = models.IntegerField(
+        "pojemność",
+        validators=[MinValueValidator(1)],
+    )
+
+    class Meta:
+        verbose_name = "sala"
+        verbose_name_plural = "sale"
+        ordering = ("number",)
+
+    def __str__(self):
+        return f"Sala {self.number} (miejsc: {self.capacity})"
+
+
+class Screening(models.Model):
+    """Pokaz filmu w wybranej sali o danej godzinie, z ceną w złotych.
+
+    Pojemność seansu to pojemność jego sali. Koniec pokazu jest liczony we właściwości end_time.
+    """
 
     # Seans blokuje usunięcie filmu także po zakończeniu pokazu.
     film = models.ForeignKey(
         "catalog.Film",
         on_delete=models.PROTECT,
-        related_name="seanse",
+        related_name="screenings",
         verbose_name="film",
     )
-    czas_rozpoczecia = models.DateTimeField("czas rozpoczęcia")
-    # Stałe sale 1–3. Pojemność jest właściwością seansu, nie sali.
-    numer_sali = models.IntegerField("numer sali", choices=Sala.choices)
-    # Pojemność sali na ten seans, niezależna od liczby wolnych miejsc.
-    ilosc_miejsc = models.IntegerField(
-        "pojemność",
-        validators=[MinValueValidator(1)],
+    start_time = models.DateTimeField("czas rozpoczęcia")
+    hall = models.ForeignKey(
+        Hall,
+        on_delete=models.PROTECT,
+        related_name="screenings",
+        verbose_name="sala",
     )
-    # 0 oznacza bezpłatny pokaz. Kwota jest w groszach, np. 2499 to 24,99 zł.
-    cena_grosze = models.IntegerField(
-        "cena (grosze)",
+    # 0 oznacza bezpłatny pokaz. Cena w złotych, np. 24,99.
+    price = models.DecimalField(
+        "cena (zł)",
+        max_digits=8,
+        decimal_places=2,
         validators=[MinValueValidator(0)],
     )
 
@@ -37,29 +56,18 @@ class Seans(models.Model):
         verbose_name_plural = "seanse"
         constraints = [
             models.CheckConstraint(
-                condition=models.Q(ilosc_miejsc__gte=1),
-                name="repertoire_seans_ilosc_miejsc_gte_1",
-            ),
-            models.CheckConstraint(
-                condition=models.Q(cena_grosze__gte=0),
-                name="repertoire_seans_cena_grosze_gte_0",
-            ),
-            # Te same wartości co Sala. Ograniczenie działa także bez full_clean().
-            models.CheckConstraint(
-                condition=models.Q(numer_sali__in=[1, 2, 3]),
-                name="repertoire_seans_numer_sali_dozwolony",
+                condition=models.Q(price__gte=0),
+                name="repertoire_screening_price_gte_0",
             ),
         ]
 
     def __str__(self):
-        return f"{self.film} ({self.czas_rozpoczecia})"
+        # Czas lokalny (TIME_ZONE), jak na stronach kina. Surowa wartość pola jest w UTC.
+        if self.start_time is None:
+            return str(self.film)
+        start = timezone.localtime(self.start_time)
+        return f"{self.film} ({start:%d.%m.%Y %H:%M}, sala {self.hall.number})"
 
     @property
-    def czas_zakonczenia(self):
-        # Czas trwania to rzeczywiste minuty. Przy zmianie czasu lokalne
-        # dodanie timedelta pomija albo powtarza godzinę.
-        start = self.czas_rozpoczecia
-        trwanie = timedelta(minutes=self.film.czas_trwania_minut)
-        if timezone.is_naive(start):
-            return start + trwanie
-        return (start.astimezone(UTC) + trwanie).astimezone(start.tzinfo)
+    def end_time(self):
+        return self.start_time + timedelta(minutes=self.film.duration_minutes)

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% comment %}Strona błędu braku dostępu.{% endcomment %}
+
+{% block title %}Brak dostępu{% endblock %}
+
+{% block content %}
+    <section class="container km-section">
+        <div class="km-page-card text-center p-5">
+            <h1 class="km-section-title">Brak dostępu</h1>
+            <p class="mt-3">Nie masz uprawnień do wyświetlenia tej strony.</p>
+            <p class="mb-0"><a class="btn btn-warning" href="{% url 'home' %}">Wróć na stronę główną</a></p>
+        </div>
+    </section>
+{% endblock %}

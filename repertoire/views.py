@@ -1,59 +1,63 @@
-from django.core.paginator import EmptyPage, Paginator
-from django.http import Http404
-from django.shortcuts import render
-from django.utils.timezone import now
+from django.shortcuts import get_object_or_404, render
+from django.utils import timezone
+from django.utils.dateparse import parse_date
 
-from catalog.models import Gatunek
+from catalog.models import Film, Genre
 
-from .forms import RepertuarFiltrForm
-from .repertuar import filmy_repertuaru, seanse_repertuaru
-
-KART_NA_STRONE = 12
+from .models import Screening
 
 
-def _strona(paginator, raw):
-    if raw in (None, ""):
-        numer = 1
-    else:
+def screening_list(request):
+    """Seanse na wybrany dzień (parametr GET ?date=RRRR-MM-DD, domyślnie dziś).
+
+    Błędna lub pusta data nie powoduje błędu, tylko pokazuje dzisiejszy dzień.
+    Filtr start_time__date porównuje dzień w czasie lokalnym (TIME_ZONE),
+    a nie w UTC. Film i salę pobieramy razem z seansem (select_related),
+    żeby szablon nie robił osobnych zapytań dla każdego seansu.
+
+    Z parametrem ?film=<id> pokazujemy zamiast tego nadchodzące seanse tego
+    filmu ze wszystkich dni (data jest wtedy pomijana). Parametr, który nie
+    jest liczbą, ignorujemy, a zarchiwizowany film daje 404.
+    """
+    film = None
+    film_id = request.GET.get("film", "")
+    if film_id.isdigit():
+        film = get_object_or_404(Film, id=film_id, is_archived=False)
+
+    date_value = request.GET.get("date", "")
+
+    selected_date = None
+    if date_value:
         try:
-            numer = int(raw)
-        except (TypeError, ValueError):
-            raise Http404("Nie ma takiej strony repertuaru.") from None
-        if numer < 1:
-            raise Http404("Nie ma takiej strony repertuaru.")
-    try:
-        return paginator.page(numer)
-    except EmptyPage:
-        raise Http404("Nie ma takiej strony repertuaru.") from None
+            # parse_date zwraca None dla złego formatu, a ValueError dla
+            # poprawnego formatu z nieistniejącą datą (np. 2026-02-31).
+            selected_date = parse_date(date_value)
+        except ValueError:
+            selected_date = None
 
+    if selected_date is None:
+        selected_date = timezone.localdate()
 
-def repertuar(request):
-    # Jedno „teraz” na żądanie, żeby filtr i etykiety liczyły ten sam moment.
-    teraz = now()
-    formularz = RepertuarFiltrForm(request.GET)
-    strona = None
-    if formularz.is_valid():
-        dane = formularz.cleaned_data
-        seanse = seanse_repertuaru(
-            data=dane["date"],
-            fraza=dane["search"],
-            gatunek_id=dane["genre"],
-            tylko_dostepne=dane["available_only"],
-            min_minut=dane["min_duration_minutes"],
-            max_minut=dane["max_duration_minutes"],
-            teraz=teraz,
+    if film is not None:
+        screenings = Screening.objects.filter(
+            film=film,
+            start_time__gte=timezone.now(),
         )
-        strona = _strona(Paginator(filmy_repertuaru(seanse), KART_NA_STRONE), request.GET.get("page"))
-    parametry = request.GET.copy()
-    parametry.pop("page", None)
+    else:
+        screenings = Screening.objects.filter(
+            start_time__date=selected_date,
+            film__is_archived=False,
+        )
+    screenings = screenings.select_related("film", "hall").order_by("start_time")
+
     return render(
         request,
-        "repertoire/repertuar.html",
+        "repertoire/screening_list.html",
         {
-            "form": formularz,
-            "gatunki": Gatunek.objects.order_by("nazwa"),
-            "strona": strona,
-            "teraz": teraz,
-            "parametry_filtrow": parametry.urlencode(),
+            "screenings": screenings,
+            "film": film,
+            "selected_date": selected_date,
+            "now": timezone.now(),
+            "genres": Genre.objects.order_by("name"),
         },
     )

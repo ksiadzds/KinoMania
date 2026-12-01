@@ -4,3 +4,6 @@ Pillow==13.0.0
 Faker==40.54.0
 djangorestframework==3.18.3
 drf-spectacular==0.30.0
+python-dotenv==1.2.4
+djangorestframework-simplejwt==5.5.1
+PyJWT==2.15.1

@@ -1,99 +1,59 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
-from repertoire.kwoty import formatuj_kwote
-from repertoire.models import Seans
-from repertoire.zajetosc import wyrazenie_zajetych_miejsc
+from catalog.models import Genre
+from repertoire.models import Screening
 
-from .forms import FormularzRezerwacji
-from .models import Rezerwacja
-from .uslugi import zarezerwuj
-
-STAN_ROZPOCZETY = "rozpoczety"
-STAN_PELNY = "pelny"
-STAN_DOSTEPNY = "dostepny"
-
-KOMUNIKAT_ROZPOCZECIA = "Ten seans już się rozpoczął. Rezerwacja nie jest możliwa."
-KOMUNIKAT_BRAK_MIEJSC = "Brak wolnych miejsc."
-KOMUNIKAT_SUKCESU = "Rezerwacja potwierdzona."
-
-
-def _pobierz_seans(seans_id):
-    return get_object_or_404(
-        Seans.objects.select_related("film")
-        .filter(film__czy_archiwum=False)
-        .annotate(zajete_miejsca=wyrazenie_zajetych_miejsc()),
-        pk=seans_id,
-    )
-
-
-def _stan(seans):
-    if seans.czas_rozpoczecia <= timezone.now():
-        return STAN_ROZPOCZETY
-    if seans.zajete_miejsca >= seans.ilosc_miejsc:
-        return STAN_PELNY
-    return STAN_DOSTEPNY
-
-
-def _renderuj_formularz(request, seans, formularz):
-    stan = _stan(seans)
-    komunikaty = {
-        STAN_ROZPOCZETY: KOMUNIKAT_ROZPOCZECIA,
-        STAN_PELNY: KOMUNIKAT_BRAK_MIEJSC,
-    }
-    return render(
-        request,
-        "reservations/rezerwuj.html",
-        {
-            "seans": seans,
-            "formularz": formularz,
-            "stan": stan,
-            "komunikat_stanu": komunikaty.get(stan, ""),
-            "cena": formatuj_kwote(seans.cena_grosze),
-            "dostepne": seans.ilosc_miejsc - seans.zajete_miejsca,
-        },
-    )
+from .constants import ERROR_MESSAGES
+from .forms import ReservationForm
+from .services import create_reservation, get_available_seats
 
 
 @login_required
-def rezerwuj(request, seans_id):
-    seans = _pobierz_seans(seans_id)
+def reserve(request, screening_id):
+    """Rezerwacja miejsc na seans, tylko dla zalogowanych.
+
+    Dekorator @login_required odsyła anonimowego użytkownika na LOGIN_URL
+    z parametrem next, więc po zalogowaniu wraca na tę stronę.
+    """
+    # Seans zarchiwizowanego filmu traktujemy jak nieistniejący (404).
+    screening = get_object_or_404(
+        Screening.objects.select_related("film", "hall"),
+        id=screening_id,
+        film__is_archived=False,
+    )
+
     if request.method == "POST":
-        formularz = FormularzRezerwacji(request.POST)
-        if formularz.is_valid():
-            try:
-                # Widok nie powtarza kontroli miejsc ani czasu. Robi to zarezerwuj.
-                rezerwacja = zarezerwuj(
-                    request.user,
-                    seans.pk,
-                    formularz.cleaned_data["ilosc_miejsc"],
+        form = ReservationForm(request.POST)
+
+        if form.is_valid():
+            seats_count = form.cleaned_data["seats_count"]
+            reservation, error_code = create_reservation(
+                screening_id, request.user, seats_count
+            )
+
+            if reservation is not None:
+                messages.success(
+                    request,
+                    f"Zarezerwowano miejsca: {seats_count}. "
+                    f"Seans: {screening}.",
                 )
-            except ValidationError as wyjatek:
-                formularz.add_error(None, wyjatek)
-            else:
-                messages.success(request, KOMUNIKAT_SUKCESU)
-                return redirect("reservations:potwierdzenie", pk=rezerwacja.pk)
-        seans = _pobierz_seans(seans_id)
+                return redirect("my_reservations")
+
+            messages.error(request, ERROR_MESSAGES[error_code])
     else:
-        formularz = FormularzRezerwacji()
-    return _renderuj_formularz(request, seans, formularz)
+        form = ReservationForm()
 
-
-@login_required
-def potwierdzenie(request, pk):
-    rezerwacja = get_object_or_404(
-        Rezerwacja.objects.select_related("seans__film"),
-        pk=pk,
-        uzytkownik=request.user,
-    )
     return render(
         request,
-        "reservations/potwierdzenie.html",
+        "reservations/reserve.html",
         {
-            "rezerwacja": rezerwacja,
-            "kwota": formatuj_kwote(rezerwacja.kwota_grosze),
+            "screening": screening,
+            "form": form,
+            "available_seats": get_available_seats(screening),
+            "has_started": screening.start_time <= timezone.now(),
+            "genres": Genre.objects.order_by("name"),
         },
     )
