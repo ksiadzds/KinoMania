@@ -22,6 +22,10 @@ from django.contrib.auth import views as auth_views
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
+# Tytuł panelu: nagłówek strony i karta przeglądarki.
+admin.site.site_header = "KinoMania panel"
+admin.site.site_title = "KinoMania panel"
+
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/", include("api.urls")),

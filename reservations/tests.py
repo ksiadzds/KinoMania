@@ -1,6 +1,7 @@
 from datetime import date, timedelta
 
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from django.http import Http404
 from django.test import TestCase
 from django.utils import timezone
@@ -8,7 +9,11 @@ from django.utils import timezone
 from catalog.models import Film
 from repertoire.models import Hall, Screening
 
-from .constants import ERROR_NOT_ENOUGH_SEATS, ERROR_SCREENING_STARTED
+from .constants import (
+    ERROR_MESSAGES,
+    ERROR_NOT_ENOUGH_SEATS,
+    ERROR_SCREENING_STARTED,
+)
 from .models import Reservation
 from .services import create_reservation, get_available_seats
 
@@ -140,3 +145,134 @@ class CreateReservationTests(ReservationTestCase):
 
         with self.assertRaises(Http404):
             create_reservation(self.screening.id, self.user, 2)
+
+
+class ReservationCleanTests(ReservationTestCase):
+    def _reservation(self, seats_count, status=Reservation.Status.CONFIRMED):
+        return Reservation(
+            screening=self.screening,
+            user=self.user,
+            seats_count=seats_count,
+            status=status,
+        )
+
+    def test_exceeding_capacity_is_rejected(self):
+        too_many = self._reservation(11)
+
+        with self.assertRaises(ValidationError) as caught:
+            too_many.full_clean()
+
+        self.assertEqual(
+            caught.exception.message_dict["seats_count"],
+            [ERROR_MESSAGES[ERROR_NOT_ENOUGH_SEATS]],
+        )
+
+        # 6 miejsc już zajętych, kolejne 5 przekracza salę na 10.
+        Reservation.objects.create(
+            screening=self.screening,
+            user=self.user,
+            seats_count=6,
+        )
+        another = self._reservation(5)
+        with self.assertRaises(ValidationError):
+            another.full_clean()
+
+    def test_full_hall_is_allowed(self):
+        Reservation.objects.create(
+            screening=self.screening,
+            user=self.user,
+            seats_count=6,
+        )
+        reservation = self._reservation(4)
+
+        reservation.full_clean()
+
+    def test_editing_reservation_does_not_count_itself_twice(self):
+        # Cała sala w jednej rezerwacji. Przy edycji nie doliczamy jej drugi raz.
+        reservation = Reservation.objects.create(
+            screening=self.screening,
+            user=self.user,
+            seats_count=10,
+        )
+        reservation.seats_count = 10
+
+        reservation.full_clean()
+
+    def test_cancelled_reservation_is_not_checked_and_does_not_take_seats(self):
+        Reservation.objects.create(
+            screening=self.screening,
+            user=self.user,
+            seats_count=10,
+            status=Reservation.Status.CANCELLED,
+        )
+        # Anulowana nie zajmuje miejsc, więc cała sala dalej jest wolna.
+        confirmed = self._reservation(10)
+        confirmed.full_clean()
+
+        Reservation.objects.create(
+            screening=self.screening,
+            user=self.user,
+            seats_count=10,
+        )
+        # Ponad limit, ale anulowanej nie sprawdzamy.
+        cancelled = self._reservation(6, status=Reservation.Status.CANCELLED)
+        cancelled.full_clean()
+
+    def test_confirming_cancelled_reservation_without_free_seats_is_rejected(self):
+        Reservation.objects.create(
+            screening=self.screening,
+            user=self.user,
+            seats_count=10,
+        )
+        cancelled = Reservation.objects.create(
+            screening=self.screening,
+            user=self.user,
+            seats_count=2,
+            status=Reservation.Status.CANCELLED,
+        )
+        cancelled.status = Reservation.Status.CONFIRMED
+
+        with self.assertRaises(ValidationError) as caught:
+            cancelled.full_clean()
+
+        self.assertEqual(
+            caught.exception.message_dict["seats_count"],
+            [ERROR_MESSAGES[ERROR_NOT_ENOUGH_SEATS]],
+        )
+
+    def test_missing_screening_does_not_raise(self):
+        reservation = Reservation(
+            user=self.user,
+            seats_count=1,
+            status=Reservation.Status.CONFIRMED,
+        )
+
+        reservation.clean()
+
+        reservation.screening = self.screening
+        reservation.seats_count = None
+        reservation.clean()
+
+
+class ReservationAdminFormTests(ReservationTestCase):
+    def test_admin_add_rejects_too_many_seats(self):
+        admin_user = User.objects.create_superuser(
+            username="admin_rezerwacji",
+            email="admin-rezerwacji@example.com",
+            password="haslo-testowe",
+        )
+        self.client.force_login(admin_user)
+
+        response = self.client.post(
+            "/admin/reservations/reservation/add/",
+            {
+                "screening": self.screening.pk,
+                "user": self.user.pk,
+                "seats_count": 11,
+                "status": Reservation.Status.CONFIRMED,
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, ERROR_MESSAGES[ERROR_NOT_ENOUGH_SEATS])
+        self.assertEqual(Reservation.objects.count(), 0)

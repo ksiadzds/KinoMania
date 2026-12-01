@@ -1,6 +1,11 @@
-from datetime import date
+import io
+from datetime import date, timedelta
 
+from django.core.management import call_command
 from django.test import TestCase
+
+from repertoire.constants import SCREENING_GAP_MINUTES
+from repertoire.models import Hall, Screening
 
 from .models import Actor, Director, Film, Genre
 
@@ -134,3 +139,32 @@ class FilmDetailViewTests(CatalogTestCase):
         response = self.client.get(f"/filmy/{self.archived_film.id}/")
 
         self.assertEqual(response.status_code, 404)
+
+
+class SeedDbScreeningsTests(TestCase):
+    """seed_db układa seanse tak, że w jednej sali nie nachodzą na siebie."""
+
+    def test_seed_does_not_create_colliding_screenings_in_the_same_hall(self):
+        call_command("seed_db", stdout=io.StringIO())
+
+        gap = timedelta(minutes=SCREENING_GAP_MINUTES)
+        halls = list(Hall.objects.all())
+        self.assertGreater(len(halls), 0)
+        for hall in halls:
+            screenings = list(
+                Screening.objects.filter(hall=hall)
+                .select_related("film")
+                .order_by("start_time", "pk")
+            )
+            self.assertGreater(len(screenings), 1)
+            for earlier, later in zip(screenings, screenings[1:]):
+                overlaps = (
+                    earlier.start_time < later.end_time + gap
+                    and later.start_time < earlier.end_time + gap
+                )
+                self.assertFalse(
+                    overlaps,
+                    f"Sala {hall.number}: „{earlier.film}” "
+                    f"({earlier.start_time}) nachodzi na „{later.film}” "
+                    f"({later.start_time}).",
+                )
