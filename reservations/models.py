@@ -1,6 +1,10 @@
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.db.models import Sum
+
+from .constants import ERROR_MESSAGES, ERROR_NOT_ENOUGH_SEATS
 
 
 class Reservation(models.Model):
@@ -58,6 +62,30 @@ class Reservation(models.Model):
 
     def __str__(self):
         return f"{self.user} — {self.screening} ({self.get_status_display()})"
+
+    def clean(self):
+        """Odrzuca potwierdzoną rezerwację, która nie mieści się w sali.
+
+        Anulowana nie zajmuje miejsc. Dwa jednoczesne zapisy w adminie nie są
+        tu blokowane (brak select_for_update). Front i API pilnują limitu
+        w create_reservation.
+        """
+        if self.status != self.Status.CONFIRMED:
+            return
+        if not self.screening_id or self.seats_count is None:
+            return
+
+        taken = (
+            self.screening.reservations.filter(status=self.Status.CONFIRMED)
+            .exclude(pk=self.pk)
+            .aggregate(total=Sum("seats_count"))["total"]
+            or 0
+        )
+
+        if taken + self.seats_count > self.screening.hall.capacity:
+            raise ValidationError(
+                {"seats_count": ERROR_MESSAGES[ERROR_NOT_ENOUGH_SEATS]}
+            )
 
     @property
     def total_price(self):
