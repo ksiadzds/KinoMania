@@ -1,31 +1,156 @@
+from datetime import timedelta
+
 from django.shortcuts import get_object_or_404, render
-from django.utils.timezone import now
+from django.utils import timezone
+from django.utils.dateparse import parse_date
 
-from repertoire.kwoty import formatuj_kwote
-from repertoire.zajetosc import wyrazenie_zajetych_miejsc
+from repertoire.models import Screening
 
-from .models import Film
-
-
-def strona_glowna(request):
-    return render(request, "catalog/strona_glowna.html")
+from .models import Actor, Film, Genre
 
 
-def film(request, pk):
-    filmy = Film.objects.filter(czy_archiwum=False).prefetch_related(
-        "gatunki",
-        "aktorzy",
-        "rezyserzy",
+def home(request):
+    """Strona główna: pasek „Teraz gramy”, repertuar wybranego dnia i trzy gwiazdy.
+
+    Pasek pokazuje do 10 filmów, które mają jeszcze seans (od teraz).
+    Repertuar działa na parametrach GET jak wcześniej widok repertuaru:
+    ?date=RRRR-MM-DD (domyślnie dziś, błędna data daje dziś) i ?film=<id>
+    (tylko ten film; parametr, który nie jest liczbą, ignorujemy, a zarchiwizowany
+    film daje 404).
+    Seanse grupujemy po filmie w widoku, żeby szablon tylko je wypisał.
+    """
+    now = timezone.now()
+    today = timezone.localdate()
+
+    strip_films = (
+        Film.objects.filter(is_archived=False, screenings__start_time__gte=now)
+        .distinct()
+        .prefetch_related("genres")
+        .order_by("title")[:10]
     )
-    wybrany_film = get_object_or_404(filmy, pk=pk)
-    seanse = (
-        wybrany_film.seanse.filter(czas_rozpoczecia__gt=now())
-        .annotate(zajete_miejsca=wyrazenie_zajetych_miejsc())
-        .order_by("czas_rozpoczecia", "pk")
+
+    film = None
+    film_id = request.GET.get("film", "")
+    if film_id.isdigit():
+        film = get_object_or_404(Film, id=film_id, is_archived=False)
+
+    date_value = request.GET.get("date", "")
+
+    selected_date = None
+    if date_value:
+        try:
+            # parse_date zwraca None dla złego formatu, a ValueError dla
+            # poprawnego formatu z nieistniejącą datą (np. 2026-02-31).
+            selected_date = parse_date(date_value)
+        except ValueError:
+            selected_date = None
+
+    if selected_date is None:
+        selected_date = today
+
+    screenings = Screening.objects.filter(
+        start_time__date=selected_date,
+        film__is_archived=False,
     )
-    for seans in seanse:
-        seans.cena_do_wyswietlenia = formatuj_kwote(seans.cena_grosze)
+    if film is not None:
+        screenings = screenings.filter(film=film)
+    screenings = (
+        screenings.select_related("film", "hall")
+        .prefetch_related("film__genres")
+        .order_by("film__title", "film_id", "start_time")
+    )
+
+    # Seanse są posortowane po filmie, więc kolejne z tym samym filmem
+    # trafiają do jednej grupy.
+    film_groups = []
+    for screening in screenings:
+        if not film_groups or film_groups[-1]["film"] != screening.film:
+            film_groups.append({"film": screening.film, "screenings": []})
+        film_groups[-1]["screenings"].append(screening)
 
     return render(
-        request, "catalog/film.html", {"film": wybrany_film, "seanse": seanse}
+        request,
+        "catalog/home.html",
+        {
+            "strip_films": strip_films,
+            "days": [today + timedelta(days=offset) for offset in range(7)],
+            "today": today,
+            "selected_date": selected_date,
+            "film": film,
+            "dropdown_films": Film.objects.filter(is_archived=False).order_by("title"),
+            "film_groups": film_groups,
+            "now": now,
+            "actors": Actor.objects.order_by("full_name")[:3],
+            "genres": Genre.objects.order_by("name"),
+        },
+    )
+
+
+def film_list(request):
+    """Lista filmów z repertuaru (bez zarchiwizowanych).
+
+    Parametry GET ?genre=<id> i ?actor=<id> zawężają listę do gatunku lub
+    aktora (można je łączyć). Parametr, który nie jest liczbą, ignorujemy,
+    a nieistniejący gatunek lub aktor daje 404. Gatunki filmów pobieramy
+    jednym dodatkowym zapytaniem (prefetch_related), żeby szablon nie robił
+    osobnego zapytania dla każdego filmu (N+1).
+    """
+    films = (
+        Film.objects.filter(is_archived=False)
+        .prefetch_related("genres")
+        .order_by("title")
+    )
+
+    genre = None
+    genre_id = request.GET.get("genre", "")
+    if genre_id.isdigit():
+        genre = get_object_or_404(Genre, id=genre_id)
+        films = films.filter(genres=genre)
+
+    actor = None
+    actor_id = request.GET.get("actor", "")
+    if actor_id.isdigit():
+        actor = get_object_or_404(Actor, id=actor_id)
+        films = films.filter(actors=actor)
+
+    return render(
+        request,
+        "catalog/film_list.html",
+        {
+            "films": films,
+            "genre": genre,
+            "actor": actor,
+            "genres": Genre.objects.order_by("name"),
+        },
+    )
+
+
+def actors(request):
+    """Lista wszystkich aktorów (strona „Gwiazdy”), alfabetycznie.
+
+    Każdy aktor prowadzi do listy swoich filmów (/filmy/?actor=<id>).
+    """
+    return render(
+        request,
+        "catalog/actor_list.html",
+        {
+            "actors": Actor.objects.order_by("full_name"),
+            "genres": Genre.objects.order_by("name"),
+        },
+    )
+
+
+def film_detail(request, film_id):
+    """Szczegóły filmu: opis, obsada, reżyser, gatunki i zwiastun.
+
+    Zarchiwizowany film traktujemy jak nieistniejący (404), bo jest ukryty
+    w repertuarze. Aktorzy, reżyserzy i gatunki są dostępne w szablonie
+    przez film.actors.all, film.directors.all i film.genres.all.
+    """
+    film = get_object_or_404(Film, id=film_id, is_archived=False)
+
+    return render(
+        request,
+        "catalog/film_detail.html",
+        {"film": film, "genres": Genre.objects.order_by("name")},
     )

@@ -1,92 +1,58 @@
-from django import forms
 from django.contrib import admin
-from django.core.exceptions import ValidationError
+from django.utils.html import format_html
 
-from repertoire.harmonogram import sprawdz_film, zablokuj_harmonogram
+from repertoire.models import Screening
 
-from .models import Aktor, Film, Rezyser
+from .models import Actor, Director, Film, Genre
 
 
-class _RelacjaFilmuInline(admin.TabularInline):
+class ScreeningInline(admin.TabularInline):
+    model = Screening
     extra = 1
 
 
-class ObsadaInline(_RelacjaFilmuInline):
-    model = Film.aktorzy.through
-    verbose_name = "aktor"
-    verbose_name_plural = "obsada"
+@admin.register(Actor)
+class ActorAdmin(admin.ModelAdmin):
+    list_display = ("full_name",)
+    search_fields = ("full_name",)
 
 
-class RezyserzyInline(_RelacjaFilmuInline):
-    model = Film.rezyserzy.through
-    verbose_name = "reżyser"
-    verbose_name_plural = "reżyserzy"
+@admin.register(Director)
+class DirectorAdmin(admin.ModelAdmin):
+    list_display = ("full_name",)
+    search_fields = ("full_name",)
 
 
-class GatunkiInline(_RelacjaFilmuInline):
-    model = Film.gatunki.through
-    verbose_name = "gatunek"
-    verbose_name_plural = "gatunki"
-
-
-class FilmAdminForm(forms.ModelForm):
-    class Meta:
-        model = Film
-        fields = "__all__"
-
-    def clean(self):
-        cleaned = super().clean()
-        if self.instance.pk is None:
-            # Nowy film nie ma jeszcze pokazów.
-            return cleaned
-        minuty = cleaned.get("czas_trwania_minut")
-        archiwum = cleaned.get("czy_archiwum")
-        if minuty is None or archiwum is None:
-            return cleaned
-        # Ta sama blokada co przy zapisie seansu. Transakcję zapewnia widok
-        # Admina. Aktualny film czytamy dopiero po jej wzięciu.
-        zablokuj_harmonogram()
-        aktualny = Film.objects.filter(pk=self.instance.pk).first()
-        if aktualny is None:
-            self.add_error(None, "Ten film został już usunięty.")
-            return cleaned
-        if minuty == aktualny.czas_trwania_minut and archiwum == aktualny.czy_archiwum:
-            return cleaned
-        try:
-            sprawdz_film(aktualny, minuty, archiwum)
-        except ValidationError as blad:
-            if blad.code == "film_ma_pokazy":
-                self.add_error("czy_archiwum", blad)
-            else:
-                self.add_error("czas_trwania_minut", blad)
-        return cleaned
+@admin.register(Genre)
+class GenreAdmin(admin.ModelAdmin):
+    list_display = ("name",)
+    search_fields = ("name",)
 
 
 @admin.register(Film)
 class FilmAdmin(admin.ModelAdmin):
-    form = FilmAdminForm
-    list_display = ("tytul", "data_premiery", "czas_trwania", "czy_archiwum")
-    list_per_page = 10
-    list_filter = ("gatunki", "data_premiery", "czy_archiwum")
-    search_fields = ("tytul",)
-    # Relacje są edytowane w inline. Ten sam formularz nie pokazuje drugiego edytora.
-    exclude = ("aktorzy", "rezyserzy", "gatunki")
-    inlines = (ObsadaInline, RezyserzyInline, GatunkiInline)
+    list_display = (
+        "title",
+        "release_date",
+        "duration_minutes",
+        "is_archived",
+        "display_poster",
+    )
+    search_fields = ("title", "actors__full_name", "directors__full_name")
+    list_filter = ("is_archived", "genres", "release_date")
+    ordering = ("title",)
+    autocomplete_fields = ("actors", "directors", "genres")
+    inlines = [ScreeningInline]
 
-    @admin.display(description="Czas trwania")
-    def czas_trwania(self, film):
-        return f"{film.czas_trwania_minut} min"
+    def has_delete_permission(self, request, obj=None):
+        # Film z seansami i tak nie da się usunąć (PROTECT), więc przycisk "Usuń"
+        # nie jest pokazywany. Seanse usuwa się checkboxem "Usunąć?" i zapisem.
+        if obj is not None and obj.screenings.exists():
+            return False
+        return super().has_delete_permission(request, obj)
 
-
-@admin.register(Aktor)
-class AktorAdmin(admin.ModelAdmin):
-    list_display = ("imie_nazwisko",)
-    list_per_page = 10
-    search_fields = ("imie_nazwisko",)
-
-
-@admin.register(Rezyser)
-class RezyserAdmin(admin.ModelAdmin):
-    list_display = ("imie_nazwisko",)
-    list_per_page = 10
-    search_fields = ("imie_nazwisko",)
+    @admin.display(description="Plakat")
+    def display_poster(self, obj):
+        if obj.poster:
+            return format_html('<img src="{}" width="150" />', obj.poster.url)
+        return "Brak plakatu"

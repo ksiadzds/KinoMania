@@ -1,130 +1,106 @@
+{% load static %}
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="pl" data-bs-theme="light">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}KinoMania{% endblock %}</title>
-  <style>
-    body {
-      margin: 0;
-      font-family: system-ui, sans-serif;
-      line-height: 1.5;
-      color: #1a1a1a;
-      background: #fff;
-    }
-    header, main {
-      width: min(60rem, calc(100% - 2rem));
-      margin-inline: auto;
-    }
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem 1rem;
-      padding-block: 1rem;
-    }
-    nav {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.75rem 1rem;
-    }
-    nav form, main form { margin: 0; }
-    .pole { margin-bottom: 0.9rem; }
-    main { padding-bottom: 2rem; }
-    label { display: block; font-weight: 600; }
-    input, select {
-      box-sizing: border-box;
-      width: 100%;
-      max-width: 24rem;
-      padding: 0.4rem 0.5rem;
-    }
-    select { font: inherit; }
-    input[type="checkbox"] {
-      width: auto;
-      max-width: none;
-      padding: 0;
-    }
-    button, nav a {
-      font: inherit;
-      padding: 0.35rem 0.7rem;
-    }
-    .help, .errorlist, .messages { font-weight: 400; }
-    .errorlist { color: #8a1f1f; }
-    .do-repertuaru {
-      display: inline-block;
-      padding: 0.6rem 1.25rem;
-      border-radius: 0.25rem;
-      background: #243e60;
-      color: white;
-      font-weight: 600;
-    }
-    .opis-filmu { display: grid; gap: 1.25rem; }
-    main { overflow-wrap: anywhere; }
-    .plakat { width: 14rem; max-width: 100%; height: auto; align-self: start; }
-    .osoby, .seanse { list-style: none; padding: 0; }
-    .osoby { display: flex; flex-wrap: wrap; gap: 1rem; }
-    .osoby li { width: 8rem; }
-    .osoby img { display: block; object-fit: cover; }
-    .seanse li {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.35rem 1.5rem;
-      padding-block: 0.65rem;
-      border-top: 1px solid #c9cdd2;
-    }
-    .karta-filmu {
-      display: grid;
-      gap: 1rem;
-      padding-bottom: 1rem;
-      border-bottom: 1px solid #c9cdd2;
-    }
-    .karta-filmu .plakat { width: 8rem; }
-    .akcje-filtrow, .paginacja {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem 1rem;
-      align-items: center;
-    }
-    @media (min-width: 42rem) {
-      .opis-filmu { grid-template-columns: 14rem minmax(0, 1fr); }
-      .opis-filmu p:first-child { margin-top: 0; }
-      .karta-filmu { grid-template-columns: 8rem minmax(0, 1fr); }
-    }
-    :focus-visible {
-      outline: 3px solid #1d4e89;
-      outline-offset: 2px;
-    }
-  </style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:,">
+    <title>{% block title %}KinoMania{% endblock %}</title>
+    <script>
+    // [POZA MATERIAŁAMI] Przełącznik motywu: mały JS spoza lekcji 13-15 i 19-33, dodany świadomie.
+    (function () {
+      try {
+        var saved = localStorage.getItem("kinomania-theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.setAttribute("data-bs-theme", saved);
+        }
+      } catch (error) {
+        // localStorage może rzucać wyjątek.
+      }
+    })();
+    </script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'catalog/km.css' %}">
+    {% block extra_css %}{% endblock %}
 </head>
 <body>
-  <header>
-    <p>KinoMania</p>
-    <nav>
-      <a href="{% url 'catalog:strona_glowna' %}">Strona główna</a>
-      <a href="{% url 'repertoire:repertuar' %}">Repertuar</a>
-      {% if user.is_authenticated %}
-        <a href="{% url 'accounts:moje_rezerwacje' %}">Moje rezerwacje</a>
-        <form method="post" action="{% url 'accounts:logout' %}">
-          {% csrf_token %}
-          <button type="submit">Wyloguj</button>
-        </form>
-      {% else %}
-        <a href="{% url 'accounts:register' %}">Rejestracja</a>
-        <a href="{% url 'accounts:login' %}">Logowanie</a>
-      {% endif %}
-    </nav>
-  </header>
-  <main>
-    {% if messages %}
-      <ul class="messages">
-        {% for message in messages %}
-          <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</li>
-        {% endfor %}
-      </ul>
-    {% endif %}
-    {% block content %}{% endblock %}
-  </main>
+    {% comment %}Szablon bazowy: nawigacja, komunikaty i treść strony.{% endcomment %}
+    <header>
+        <nav class="navbar navbar-expand-lg km-navbar" aria-label="Menu główne">
+            <div class="container">
+                <a class="navbar-brand km-brand" href="{% url 'home' %}">Kino<span class="km-brand-accent">Mania</span></a>
+                <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav" aria-controls="main-nav" aria-expanded="false" aria-label="Przełącz menu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="main-nav">
+                    <ul class="navbar-nav align-items-lg-center">
+                        {% if genres %}
+                            <li class="nav-item dropdown km-categories-item">
+                                <!-- [POZA MATERIAŁAMI] Ikona siatki jako inline SVG, bez biblioteki ikon. -->
+                                <button type="button" class="km-categories-toggle dropdown-toggle" id="categories-toggle" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" aria-controls="categories-menu">
+                                    <svg class="km-grid-icon" viewBox="0 0 24 24" width="18" height="18" focusable="false" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.6" fill="currentColor"></rect><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6" fill="currentColor"></rect><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6" fill="currentColor"></rect><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6" fill="currentColor"></rect></svg>
+                                    Kategorie
+                                </button>
+                                <div class="dropdown-menu km-categories-menu" id="categories-menu" aria-labelledby="categories-toggle">
+                                    <div class="km-categories-grid">
+                                        {% for g in genres %}
+                                            <a class="dropdown-item km-category{% if genre == g %} active{% endif %}" href="{% url 'film_list' %}?genre={{ g.id }}"{% if genre == g %} aria-current="page"{% endif %}>{{ g.name }}<span class="km-category-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></a>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </li>
+                        {% endif %}
+                        <li class="nav-item"><a class="nav-link" href="{% url 'home' %}#repertuar">Repertuar</a></li>
+                        <li class="nav-item"><a class="nav-link{% if request.resolver_match.url_name == 'film_list' or request.resolver_match.url_name == 'film_detail' %} active{% endif %}" href="{% url 'film_list' %}"{% if request.resolver_match.url_name == 'film_list' or request.resolver_match.url_name == 'film_detail' %} aria-current="page"{% endif %}>Filmy</a></li>
+                        <li class="nav-item"><a class="nav-link{% if request.resolver_match.url_name == 'actors' %} active{% endif %}" href="{% url 'actors' %}"{% if request.resolver_match.url_name == 'actors' %} aria-current="page"{% endif %}>Gwiazdy</a></li>
+                    </ul>
+                    <div class="d-flex align-items-center gap-2 ms-lg-auto mt-2 mt-lg-0 km-nav-tools">
+                        <!-- [POZA MATERIAŁAMI] Ikony słońca i księżyca jako inline SVG, bez biblioteki ikon. -->
+                        <button type="button" id="theme-toggle" class="km-theme-toggle" aria-label="Przełącz motyw jasny/ciemny">
+                            <svg class="km-theme-icon km-theme-icon-moon" viewBox="0 0 24 24" width="18" height="18" focusable="false" aria-hidden="true"><path fill="currentColor" d="M14.6 2.6a8.4 8.4 0 1 0 6.8 12.7A6.9 6.9 0 0 1 14.6 2.6z"></path></svg>
+                            <svg class="km-theme-icon km-theme-icon-sun" viewBox="0 0 24 24" width="18" height="18" focusable="false" aria-hidden="true"><circle cx="12" cy="12" r="3.6" fill="currentColor"></circle><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.4v2.3M12 19.3v2.3M2.4 12h2.3M19.3 12h2.3M5.1 5.1l1.6 1.6M17.3 17.3l1.6 1.6M18.9 5.1l-1.6 1.6M6.7 17.3 5.1 18.9"></path></g></svg>
+                        </button>
+                        {% if user.is_authenticated %}
+                            <a class="nav-link{% if request.resolver_match.url_name == 'my_reservations' %} active{% endif %}" href="{% url 'my_reservations' %}">Moje rezerwacje</a>
+                            <form method="post" action="{% url 'logout' %}" class="d-inline m-0">
+                                {% csrf_token %}
+                                <button type="submit" class="nav-link km-login">Wyloguj</button>
+                            </form>
+                        {% else %}
+                            <a class="nav-link km-login" href="{% url 'login' %}">Zaloguj</a>
+                            <a class="nav-link" href="{% url 'register' %}">Zarejestruj się</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <main>
+        {% if messages %}
+            <div class="container pt-3">
+                {% for message in messages %}
+                    <div class="alert alert-{% if message.tags == "error" %}danger{% elif message.tags == "debug" %}secondary{% else %}{{ message.tags }}{% endif %}" role="alert">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="km-footer">
+        <div class="container">
+            <div class="km-footer-row">
+                <a class="km-brand" href="{% url 'home' %}">Kino<span class="km-brand-accent">Mania</span></a>
+            </div>
+            <div class="km-tmdb">
+                <a class="km-tmdb-link" href="https://www.themoviedb.org/" target="_blank" rel="noopener">
+                    <img class="km-tmdb-logo" src="{% static 'catalog/img/tmdb_logo.svg' %}" alt="The Movie Database (TMDB)" height="18">
+                </a>
+                <p class="km-tmdb-note" lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+            </div>
+            <p class="km-copyright">© 2026 KinoMania</p>
+        </div>
+    </footer>
+    <script src="{% static 'catalog/theme.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

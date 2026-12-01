@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load static %}
+{% comment %}Lista filmów w repertuarze.{% endcomment %}
+
+{% block title %}Filmy{% endblock %}
+
+{% block content %}
+    <section class="container km-section">
+        <h1 class="km-section-title mb-4">
+            {% if genre and actor %}
+                Filmy: gatunek {{ genre.name }} z udziałem: {{ actor.full_name }}
+            {% elif genre %}
+                Filmy: gatunek {{ genre.name }}
+            {% elif actor %}
+                Filmy z udziałem: {{ actor.full_name }}
+            {% else %}
+                Filmy
+            {% endif %}
+        </h1>
+        {% if genre or actor %}
+            <p><a href="{% url 'film_list' %}">Wszystkie filmy</a></p>
+        {% endif %}
+        {% if films %}
+            <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 g-md-4">
+                {% for film in films %}
+                    <div class="col">
+                        <article class="h-100">
+                            <a class="km-film-tile" href="{% url 'film_detail' film.id %}">
+                                {% if film.poster %}
+                                    <img class="km-film-poster" src="{{ film.poster.url }}" alt="">
+                                {% else %}
+                                    <img class="km-film-poster" src="{% static 'catalog/img/placeholder_film.svg' %}" alt="">
+                                {% endif %}
+                                <h2 class="h5 mt-2 mb-1">{{ film.title }}</h2>
+                            </a>
+                            <p class="text-body-secondary mb-0">
+                                {% for g in film.genres.all %}
+                                    {{ g.name }}{% if not forloop.last %}, {% endif %}
+                                {% endfor %}
+                            </p>
+                        </article>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="mb-0">Brak filmów.</p>
+        {% endif %}
+    </section>
+{% endblock %}

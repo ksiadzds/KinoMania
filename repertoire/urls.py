@@ -2,8 +2,7 @@ from django.urls import path
 
 from . import views
 
-app_name = "repertoire"
-
+# Dołączane w config/urls.py pod prefiksem "".
 urlpatterns = [
-    path("", views.repertuar, name="repertuar"),
+    path("repertuar/", views.screening_list, name="screening_list"),
 ]

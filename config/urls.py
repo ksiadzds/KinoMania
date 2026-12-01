@@ -18,22 +18,35 @@ Including another URLconf
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
+from django.contrib.auth import views as auth_views
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 urlpatterns = [
-    path("", include("catalog.urls")),
-    path("repertuar/", include("repertoire.urls")),
-    path("api/v1/", include("repertoire.api_urls")),
-    path("api/schema/", SpectacularAPIView.as_view(), name="api_schema"),
-    path(
-        "api/docs/",
-        SpectacularSwaggerView.as_view(url_name="api_schema"),
-        name="api_docs",
-    ),
-    path("rezerwacje/", include("reservations.urls")),
     path("admin/", admin.site.urls),
+    path("api/", include("api.urls")),
+    # Dokumentacja API: schemat OpenAPI i interaktywny Swagger UI.
+    path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
+    path(
+        "api/schema/swagger-ui/",
+        SpectacularSwaggerView.as_view(url_name="schema"),
+        name="swagger-ui",
+    ),
     path("konto/", include("accounts.urls")),
+    path(
+        "konto/logowanie/",
+        auth_views.LoginView.as_view(template_name="accounts/login.html"),
+        name="login",
+    ),
+    # LogoutView przyjmuje tylko POST, więc wylogowanie to formularz, nie link.
+    path(
+        "konto/wylogowanie/",
+        auth_views.LogoutView.as_view(),
+        name="logout",
+    ),
+    path("", include("catalog.urls")),
+    path("", include("repertoire.urls")),
+    path("", include("reservations.urls")),
 ]
 
 if settings.DEBUG:
