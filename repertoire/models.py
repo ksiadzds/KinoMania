@@ -1,8 +1,11 @@
 from datetime import timedelta
 
+from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils import timezone
+
+from .constants import SCREENING_GAP_MINUTES
 
 
 class Hall(models.Model):
@@ -71,3 +74,80 @@ class Screening(models.Model):
     @property
     def end_time(self):
         return self.start_time + timedelta(minutes=self.film.duration_minutes)
+
+    def clean(self):
+        """Odrzuca nowy seans z przeszłości oraz kolizję w sali, gdy seans jest nowy
+        albo zmieniły się godzina, sala lub film.
+
+        Niezmieniony seans pomija kolizje: inline filmu waliduje wszystkie istniejące
+        seanse, także stare pary, które już na siebie nachodzą. Nowy film w inline
+        nie ma jeszcze film_id, więc kolizji jego seansów ten zapis nie sprawdza.
+        """
+        errors = {}
+        is_new = self._state.adding or self.pk is None
+        if (
+            self.start_time is not None
+            and is_new
+            and self.start_time <= timezone.now()
+        ):
+            errors["start_time"] = (
+                "Czas rozpoczęcia nowego seansu nie może być w przeszłości."
+            )
+
+        # Bez filmu, sali albo godziny nie da się porównać przedziałów.
+        if self.film_id and self.hall_id and self.start_time is not None and (
+            is_new or self._schedule_changed()
+        ):
+            collision = self._collision_message()
+            if collision:
+                errors[NON_FIELD_ERRORS] = collision
+
+        if errors:
+            raise ValidationError(errors)
+
+    def _schedule_changed(self):
+        """Czy godzina, sala albo film różnią się od zapisu w bazie.
+
+        Jedno zapytanie. Zmiana filmu liczy się zawsze, bo zmienia czas trwania.
+        """
+        original = (
+            Screening.objects.filter(pk=self.pk)
+            .values("start_time", "hall_id", "film_id")
+            .first()
+        )
+        if original is None:
+            return True
+        return (
+            original["start_time"] != self.start_time
+            or original["hall_id"] != self.hall_id
+            or original["film_id"] != self.film_id
+        )
+
+    def _collision_message(self):
+        """Tekst o pierwszym seansie tej sali, który nachodzi na ten (z przerwą)."""
+        # Filmy są krótsze niż doba, więc seans poza tym oknem nie nachodzi na ten.
+        window = timedelta(days=1)
+        gap = timedelta(minutes=SCREENING_GAP_MINUTES)
+        own_end = self.end_time
+        candidates = (
+            Screening.objects.filter(
+                hall_id=self.hall_id,
+                start_time__gte=self.start_time - window,
+                start_time__lte=self.start_time + window,
+            )
+            .exclude(pk=self.pk)
+            .select_related("film")
+            .order_by("start_time")
+        )
+        for other in candidates:
+            overlaps = (
+                self.start_time < other.end_time + gap
+                and other.start_time < own_end + gap
+            )
+            if overlaps:
+                start = timezone.localtime(other.start_time)
+                return (
+                    f"Seans koliduje z filmem „{other.film}” "
+                    f"({start:%d.%m.%Y %H:%M})."
+                )
+        return None

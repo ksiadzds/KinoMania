@@ -43,9 +43,9 @@ GENRE_NAMES = [
     "Thriller",
 ]
 
-# Godziny seansów co 3 godziny. Film trwa najwyżej 170 minut, więc seanse w jednej sali
-# się nie nakładają.
-START_TIMES = [time(10, 0), time(13, 0), time(16, 0), time(19, 0)]
+# Odstęp 3 h 15 min: przerwa 15 min i filmy do ok. 3 h. update_from_tmdb nadpisuje
+# czasy trwania wartościami z TMDB.
+START_TIMES = [time(10, 0), time(13, 15), time(16, 30), time(19, 45)]
 
 PRICES = ["18.00", "22.50", "25.00", "28.00", "32.00"]
 
@@ -113,11 +113,12 @@ class Command(BaseCommand):
                         )
                     )
 
-        # Zarchiwizowany film ma własny seans jutro o 22:00 (do testu 404).
+        # Zarchiwizowany film ma własny seans jutro o 23:00 (do testu 404).
+        # 22:00 nachodziłoby na seans o 19:45 w tej samej sali, gdy film trwa ponad 2 h.
         Screening.objects.create(
             film=archived_film,
             start_time=timezone.make_aware(
-                datetime.combine(today + timedelta(days=1), time(22, 0))
+                datetime.combine(today + timedelta(days=1), time(23, 0))
             ),
             hall=halls[0],
             price=Decimal("20.00"),
