@@ -1,6 +1,8 @@
 import io
 from datetime import date, timedelta
 
+from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.test import TestCase
 
@@ -73,10 +75,16 @@ class HomeViewTests(CatalogTestCase):
         self.assertEqual(response.status_code, 200)
 
     def test_home_with_invalid_date_returns_200(self):
-        # Błędna data nie psuje strony, widok wraca do dzisiejszej daty.
+        # Błędna data nie psuje strony: widok wraca do dzisiaj i ostrzega.
         response = self.client.get("/?date=nie-data")
 
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Niepoprawna data, pokazuję dzisiejszy repertuar.")
+
+    def test_non_numeric_film_on_home_returns_404(self):
+        response = self.client.get("/?film=abc")
+
+        self.assertEqual(response.status_code, 404)
 
 
 class FilmListViewTests(CatalogTestCase):
@@ -111,6 +119,51 @@ class FilmListViewTests(CatalogTestCase):
         response = self.client.get("/filmy/?actor=999999")
 
         self.assertEqual(response.status_code, 404)
+
+    def test_non_numeric_genre_returns_404(self):
+        response = self.client.get("/filmy/?genre=abc")
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_non_numeric_actor_returns_404(self):
+        response = self.client.get("/filmy/?actor=abc")
+
+        self.assertEqual(response.status_code, 404)
+
+
+class GenreNameCaseTests(TestCase):
+    """Słownik z migracji ma już „Akcja”, więc „akcja” nie może dojść drugi raz."""
+
+    def setUp(self):
+        admin_user = get_user_model().objects.create_superuser(
+            username="admin_gatunku",
+            email="gatunek@example.com",
+            password="haslo-testowe",
+        )
+        self.client.force_login(admin_user)
+
+    def test_same_name_with_different_case_is_rejected(self):
+        genre = Genre(name="akcja")
+
+        with self.assertRaises(ValidationError) as caught:
+            genre.full_clean()
+
+        self.assertIn("wielkość liter", caught.exception.message_dict["name"][0])
+
+    def test_admin_rejects_genre_that_differs_only_by_case(self):
+        response = self.client.post("/admin/catalog/genre/add/", {"name": "akcja"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            "Gatunek o tej nazwie już istnieje (wielkość liter nie ma znaczenia).",
+        )
+        self.assertFalse(Genre.objects.filter(name="akcja").exists())
+
+    def test_saving_genre_with_its_own_name_is_allowed(self):
+        genre = Genre.objects.get(name="Akcja")
+
+        genre.full_clean()
 
 
 class ActorsViewTests(CatalogTestCase):

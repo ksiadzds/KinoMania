@@ -1,4 +1,4 @@
-    /* [POZA MATERIAŁAMI] Paleta --km-*, pigułki, panel kategorii, karty gwiazd i stopka. Świadomie poza lekcjami 13-15 i 19-33. */
+    /* Paleta --km-*, pigułki, panel kategorii, karty gwiazd i stopka. */
     :root {
       --km-accent: #F19E39;
       --km-on-accent: #1D1D1D;
@@ -244,7 +244,7 @@
       }
     }
 
-    /* [POZA MATERIAŁAMI] Przezroczysty panel i backdrop-filter są poza lekcjami 13-15 i 19-33. */
+    /* Przezroczysty panel i backdrop-filter. */
     .km-categories-menu {
       border: 1px solid var(--km-border);
       border-radius: var(--km-radius-lg);

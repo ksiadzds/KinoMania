@@ -190,7 +190,7 @@
   box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 18%);
 }
 
-/* [POZA MATERIAŁAMI] Port przycina panel do pola plakatu, podpis zostaje pod spodem. */
+/* Port przycina panel do pola plakatu, podpis zostaje pod spodem. */
 .film-sheet-port {
   position: absolute;
   top: 0;
@@ -511,7 +511,7 @@
     }
 
     /* Na czas niewidocznego skoku pętli wyłączone przyciąganie i animacja przewijania. */
-    /* [POZA MATERIAŁAMI] Ciągły ruch wyłącza przyciąganie, żeby snap nie walczył ze scrollLeft. */
+    /* Ciągły ruch wyłącza przyciąganie, żeby snap nie walczył ze scrollLeft. */
     .film-scroller.is-jumping,
     .film-scroller.is-animating,
     .film-scroller.is-flowing {

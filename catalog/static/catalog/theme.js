@@ -1,4 +1,4 @@
-    // [POZA MATERIAŁAMI] Przełącznik motywu: mały JS spoza lekcji 13-15 i 19-33, dodany świadomie.
+    // Przełącznik motywu: mały JS.
     (function () {
       var toggle = document.getElementById("theme-toggle");
       var root = document.documentElement;

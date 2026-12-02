@@ -1,5 +1,7 @@
 from datetime import timedelta
 
+from django.contrib import messages
+from django.http import Http404
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 from django.utils.dateparse import parse_date
@@ -8,15 +10,27 @@ from repertoire.models import Screening
 
 from .models import Actor, Film, Genre
 
+NIEPOPRAWNA_DATA = "Niepoprawna data, pokazuję dzisiejszy repertuar."
+
+
+def get_by_query_id(model, raw_id, **lookups):
+    """Obiekt po id z adresu. Puste id to brak filtra, a złe lub nieznane to 404."""
+    if raw_id == "":
+        return None
+    try:
+        return get_object_or_404(model, id=raw_id, **lookups)
+    except ValueError:
+        raise Http404
+
 
 def home(request):
     """Strona główna: pasek „Teraz gramy”, repertuar wybranego dnia i trzy gwiazdy.
 
     Pasek pokazuje do 10 filmów, które mają jeszcze seans (od teraz).
-    Repertuar działa na parametrach GET jak wcześniej widok repertuaru:
-    ?date=RRRR-MM-DD (domyślnie dziś, błędna data daje dziś) i ?film=<id>
-    (tylko ten film; parametr, który nie jest liczbą, ignorujemy, a zarchiwizowany
-    film daje 404).
+    Repertuar działa na parametrach GET: ?date=RRRR-MM-DD (domyślnie dziś)
+    i ?film=<id> (tylko ten film). Puste id filmu nie filtruje. Id, które nie
+    jest liczbą, oraz nieistniejący lub zarchiwizowany film dają 404.
+    Błędna data pokazuje dzień dzisiejszy i komunikat ostrzeżenia.
     Seanse grupujemy po filmie w widoku, żeby szablon tylko je wypisał.
     """
     now = timezone.now()
@@ -29,10 +43,11 @@ def home(request):
         .order_by("title")[:10]
     )
 
-    film = None
-    film_id = request.GET.get("film", "")
-    if film_id.isdigit():
-        film = get_object_or_404(Film, id=film_id, is_archived=False)
+    film = get_by_query_id(
+        Film,
+        request.GET.get("film", ""),
+        is_archived=False,
+    )
 
     date_value = request.GET.get("date", "")
 
@@ -47,6 +62,8 @@ def home(request):
 
     if selected_date is None:
         selected_date = today
+        if date_value:
+            messages.warning(request, NIEPOPRAWNA_DATA)
 
     screenings = Screening.objects.filter(
         start_time__date=selected_date,
@@ -90,8 +107,8 @@ def film_list(request):
     """Lista filmów z repertuaru (bez zarchiwizowanych).
 
     Parametry GET ?genre=<id> i ?actor=<id> zawężają listę do gatunku lub
-    aktora (można je łączyć). Parametr, który nie jest liczbą, ignorujemy,
-    a nieistniejący gatunek lub aktor daje 404. Gatunki filmów pobieramy
+    aktora (można je łączyć). Puste id nie filtruje. Id, które nie jest liczbą,
+    oraz nieistniejący gatunek lub aktor dają 404. Gatunki filmów pobieramy
     jednym dodatkowym zapytaniem (prefetch_related), żeby szablon nie robił
     osobnego zapytania dla każdego filmu (N+1).
     """
@@ -101,16 +118,12 @@ def film_list(request):
         .order_by("title")
     )
 
-    genre = None
-    genre_id = request.GET.get("genre", "")
-    if genre_id.isdigit():
-        genre = get_object_or_404(Genre, id=genre_id)
+    genre = get_by_query_id(Genre, request.GET.get("genre", ""))
+    if genre is not None:
         films = films.filter(genres=genre)
 
-    actor = None
-    actor_id = request.GET.get("actor", "")
-    if actor_id.isdigit():
-        actor = get_object_or_404(Actor, id=actor_id)
+    actor = get_by_query_id(Actor, request.GET.get("actor", ""))
+    if actor is not None:
         films = films.filter(actors=actor)
 
     return render(

@@ -1,6 +1,7 @@
 from django import forms
 
 
+# [TODO] Omówić: ReservationForm, formularz bez modelu (forms.Form) z jednym polem.
 class ReservationForm(forms.Form):
     """Formularz rezerwacji: użytkownik podaje tylko liczbę miejsc.
 
@@ -9,4 +10,6 @@ class ReservationForm(forms.Form):
     do bazy w tej samej transakcji, w której powstaje rezerwacja.
     """
 
+    # Liczba całkowita; min_value=1 odrzuca zero i liczby ujemne, a label to podpis pola
+    # na stronie.
     seats_count = forms.IntegerField(label="Liczba miejsc", min_value=1)

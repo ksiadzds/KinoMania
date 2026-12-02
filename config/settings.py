@@ -153,12 +153,12 @@ LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "login"
 
-# Uwierzytelnianie API tokenem JWT (jak w lekcji 26).
+# Uwierzytelnianie API tokenem JWT.
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ),
-    # Generator schematu OpenAPI dla Swaggera (jak w lekcji 28).
+    # Generator schematu OpenAPI dla Swaggera.
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 

@@ -1,4 +1,4 @@
-    // [POZA MATERIAŁAMI] Pasek filmów: snap, zapętlenie trzech zestawów, autoplay krokowy i panel na dotyku. Świadomie poza lekcjami.
+    // Pasek filmów: snap, zapętlenie trzech zestawów, autoplay krokowy i panel na dotyku.
     (function () {
       var strip = document.querySelector(".film-strip");
       var scroller = document.querySelector(".film-scroller");
@@ -25,35 +25,35 @@
       var scrollEndTimer = null;
       var settling = false;
 
-      // [POZA MATERIAŁAMI] Autoplay jest wyłączony tylko przy ograniczeniu ruchu.
-      // [POZA MATERIAŁAMI] Czy system prosi o ograniczenie animacji.
+      // Autoplay jest wyłączony tylko przy ograniczeniu ruchu.
+      // Czy system prosi o ograniczenie animacji.
       function reducedMotion() {
         return reducedQuery.matches;
       }
 
-      // [POZA MATERIAŁAMI] Czy pasek jest w trybie dotykowym.
+      // Czy pasek jest w trybie dotykowym.
       function touchMode() {
         return touchQuery.matches;
       }
 
-      // [POZA MATERIAŁAMI] Odstęp między krokami: 4 s na desktopie, 5 s na dotyku.
+      // Odstęp między krokami: 4 s na desktopie, 5 s na dotyku.
       function stepDelay() {
         return touchMode() ? 5000 : 4000;
       }
 
-      // [POZA MATERIAŁAMI] Cisza po geście: 8 s na dotyku, 6 s na desktopie.
+      // Cisza po geście: 8 s na dotyku, 6 s na desktopie.
       function gestureQuiet() {
         return touchMode() ? 8000 : 6000;
       }
 
-      // [POZA MATERIAŁAMI] Szerokość jednego zestawu: pierwsza karta zestawu po minus pierwsza karta oryginału.
+      // Szerokość jednego zestawu: pierwsza karta zestawu po minus pierwsza karta oryginału.
       function setWidth() {
         var originalFirst = originalRow.querySelector(".film-card");
         var afterFirst = cloneRow.querySelector(".film-card");
         return originalFirst.offsetLeft - afterFirst.offsetLeft;
       }
 
-      // [POZA MATERIAŁAMI] Krok o jedną kartę: szerokość karty plus odstęp rzędu.
+      // Krok o jedną kartę: szerokość karty plus odstęp rzędu.
       function cardStep() {
         var card = originalRow.querySelector(".film-card");
         var gap = parseFloat(window.getComputedStyle(originalRow).columnGap);
@@ -63,7 +63,7 @@
         return card.offsetWidth + gap;
       }
 
-      // [POZA MATERIAŁAMI] Karta, której środek jest najbliżej środka paska.
+      // Karta, której środek jest najbliżej środka paska.
       function centeredCard() {
         var cards = scroller.querySelectorAll(".film-card");
         var box = scroller.getBoundingClientRect();
@@ -82,12 +82,12 @@
         return best;
       }
 
-      // [POZA MATERIAŁAMI] Pozycja scrollLeft, przy której karta jest na środku.
+      // Pozycja scrollLeft, przy której karta jest na środku.
       function centerOf(card) {
         return card.offsetLeft - (scroller.clientWidth - card.offsetWidth) / 2;
       }
 
-      // [POZA MATERIAŁAMI] Przeskok o jeden zestaw, gdy wyśrodkowana karta jest w klonie.
+      // Przeskok o jeden zestaw, gdy wyśrodkowana karta jest w klonie.
       function jumpToOriginalIfNeeded() {
         if (settling) {
           return;
@@ -116,7 +116,7 @@
         });
       }
 
-      // [POZA MATERIAŁAMI] Po zakończeniu przewijania sprawdź, czy trzeba zapętlić.
+      // Po zakończeniu przewijania sprawdź, czy trzeba zapętlić.
       function onScrollEnd() {
         if (settling) {
           return;
@@ -136,7 +136,7 @@
         }
       }
 
-      // [POZA MATERIAŁAMI] Zatrzymaj zaplanowany krok autoplay.
+      // Zatrzymaj zaplanowany krok autoplay.
       function stopTicks() {
         if (stepTimer !== null) {
           window.clearTimeout(stepTimer);
@@ -144,12 +144,12 @@
         }
       }
 
-      // [POZA MATERIAŁAMI] Twarda pauza: przycisk, ukryta karta, ograniczenie ruchu albo fokus z klawiatury.
+      // Twarda pauza: przycisk, ukryta karta, ograniczenie ruchu albo fokus z klawiatury.
       function hardPaused() {
         return reducedMotion() || document.hidden || strip.matches(":has(:focus-visible)");
       }
 
-      // [POZA MATERIAŁAMI] Zatrzymaj pętlę ruchu. Klasa is-flowing zostaje, żeby snap nie szarpnął pozycji.
+      // Zatrzymaj pętlę ruchu. Klasa is-flowing zostaje, żeby snap nie szarpnął pozycji.
       function haltFlow() {
         if (flowFrame) {
           window.cancelAnimationFrame(flowFrame);
@@ -159,13 +159,13 @@
         flowStamp = 0;
       }
 
-      // [POZA MATERIAŁAMI] Zatrzymaj ciągły ruch i oddaj przyciąganie na czas ręcznego gestu.
+      // Zatrzymaj ciągły ruch i oddaj przyciąganie na czas ręcznego gestu.
       function stopFlow() {
         haltFlow();
         scroller.classList.remove("is-flowing");
       }
 
-      // [POZA MATERIAŁAMI] Ciągły ruch około 40 px/s. Ułamek piksela zostaje w flowCarry, bo scrollLeft zaokrągla.
+      // Ciągły ruch około 40 px/s. Ułamek piksela zostaje w flowCarry, bo scrollLeft zaokrągla.
       function flowTick() {
         if (!flowing) {
           return;
@@ -194,7 +194,7 @@
         flowFrame = window.requestAnimationFrame(flowTick);
       }
 
-      // [POZA MATERIAŁAMI] Włącz ciągły ruch na desktopie, gdy nic go nie trzyma.
+      // Włącz ciągły ruch na desktopie, gdy nic go nie trzyma.
       function startFlow() {
         if (flowing || touchMode() || hardPaused()) {
           return;
@@ -208,7 +208,7 @@
         flowFrame = window.requestAnimationFrame(flowTick);
       }
 
-      // [POZA MATERIAŁAMI] Wznów autoplay. Kursor sprawdza się na żywo; przy następnym ticku stan jest liczony od nowa.
+      // Wznów autoplay. Kursor sprawdza się na żywo; przy następnym ticku stan jest liczony od nowa.
       function tryStart() {
         stopTicks();
         if (hardPaused()) {
@@ -236,7 +236,7 @@
         startFlow();
       }
 
-      // [POZA MATERIAŁAMI] Ręczny gest wstrzymuje autoplay na podany czas.
+      // Ręczny gest wstrzymuje autoplay na podany czas.
       function noteQuiet(ms) {
         if (reducedMotion()) {
           return;
@@ -255,7 +255,7 @@
         });
       }
 
-      // [POZA MATERIAŁAMI] Jeden krok autoplay do przodu.
+      // Jeden krok autoplay do przodu.
       function runStep() {
         stepTimer = null;
         if (hardPaused() || touchPanelOpen()) {
@@ -269,18 +269,18 @@
         tryStart();
       }
 
-      // [POZA MATERIAŁAMI] Przewiń o jedną kartę w podaną stronę.
+      // Przewiń o jedną kartę w podaną stronę.
       function scrollOne(direction) {
         noteQuiet(gestureQuiet());
         scrollByCard(direction);
       }
 
-      // [POZA MATERIAŁAMI] Czy na dotyku któryś panel jest otwarty.
+      // Czy na dotyku któryś panel jest otwarty.
       function touchPanelOpen() {
         return touchMode() && scroller.querySelector(".film-card.is-open");
       }
 
-      // [POZA MATERIAŁAMI] Otwórz panel na dotyku i wstrzymaj krok autoplay.
+      // Otwórz panel na dotyku i wstrzymaj krok autoplay.
       function openPanel(card) {
         var toggle = card.querySelector(".film-panel-toggle");
         card.classList.add("is-open");
@@ -291,7 +291,7 @@
         stopTicks();
       }
 
-      // [POZA MATERIAŁAMI] Zamknij panel. Przycisk × dodaje 8 s ciszy przed kolejnym krokiem.
+      // Zamknij panel. Przycisk × dodaje 8 s ciszy przed kolejnym krokiem.
       function closePanel(card, withQuiet) {
         var toggle = card.querySelector(".film-panel-toggle");
         var wasOpen = card.classList.contains("is-open");
@@ -310,7 +310,7 @@
         }
       }
 
-      // [POZA MATERIAŁAMI] Reakcja na zmianę wskaźnika albo prefers-reduced-motion.
+      // Reakcja na zmianę wskaźnika albo prefers-reduced-motion.
       function onMediaChange() {
         var cards = scroller.querySelectorAll(".film-card");
         var index = 0;
@@ -326,7 +326,7 @@
         tryStart();
       }
 
-      // [POZA MATERIAŁAMI] Start: pierwsza karta oryginału na środku, bez animacji.
+      // Start: pierwsza karta oryginału na środku, bez animacji.
       function centerOriginal() {
         var card = originalRow.querySelector(".film-card");
         scroller.classList.add("is-jumping");
@@ -336,7 +336,7 @@
         });
       }
 
-      // [POZA MATERIAŁAMI] Klik w klon nie zostawia w nim fokusu.
+      // Klik w klon nie zostawia w nim fokusu.
       function blurCloneFocus(event) {
         var target = event.target;
         if (target && typeof target.blur === "function") {

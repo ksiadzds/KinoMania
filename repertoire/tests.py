@@ -191,6 +191,39 @@ class ScreeningCleanTests(TestCase):
         self.assertIn(self.film.title, caught.exception.message_dict["__all__"][0])
 
 
+class ScreeningListQueryTests(TestCase):
+    def test_non_numeric_film_returns_404(self):
+        response = self.client.get("/repertuar/?film=abc")
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_invalid_date_shows_today_with_warning(self):
+        response = self.client.get("/repertuar/?date=abc")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Niepoprawna data, pokazuję dzisiejszy repertuar.")
+
+
+class HallAdminNumberTests(TestCase):
+    def setUp(self):
+        admin_user = User.objects.create_superuser(
+            username="admin_sali",
+            email="sala@example.com",
+            password="haslo-testowe",
+        )
+        self.client.force_login(admin_user)
+
+    def test_admin_rejects_hall_number_zero(self):
+        response = self.client.post(
+            "/admin/repertoire/hall/add/",
+            {"number": "0", "capacity": "10"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Hall.objects.filter(number=0).exists())
+        self.assertContains(response, "Numer sali musi wynosić co najmniej 1.")
+
+
 class AdminPanelTitleTests(TestCase):
     def test_admin_index_contains_panel_title(self):
         admin_user = User.objects.create_superuser(

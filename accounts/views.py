@@ -1,7 +1,8 @@
 from django.contrib import messages
-from django.contrib.auth import login
+from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
+from django.views.decorators.http import require_POST
 
 from catalog.models import Genre
 from reservations.models import Reservation
@@ -10,7 +11,13 @@ from .forms import UserRegisterForm
 
 
 def register(request):
-    """Rejestruje nowego użytkownika i od razu go loguje."""
+    """Rejestruje nowego użytkownika i od razu go loguje.
+
+    Zalogowany użytkownik nie widzi formularza, tylko wraca na stronę główną.
+    """
+    if request.user.is_authenticated:
+        return redirect("home")
+
     if request.method == "POST":
         form = UserRegisterForm(request.POST)
 
@@ -31,6 +38,14 @@ def register(request):
         "accounts/register.html",
         {"form": form, "genres": Genre.objects.order_by("name")},
     )
+
+
+@require_POST
+def logout_view(request):
+    """Wylogowuje i wraca na logowanie z komunikatem."""
+    logout(request)
+    messages.info(request, "Zostałeś wylogowany.")
+    return redirect("login")
 
 
 @login_required

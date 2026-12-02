@@ -20,6 +20,8 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path
+
+from accounts import views as account_views
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 # Tytuł panelu: nagłówek strony i karta przeglądarki.
@@ -39,13 +41,16 @@ urlpatterns = [
     path("konto/", include("accounts.urls")),
     path(
         "konto/logowanie/",
-        auth_views.LoginView.as_view(template_name="accounts/login.html"),
+        auth_views.LoginView.as_view(
+            template_name="accounts/login.html",
+            redirect_authenticated_user=True,
+        ),
         name="login",
     ),
-    # LogoutView przyjmuje tylko POST, więc wylogowanie to formularz, nie link.
+    # Wylogowanie przyjmuje tylko POST, więc w szablonie jest formularz, nie link.
     path(
         "konto/wylogowanie/",
-        auth_views.LogoutView.as_view(),
+        account_views.logout_view,
         name="logout",
     ),
     path("", include("catalog.urls")),

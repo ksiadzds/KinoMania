@@ -56,7 +56,7 @@ class Command(BaseCommand):
     def handle(self, *args, **kwargs):
         self.stdout.write("Seeding cinema...")
 
-        # Powtarzalne dane z Fakera (jak w notatkach do lekcji 22).
+        # Powtarzalne dane z Fakera.
         Faker.seed(1234)
         fake = Faker("pl_PL")
 
