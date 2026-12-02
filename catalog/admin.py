@@ -49,9 +49,20 @@ class FilmAdmin(admin.ModelAdmin):
     def has_delete_permission(self, request, obj=None):
         # Film z seansami i tak nie da się usunąć (PROTECT), więc przycisk "Usuń"
         # nie jest pokazywany. Seanse usuwa się checkboxem "Usunąć?" i zapisem.
-        # [ROZWIN] - opisz o co chodzi dokładniej w kodzie niej. komentarz wyzej jest niewystarczajacy
+        #
+        # has_delete_permission pyta panel admina, czy można usunąć dany obiekt.
+        # Dla wiersza filmu obj to ten film, a dla ogólnej listy obj to None.
+        # Panel pokazuje przycisk "Usuń" tylko wtedy, gdy zwrócimy True.
+        # obj.screenings to seanse tego filmu (related_name="screenings" z pola
+        # Screening.film), a exists() pyta bazę tylko, czy jest choć jeden.
+        # Warunek: jest konkretny film (obj is not None) i ma przynajmniej jeden seans.
         if obj is not None and obj.screenings.exists():
+            # Seans blokuje usunięcie filmu (on_delete=PROTECT), więc samo kliknięcie
+            # "Usuń" skończyłoby się tylko ekranem z błędem. Zwracamy False, żeby
+            # przycisku w ogóle nie było. Najpierw trzeba usunąć seanse filmu.
             return False
+        # Nowy film albo film bez seansów: decydują zwykłe uprawnienia użytkownika,
+        # np. te nadane grupie "Obsługa kina". super() to domyślna wersja Django.
         return super().has_delete_permission(request, obj)
 
     # [TODO] Omówić: display_poster (własna metoda w list_display, ImageField)

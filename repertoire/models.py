@@ -134,29 +134,49 @@ class Screening(models.Model):
     def _collision_message(self):
         """Tekst o pierwszym seansie tej sali, który nachodzi na ten (z przerwą)."""
         # Filmy są krótsze niż doba, więc seans poza tym oknem nie nachodzi na ten.
-        # [ROZWIN] - komentarz linijka po linijce co robi kod ponizej
+        #
+        # Okno szukania: jedna doba (timedelta to różnica czasu, tu 24 godziny).
         window = timedelta(days=1)
+        # Wymagana przerwa między seansami: 15 minut ze stałej w constants.py.
         gap = timedelta(minutes=SCREENING_GAP_MINUTES)
+        # Kiedy kończy się ten seans: start plus czas trwania filmu (end_time).
         own_end = self.end_time
+        # Kandydaci do kolizji: seanse, które mogą nachodzić na ten.
         candidates = (
             Screening.objects.filter(
+                # Tylko seanse w tej samej sali (w innej sali nie ma kolizji).
                 hall_id=self.hall_id,
+                # Start nie wcześniej niż doba przed tym seansem...
                 start_time__gte=self.start_time - window,
+                # ...i nie później niż doba po nim.
                 start_time__lte=self.start_time + window,
             )
+            # Bez samego siebie: przy edycji seans nie koliduje sam ze sobą.
             .exclude(pk=self.pk)
+            # Film pobieramy razem z seansem, bo przyda się w komunikacie i w end_time.
             .select_related("film")
+            # Od najwcześniejszego, więc w komunikacie jest pierwsza kolizja w czasie.
             .order_by("start_time")
         )
+        # Sprawdzamy kolejnych kandydatów.
         for other in candidates:
+            # Dwa przedziały nachodzą na siebie, gdy każdy zaczyna się przed końcem
+            # drugiego. Do końca drugiego doliczamy przerwę, więc seans, który
+            # zaczyna się mniej niż 15 minut po końcu poprzedniego, też jest kolizją.
             overlaps = (
+                # Ten seans zaczyna się przed końcem tamtego (z przerwą)...
                 self.start_time < other.end_time + gap
+                # ...a tamten zaczyna się przed końcem tego (z przerwą).
                 and other.start_time < own_end + gap
             )
+            # Pierwsza znaleziona kolizja kończy sprawdzanie.
             if overlaps:
+                # Godzina tamtego seansu w czasie lokalnym (w bazie jest w UTC).
                 start = timezone.localtime(other.start_time)
+                # Komunikat z tytułem filmu i godziną kolidującego seansu.
                 return (
                     f"Seans koliduje z filmem „{other.film}” "
                     f"({start:%d.%m.%Y %H:%M})."
                 )
+        # Żaden kandydat nie nachodzi na ten seans: brak kolizji.
         return None
