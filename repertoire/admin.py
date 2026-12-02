@@ -11,10 +11,11 @@ class HallAdmin(admin.ModelAdmin):
     list_display = ("number", "capacity")
 
 
-# [TODO] Omówić: ScreeningAdmin (własna metoda taken_seats)
 # Dekorator rejestruje model Screening w panelu admina z ustawieniami z klasy niżej.
 @admin.register(Screening)
 class ScreeningAdmin(admin.ModelAdmin):
+    # [TODO] Omówić: list_display
+
     # Kolumny listy seansów. "taken_seats" to nazwa własnej metody niżej, a nie pola.
     list_display = (
         "film",

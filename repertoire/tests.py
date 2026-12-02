@@ -203,7 +203,9 @@ class ScreeningListQueryTests(TestCase):
         response = self.client.get("/repertuar/?date=abc")
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Niepoprawna data, pokazuję dzisiejszy repertuar.")
+        self.assertContains(
+            response, "Niepoprawna data, pokazuję dzisiejszy repertuar."
+        )
 
 
 class HallAdminNumberTests(TestCase):

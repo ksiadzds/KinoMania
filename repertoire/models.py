@@ -130,7 +130,6 @@ class Screening(models.Model):
             or original["film_id"] != self.film_id
         )
 
-    # [TODO] Omówić: _collision_message (szukanie kolidującego seansu)
     def _collision_message(self):
         """Tekst o pierwszym seansie tej sali, który nachodzi na ten (z przerwą)."""
         # Filmy są krótsze niż doba, więc seans poza tym oknem nie nachodzi na ten.
