@@ -2,7 +2,7 @@
 
 Aplikacja webowa do rezerwacji miejsc w kinie – projekt zaliczeniowy (Django + PostgreSQL).
 
-<!-- TODO po merge: wersja/tag -->
+Wersja: `v1.0.0`
 
 ## Opis i funkcje
 
