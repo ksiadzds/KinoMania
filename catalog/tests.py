@@ -56,7 +56,6 @@ class CatalogModelTests(CatalogTestCase):
         self.assertEqual(str(self.director), "Reżyser Testowy")
         self.assertEqual(str(self.genre), "Gatunek testowy")
 
-    # [TODO] Omówić: test relacji wiele do wielu
     def test_film_has_many_to_many_relations(self):
         self.assertEqual(list(self.film.actors.all()), [self.actor])
         self.assertEqual(list(self.film.directors.all()), [self.director])
@@ -81,7 +80,9 @@ class HomeViewTests(CatalogTestCase):
         response = self.client.get("/?date=nie-data")
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Niepoprawna data, pokazuję dzisiejszy repertuar.")
+        self.assertContains(
+            response, "Niepoprawna data, pokazuję dzisiejszy repertuar."
+        )
 
     def test_non_numeric_film_on_home_returns_404(self):
         response = self.client.get("/?film=abc")

@@ -9,7 +9,6 @@ from .constants import ERROR_NOT_ENOUGH_SEATS, ERROR_SCREENING_STARTED
 from .models import Reservation
 
 
-# [TODO] Omówić: get_available_seats (dostępność miejsc)
 def get_available_seats(screening):
     """Wolne miejsca seansu: pojemność sali minus suma potwierdzonych miejsc.
 

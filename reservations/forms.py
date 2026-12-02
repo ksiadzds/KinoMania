@@ -1,7 +1,6 @@
 from django import forms
 
 
-# [TODO] Omówić: ReservationForm
 class ReservationForm(forms.Form):
     """Formularz rezerwacji: użytkownik podaje tylko liczbę miejsc.
 

@@ -93,18 +93,17 @@ class Screening(models.Model):
         """
         errors = {}
         is_new = self._state.adding or self.pk is None
-        if (
-            self.start_time is not None
-            and is_new
-            and self.start_time <= timezone.now()
-        ):
+        if self.start_time is not None and is_new and self.start_time <= timezone.now():
             errors["start_time"] = (
                 "Czas rozpoczęcia nowego seansu nie może być w przeszłości."
             )
 
         # Bez filmu, sali albo godziny nie da się porównać przedziałów.
-        if self.film_id and self.hall_id and self.start_time is not None and (
-            is_new or self._schedule_changed()
+        if (
+            self.film_id
+            and self.hall_id
+            and self.start_time is not None
+            and (is_new or self._schedule_changed())
         ):
             collision = self._collision_message()
             if collision:
@@ -135,6 +134,7 @@ class Screening(models.Model):
     def _collision_message(self):
         """Tekst o pierwszym seansie tej sali, który nachodzi na ten (z przerwą)."""
         # Filmy są krótsze niż doba, więc seans poza tym oknem nie nachodzi na ten.
+        # [ROZWIN] - komentarz linijka po linijce co robi kod ponizej
         window = timedelta(days=1)
         gap = timedelta(minutes=SCREENING_GAP_MINUTES)
         own_end = self.end_time

@@ -3,7 +3,6 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 
 
-# [TODO] Omówić: UserRegisterForm (rejestracja)
 class UserRegisterForm(UserCreationForm):
     """Formularz rejestracji: login, e-mail i dwukrotnie hasło."""
 

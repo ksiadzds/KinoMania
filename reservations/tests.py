@@ -106,7 +106,6 @@ class CreateReservationTests(ReservationTestCase):
         self.assertEqual(error_code, ERROR_NOT_ENOUGH_SEATS)
         self.assertEqual(Reservation.objects.count(), 0)
 
-    # [TODO] Omówić: test dostępności miejsc
     def test_more_seats_than_remaining_returns_error(self):
         create_reservation(self.screening.id, self.user, 8)
 

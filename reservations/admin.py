@@ -3,7 +3,6 @@ from django.contrib import admin
 from .models import Reservation
 
 
-# [TODO] Omówić: ReservationAdmin (własna metoda display_total_price)
 @admin.register(Reservation)
 class ReservationAdmin(admin.ModelAdmin):
     list_display = (

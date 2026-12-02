@@ -10,6 +10,7 @@ from reservations.models import Reservation
 from .forms import UserRegisterForm
 
 
+# [OK]
 # [TODO] Omówić: register (rejestracja i logowanie od razu po zapisie)
 def register(request):
     """Rejestruje nowego użytkownika i od razu go loguje.

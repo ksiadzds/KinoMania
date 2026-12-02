@@ -49,6 +49,7 @@ class FilmAdmin(admin.ModelAdmin):
     def has_delete_permission(self, request, obj=None):
         # Film z seansami i tak nie da się usunąć (PROTECT), więc przycisk "Usuń"
         # nie jest pokazywany. Seanse usuwa się checkboxem "Usunąć?" i zapisem.
+        # [ROZWIN] - opisz o co chodzi dokładniej w kodzie niej. komentarz wyzej jest niewystarczajacy
         if obj is not None and obj.screenings.exists():
             return False
         return super().has_delete_permission(request, obj)

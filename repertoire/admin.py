@@ -12,6 +12,7 @@ class HallAdmin(admin.ModelAdmin):
 
 
 # [TODO] Omówić: ScreeningAdmin (własna metoda taken_seats)
+# [ROZWIN] daj komentarze co robi kod poniej
 @admin.register(Screening)
 class ScreeningAdmin(admin.ModelAdmin):
     list_display = (
@@ -28,7 +29,10 @@ class ScreeningAdmin(admin.ModelAdmin):
 
     @admin.display(description="Zajęte miejsca")
     def taken_seats(self, obj):
-        taken = obj.reservations.filter(
-            status=Reservation.Status.CONFIRMED
-        ).aggregate(total=Sum("seats_count"))["total"] or 0
+        taken = (
+            obj.reservations.filter(status=Reservation.Status.CONFIRMED).aggregate(
+                total=Sum("seats_count")
+            )["total"]
+            or 0
+        )
         return f"{taken}/{obj.hall.capacity}"
