@@ -103,6 +103,7 @@ def home(request):
     )
 
 
+# [TODO] Omówić: lista filmów z filtrowaniem QuerySet po gatunku i aktorze.
 def film_list(request):
     """Lista filmów z repertuaru (bez zarchiwizowanych).
 
@@ -112,20 +113,29 @@ def film_list(request):
     jednym dodatkowym zapytaniem (prefetch_related), żeby szablon nie robił
     osobnego zapytania dla każdego filmu (N+1).
     """
+    # Niezarchiwizowane filmy, gatunki pobrane z góry (prefetch_related), posortowane po
+    # tytule.
     films = (
         Film.objects.filter(is_archived=False)
         .prefetch_related("genres")
         .order_by("title")
     )
 
+    # Gatunek z parametru ?genre=. Zły lub nieistniejący id daje 404.
     genre = get_by_query_id(Genre, request.GET.get("genre", ""))
+    # Jest filtr po gatunku.
     if genre is not None:
+        # Zawęża listę do filmów z tym gatunkiem (relacja wiele do wielu).
         films = films.filter(genres=genre)
 
+    # Aktor z parametru ?actor=.
     actor = get_by_query_id(Actor, request.GET.get("actor", ""))
+    # Jest filtr po aktorze.
     if actor is not None:
+        # Zawęża listę do filmów z tym aktorem.
         films = films.filter(actors=actor)
 
+    # Strona listy filmów.
     return render(
         request,
         "catalog/film_list.html",
@@ -153,6 +163,8 @@ def actors(request):
     )
 
 
+# [TODO] Omówić: strona filmu z obsadą, reżyserią, opisem i zwiastunem. Dane relacji są
+# w szablonie przez film.actors.all, film.directors.all i film.genres.all.
 def film_detail(request, film_id):
     """Szczegóły filmu: opis, obsada, reżyser, gatunki i zwiastun.
 
@@ -160,8 +172,10 @@ def film_detail(request, film_id):
     w repertuarze. Aktorzy, reżyserzy i gatunki są dostępne w szablonie
     przez film.actors.all, film.directors.all i film.genres.all.
     """
+    # Film po id. Brak filmu albo film w archiwum daje 404.
     film = get_object_or_404(Film, id=film_id, is_archived=False)
 
+    # Szablon templates/catalog/film_detail.html.
     return render(
         request,
         "catalog/film_detail.html",

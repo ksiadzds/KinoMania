@@ -38,7 +38,11 @@ urlpatterns = [
         SpectacularSwaggerView.as_view(url_name="schema"),
         name="swagger-ui",
     ),
+    # [TODO] Omówić: rejestracja i uwierzytelnianie na django.contrib.auth. Rejestracja
+    # i „Moje rezerwacje” są w accounts/urls.py, a logowanie i wylogowanie poniżej.
     path("konto/", include("accounts.urls")),
+    # Logowanie: gotowy LoginView z django.contrib.auth z własnym szablonem.
+    # redirect_authenticated_user odsyła zalogowanego na stronę główną.
     path(
         "konto/logowanie/",
         auth_views.LoginView.as_view(
@@ -48,6 +52,7 @@ urlpatterns = [
         name="login",
     ),
     # Wylogowanie przyjmuje tylko POST, więc w szablonie jest formularz, nie link.
+    # Wylogowanie: własny widok logout_view, tylko POST.
     path(
         "konto/wylogowanie/",
         account_views.logout_view,
