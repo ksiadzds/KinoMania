@@ -124,7 +124,6 @@ Pojedynczy moduł: `python manage.py test reservations`.
 ## Znane ograniczenia
 
 - Brak `favicon` (celowo wyciszony w `base.html`, żeby przeglądarka nie zgłaszała 404).
-- Filmu z seansami nie można usunąć (relacja `PROTECT`, przycisk usuwania jest wtedy ukryty).
 - Błąd CSRF pokazuje domyślną, angielską stronę 403.
 - Brak `/api/token/refresh/` – po wygaśnięciu tokenu trzeba zalogować się ponownie.
 - Parametr `?q=` na listach jest ignorowany.
@@ -134,4 +133,3 @@ Pojedynczy moduł: `python manage.py test reservations`.
 - Reguła „seans nie w przeszłości” dotyczy tylko nowych seansów.
 - Tabela na stronie `/repertuar/` jest ucięta na ekranach ok. 375 px.
 - Ekran potwierdzenia usunięcia pokazuje nazwę relacji gatunków jako „Film_genres object”.
-- Przy zmianie schematu migracji na istniejącej bazie (starsze nazwy w `django_migrations`) trzeba utworzyć czystą bazę – migracje zostały scalone.
