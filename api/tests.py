@@ -107,14 +107,18 @@ class TokenApiTests(TestCase):
         user.set_password("TestHaslo123!")
         user.save()
 
+    # [TODO] Omówić: logowanie JWT. POST z loginem i hasłem ma zwrócić token access.
     def test_correct_credentials_return_access_token(self):
+        # APIClient wysyła POST na /api/token/ z danymi logowania w JSON.
         response = self.client.post(
             "/api/token/",
             {"username": "user_testowy", "password": "TestHaslo123!"},
             format="json",
         )
 
+        # Poprawne dane dają kod 200.
         self.assertEqual(response.status_code, 200)
+        # Odpowiedź zawiera token access.
         self.assertIn("access", response.data)
 
     def test_wrong_password_returns_401(self):
@@ -136,11 +140,14 @@ class ReservationApiWithoutTokenTests(TestCase):
 
         self.assertEqual(response.status_code, 401)
 
+    # [TODO] Omówić: rezerwacja przez API bez tokenu ma zostać odrzucona.
     def test_create_without_token_returns_401(self):
+        # POST na /api/reservations/ bez nagłówka Authorization.
         response = self.client.post(
             "/api/reservations/",
             {"screening_id": 1, "seats_count": 2},
             format="json",
         )
 
+        # Brak tokenu daje kod 401 (brak autoryzacji).
         self.assertEqual(response.status_code, 401)

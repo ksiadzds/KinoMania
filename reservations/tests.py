@@ -23,11 +23,16 @@ User = get_user_model()
 class ReservationTestCase(TestCase):
     """Wspólne dane dla testów: sala na 10 miejsc, film, seans jutro i użytkownik."""
 
+    # [TODO] Omówić: ReservationTestCase.setUp, wspólne dane testów: użytkownik, sala na
+    # 10 miejsc, film i seans jutro. Każdy test dostaje świeżą, pustą bazę testową.
     def setUp(self):
         # Hasło nie jest tu potrzebne, bo testujemy tylko logikę rezerwacji.
+        # Użytkownik testowy; hasło niepotrzebne, bo testujemy samą logikę rezerwacji.
         self.user = User.objects.create(username="user_testowy")
         # Sale 1-3 tworzy migracja danych, więc testowa sala ma numer spoza tej puli.
+        # Sala na 10 miejsc. Numer 99 jest spoza sal 1-3 z migracji.
         self.hall = Hall.objects.create(number=99, capacity=10)
+        # Film z minimalnym kompletem pól, czas trwania 120 minut.
         self.film = Film.objects.create(
             title="Film testowy",
             description="Opis filmu testowego.",
@@ -35,6 +40,7 @@ class ReservationTestCase(TestCase):
             duration_minutes=120,
         )
         # Seans w przyszłości, żeby rezerwacja nie trafiła na ERROR_SCREENING_STARTED.
+        # Seans jutro, więc nie jest jeszcze rozpoczęty.
         self.screening = Screening.objects.create(
             film=self.film,
             start_time=timezone.now() + timedelta(days=1),
@@ -106,18 +112,25 @@ class CreateReservationTests(ReservationTestCase):
         self.assertEqual(error_code, ERROR_NOT_ENOUGH_SEATS)
         self.assertEqual(Reservation.objects.count(), 0)
 
+    # [TODO] Omówić: sala na 10 miejsc, 8 już zajętych, więc rezerwacja 3 miejsc ma
+    # zostać odrzucona kodem braku miejsc.
     def test_more_seats_than_remaining_returns_error(self):
+        # Pierwsza rezerwacja: 8 z 10 miejsc.
         create_reservation(self.screening.id, self.user, 8)
 
+        # Druga próba: 3 miejsca, a wolne są tylko 2.
         reservation, error_code = create_reservation(
             self.screening.id,
             self.user,
             3,
         )
 
+        # Rezerwacja nie powstała.
         self.assertIsNone(reservation)
+        # Kod błędu mówi, że zabrakło miejsc.
         self.assertEqual(error_code, ERROR_NOT_ENOUGH_SEATS)
         # Nieudana próba nie zmienia liczby wolnych miejsc.
+        # Nieudana próba nie zmienia liczby wolnych miejsc (nadal 2).
         self.assertEqual(get_available_seats(self.screening), 2)
 
     def test_started_screening_returns_error(self):
@@ -156,25 +169,37 @@ class ReservationCleanTests(ReservationTestCase):
             status=status,
         )
 
+    # [TODO] Omówić: walidacja pojemności w panelu admina (Reservation.clean) sprawdzona
+    # na samym modelu, bez przeglądarki.
     def test_exceeding_capacity_is_rejected(self):
+        # Niezapisana rezerwacja na 11 miejsc w sali na 10.
         too_many = self._reservation(11)
 
+        # Oczekujemy błędu walidacji.
         with self.assertRaises(ValidationError) as caught:
+            # full_clean uruchamia walidatory pól i metodę clean(), tak jak formularz w
+            # adminie.
             too_many.full_clean()
 
+        # Komunikat jest przypisany do pola seats_count i ma ten sam tekst co na
+        # stronie.
         self.assertEqual(
             caught.exception.message_dict["seats_count"],
             [ERROR_MESSAGES[ERROR_NOT_ENOUGH_SEATS]],
         )
 
         # 6 miejsc już zajętych, kolejne 5 przekracza salę na 10.
+        # Zapisana rezerwacja na 6 miejsc.
         Reservation.objects.create(
             screening=self.screening,
             user=self.user,
             seats_count=6,
         )
+        # Kolejne 5 miejsc przekracza salę (6 + 5 > 10).
         another = self._reservation(5)
+        # Oczekujemy błędu walidacji.
         with self.assertRaises(ValidationError):
+            # Zapis zostałby odrzucony.
             another.full_clean()
 
     def test_full_hall_is_allowed(self):

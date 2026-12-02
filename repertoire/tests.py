@@ -15,17 +15,24 @@ User = get_user_model()
 class ScreeningCleanTests(TestCase):
     """Sala, film na 120 minut i seans za dwa dni. Drugi seans dokładamy w teście."""
 
+    # [TODO] Omówić: ScreeningCleanTests.setUp, dane do testów kolizji: dwie sale, film
+    # na 120 minut i pierwszy seans za dwa dni w sali 99.
     def setUp(self):
         # Sale 1-3 tworzy migracja danych, więc testowe numery są spoza tej puli.
+        # Sala na 10 miejsc.
         self.hall = Hall.objects.create(number=99, capacity=10)
+        # Druga sala, do testu tej samej godziny w innej sali.
         self.other_hall = Hall.objects.create(number=98, capacity=10)
+        # Film na 120 minut.
         self.film = Film.objects.create(
             title="Film testowy",
             description="Opis filmu testowego.",
             release_date=date(2024, 1, 1),
             duration_minutes=120,
         )
+        # Godzina startu pierwszego seansu: za dwa dni.
         self.start = timezone.now() + timedelta(days=2)
+        # Pierwszy seans zapisany w bazie.
         self.screening = Screening.objects.create(
             film=self.film,
             start_time=self.start,
@@ -33,7 +40,10 @@ class ScreeningCleanTests(TestCase):
             price="24.99",
         )
 
+    # [TODO] Omówić: _unsaved, pomocnik tworzący niezapisany seans do sprawdzenia przez
+    # full_clean().
     def _unsaved(self, start_time, hall=None, price="24.99"):
+        # Obiekt tylko w pamięci, nie trafia do bazy.
         return Screening(
             film=self.film,
             start_time=start_time,
@@ -82,17 +92,27 @@ class ScreeningCleanTests(TestCase):
         with self.assertRaises(ValidationError):
             screening.full_clean()
 
+    # [TODO] Omówić: wartość graniczna przerwy. Pierwszy seans trwa 120 minut, a drugi
+    # zaczyna się 15 minut po jego końcu.
     def test_gap_of_exactly_15_minutes_is_allowed(self):
+        # Start dokładnie 15 minut po końcu pierwszego seansu.
         screening = self._unsaved(self.start + timedelta(minutes=120 + 15))
 
+        # Brak wyjątku oznacza, że walidacja przeszła.
         screening.full_clean()
 
+    # [TODO] Omówić: ten sam układ co wyżej, ale przerwa 14 minut, więc seans ma zostać
+    # odrzucony.
     def test_gap_of_14_minutes_is_rejected(self):
+        # Start 14 minut po końcu pierwszego seansu.
         screening = self._unsaved(self.start + timedelta(minutes=120 + 14))
 
+        # Oczekujemy błędu walidacji.
         with self.assertRaises(ValidationError) as caught:
+            # Walidacja wykrywa kolizję.
             screening.full_clean()
 
+        # Komunikat o kolizji (błąd ogólny „__all__”) zawiera tytuł kolidującego filmu.
         self.assertIn(self.film.title, caught.exception.message_dict["__all__"][0])
 
     def test_same_start_in_another_hall_is_allowed(self):
