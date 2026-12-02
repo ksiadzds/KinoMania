@@ -53,25 +53,21 @@ PRICES = ["18.00", "22.50", "25.00", "28.00", "32.00"]
 class Command(BaseCommand):
     help = "Clears cinema data and seeds the database with sample data"
 
-    # [TODO] Omówić: seed_db, własna komenda zarządzania (python manage.py seed_db),
-    # która generuje dane testowe biblioteką Faker.
+    # [TODO] Omówić: seed_db (Faker, własna komenda zarządzania)
     def handle(self, *args, **kwargs):
         self.stdout.write("Seeding cinema...")
 
         # Powtarzalne dane z Fakera.
         # Stałe ziarno: za każdym razem powstają te same dane.
         Faker.seed(1234)
-        # Generator polskich danych (imiona, zdania).
         fake = Faker("pl_PL")
 
         # Czyścimy dane kina i konta testowe. Pozostali użytkownicy zostają.
-        # Czyści dane kina i konta testowe. Pozostali użytkownicy zostają.
         deleted = clear_seed_data()
         for name, count in deleted.items():
             self.stdout.write(self.style.ERROR(f"{count} {name} deleted."))
 
         # Sale są w bazie z migracji. get_or_create tylko uzupełnia brakujące.
-        # Sale 1-3 są w bazie z migracji; get_or_create tylko uzupełnia brakujące.
         halls = []
         for number, capacity in HALLS.items():
             hall, _ = Hall.objects.get_or_create(
@@ -80,19 +76,13 @@ class Command(BaseCommand):
             )
             halls.append(hall)
 
-        # Gatunki ze stałej listy.
         genres = [Genre.objects.create(name=name) for name in GENRE_NAMES]
-        # 15 aktorów z losowymi imionami i nazwiskami.
         actors = [Actor.objects.create(full_name=fake.name()) for _ in range(15)]
-        # 5 reżyserów.
         directors = [Director.objects.create(full_name=fake.name()) for _ in range(5)]
 
         # 9 zwykłych filmów i 1 zarchiwizowany. Bez plakatów (poster zostaje pusty).
-        # 10 filmów: ostatni jest zarchiwizowany, pozostałe w repertuarze.
         films = []
         for index in range(10):
-            # Film z danymi z Fakera: tytuł, opis, data premiery z ostatnich 3 lat, czas
-            # trwania 80-170 minut.
             film = Film.objects.create(
                 title=fake.sentence(nb_words=3).rstrip("."),
                 description=" ".join(fake.paragraphs(nb=2)),
@@ -101,11 +91,8 @@ class Command(BaseCommand):
                 trailer_url=fake.url(),
                 is_archived=(index == 9),
             )
-            # Relacja wiele do wielu: film dostaje od 2 do 5 losowych aktorów.
             film.actors.set(random.sample(actors, k=random.randint(2, 5)))
-            # Od 1 do 2 reżyserów.
             film.directors.set(random.sample(directors, k=random.randint(1, 2)))
-            # Od 1 do 3 gatunków.
             film.genres.set(random.sample(genres, k=random.randint(1, 3)))
             films.append(film)
 
@@ -113,19 +100,13 @@ class Command(BaseCommand):
         archived_film = films[-1]
 
         # Seanse: tydzień wstecz i 14 dni do przodu, od dnia uruchomienia seeda.
-        # Seanse liczymy od dnia uruchomienia: tydzień wstecz i 14 dni naprzód.
         today = timezone.localdate()
         screenings = []
-        # Pętla po dniach.
         for day_offset in range(-7, 14):
             day = today + timedelta(days=day_offset)
-            # W każdej sali.
             for hall in halls:
-                # 3-4 losowe godziny startu z listy, od najwcześniejszej.
                 for start in sorted(random.sample(START_TIMES, k=random.randint(3, 4))):
                     screenings.append(
-                        # Seans: losowy film (bez archiwalnego), godzina w czasie
-                        # lokalnym (make_aware), sala i losowa cena z listy.
                         Screening.objects.create(
                             film=random.choice(active_films),
                             start_time=timezone.make_aware(datetime.combine(day, start)),
@@ -147,14 +128,11 @@ class Command(BaseCommand):
 
         # Konta testowe. Po clear_seed_data() ich nie ma, ale get_or_create zabezpiecza
         # przed nadpisaniem hasła istniejącego konta.
-        # Konta testowe: zwykły użytkownik oraz pracownik (is_staff) z dostępem do
-        # panelu.
         user_test, user_created = User.objects.get_or_create(username="user_test")
         admin_test, admin_created = User.objects.get_or_create(
             username="admin_test",
             defaults={"is_staff": True},
         )
-        # Hasło ustawiamy tylko nowo utworzonym kontom (set_password zapisuje hash).
         for account, created in ((user_test, user_created), (admin_test, admin_created)):
             if created:
                 account.set_password(TEST_PASSWORD)
@@ -167,7 +145,6 @@ class Command(BaseCommand):
             admin_test.groups.add(group)
 
         # Rezerwacje testowe na wybranych seansach (każda na innym seansie).
-        # Rezerwacje testowe: wybieramy seanse przyszłe i przeszłe.
         now = timezone.now()
         upcoming = [s for s in screenings if s.start_time > now]
         past = [s for s in screenings if s.start_time <= now]
@@ -186,7 +163,6 @@ class Command(BaseCommand):
             (admin_test, chosen_past[1], Reservation.Status.CONFIRMED),
         ]
 
-        # Tworzenie rezerwacji z pilnowaniem pojemności sali.
         created_reservations = 0
         for user, screening, status in reservations:
             seats = random.randint(1, 4)

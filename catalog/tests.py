@@ -26,33 +26,23 @@ def create_film(title, is_archived=False):
 class CatalogTestCase(TestCase):
     """Wspólne dane dla testów: film z aktorem, reżyserem i gatunkiem oraz film w archiwum."""
 
-    # [TODO] Omówić: CatalogTestCase.setUp, dane testowe: aktor, reżyser, gatunek i
-    # filmy z relacjami wiele do wielu oraz film w archiwum.
     def setUp(self):
-        # Aktor testowy.
         self.actor = Actor.objects.create(full_name="Aktor Testowy")
         self.other_actor = Actor.objects.create(full_name="Inny Aktor")
-        # Reżyser testowy.
         self.director = Director.objects.create(full_name="Reżyser Testowy")
         # Gatunki ze słownika tworzy migracja danych, więc testowy ma nazwę spoza tej puli.
-        # Gatunek (nazwa spoza słownika z migracji).
         self.genre = Genre.objects.create(name="Gatunek testowy")
         self.other_genre = Genre.objects.create(name="Inny gatunek testowy")
 
-        # Film, do którego podpinamy obsadę.
         self.film = create_film("Film z obsadą")
-        # Podpina aktora do filmu (wiele do wielu).
         self.film.actors.add(self.actor)
-        # Podpina reżysera.
         self.film.directors.add(self.director)
-        # Podpina gatunek.
         self.film.genres.add(self.genre)
 
         self.other_film = create_film("Film bez obsady")
         self.other_film.actors.add(self.other_actor)
         self.other_film.genres.add(self.other_genre)
 
-        # Film w archiwum do testów 404.
         self.archived_film = create_film("Film w archiwum", is_archived=True)
 
 
@@ -66,13 +56,10 @@ class CatalogModelTests(CatalogTestCase):
         self.assertEqual(str(self.director), "Reżyser Testowy")
         self.assertEqual(str(self.genre), "Gatunek testowy")
 
-    # [TODO] Omówić: model tworzy się poprawnie, a relacje wiele do wielu działają.
+    # [TODO] Omówić: test relacji wiele do wielu
     def test_film_has_many_to_many_relations(self):
-        # Aktorzy filmu to dokładnie ten jeden aktor.
         self.assertEqual(list(self.film.actors.all()), [self.actor])
-        # Reżyserzy filmu to dokładnie ten jeden reżyser.
         self.assertEqual(list(self.film.directors.all()), [self.director])
-        # Gatunki filmu to dokładnie ten jeden gatunek.
         self.assertEqual(list(self.film.genres.all()), [self.genre])
 
     def test_reverse_relations_return_films(self):
@@ -83,12 +70,10 @@ class CatalogModelTests(CatalogTestCase):
 
 
 class HomeViewTests(CatalogTestCase):
-    # [TODO] Omówić: widok zwraca kod 200.
+    # [TODO] Omówić: test widoku (kod 200)
     def test_home_returns_200(self):
-        # Klient testowy Django wykonuje GET na stronę główną.
         response = self.client.get("/")
 
-        # Kod 200 oznacza, że strona się wyrenderowała.
         self.assertEqual(response.status_code, 200)
 
     def test_home_with_invalid_date_returns_200(self):
@@ -193,16 +178,11 @@ class ActorsViewTests(CatalogTestCase):
 
 
 class FilmDetailViewTests(CatalogTestCase):
-    # [TODO] Omówić: szczegóły filmu zwracają 200 i pokazują dane filmu oraz obsadę.
     def test_detail_returns_200_with_film_data(self):
-        # GET na stronę filmu.
         response = self.client.get(f"/filmy/{self.film.id}/")
 
-        # Kod 200.
         self.assertEqual(response.status_code, 200)
-        # Strona zawiera tytuł filmu.
         self.assertContains(response, "Film z obsadą")
-        # Strona zawiera aktora z obsady.
         self.assertContains(response, "Aktor Testowy")
 
     def test_not_existing_film_returns_404(self):

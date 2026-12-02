@@ -80,8 +80,6 @@ class Genre(models.Model):
             )
 
 
-# [TODO] Omówić: model Film. Klasa dziedziczy po models.Model, więc odpowiada tabeli w
-# bazie. Relacje wiele do wielu z aktorami, reżyserami i gatunkami oraz flaga archiwum.
 class Film(models.Model):
     """Film w katalogu. Powiązany wiele do wielu z aktorami, reżyserami i gatunkami.
 
@@ -89,21 +87,15 @@ class Film(models.Model):
     Film z seansami nie da się usunąć (Screening.film ma PROTECT).
     """
 
-    # Tytuł: tekst do 200 znaków.
     title = models.CharField("tytuł", max_length=200)
     # Zatwierdzone: pusty opis jest niedozwolony.
-    # Opis: tekst bez limitu długości; blank=False wymaga wypełnienia w formularzach.
     description = models.TextField("opis", blank=False)
-    # Data premiery: sama data, bez godziny.
     release_date = models.DateField("data premiery")
     # Dodatniość sprawdza full_clean(); baza nie dostaje ograniczenia CHECK.
-    # Czas trwania w minutach; MinValueValidator(1) odrzuca wartości mniejsze niż 1.
     duration_minutes = models.IntegerField(
         "czas trwania (minuty)",
         validators=[MinValueValidator(1)],
     )
-    # Plakat: plik zapisywany w media/posters/. blank=True pozwala zostawić pole puste,
-    # a validate_catalog_image sprawdza typ i rozmiar pliku.
     poster = models.ImageField(
         "plakat",
         upload_to="posters/",
@@ -111,24 +103,19 @@ class Film(models.Model):
         max_length=255,
         validators=[validate_catalog_image],
     )
-    # Adres zwiastuna: URLField sprawdza poprawność adresu; pole może być puste.
     trailer_url = models.URLField("adres zwiastuna", blank=True)
-    # Aktorzy: relacja wiele do wielu (film ma wielu aktorów, aktor gra w wielu
-    # filmach). related_name="films" daje odwrotny dostęp: aktor.films.
     actors = models.ManyToManyField(
         Actor,
         blank=True,
         related_name="films",
         verbose_name="aktorzy",
     )
-    # Reżyserzy: relacja wiele do wielu, tak samo jak aktorzy (reżyser.films).
     directors = models.ManyToManyField(
         Director,
         blank=True,
         related_name="films",
         verbose_name="reżyserzy",
     )
-    # Gatunki: relacja wiele do wielu (gatunek.films).
     genres = models.ManyToManyField(
         Genre,
         blank=True,
@@ -136,14 +123,11 @@ class Film(models.Model):
         verbose_name="gatunki",
     )
     # Domyślnie film zostaje w repertuarze. Widoczność rekordu w ORM nie zależy od tej flagi.
-    # Flaga archiwum: True ukrywa film na stronie i w API, ale rekord zostaje w bazie.
     is_archived = models.BooleanField("archiwum", default=False)
 
-    # Nazwy modelu w panelu admina: liczba pojedyncza i mnoga.
     class Meta:
         verbose_name = "film"
         verbose_name_plural = "filmy"
 
-    # Tak film przedstawia się w adminie i w serializerach: tytuł.
     def __str__(self):
         return self.title
