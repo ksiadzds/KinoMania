@@ -74,6 +74,17 @@ Dane przykładowe tworzy polecenie `seed_db` (Faker, język `pl_PL`, stały seed
 - `python manage.py clear_seed_db` – usuwa dane przykładowe,
 - `python manage.py update_from_tmdb` – pobiera 10 filmów z TMDB (wymaga internetu i klucza TMDB w `.env`; dane z TMDB oznaczone są w stopce strony).
 
+## Dane i obrazy z TMDB
+
+Repozytorium nie zawiera danych, plakatów ani zdjęć z TMDB. Polecenie `update_from_tmdb` jest opcjonalne i pobiera je wyłącznie lokalnie (baza i katalog `media/`, ignorowany przez git). Korzystając z niego:
+
+- używasz własnego klucza TMDB, wpisanego tylko do `.env`,
+- akceptujesz [warunki API TMDB](https://www.themoviedb.org/api-terms-of-use): bez zgody TMDB wolno ich używać tylko niekomercyjnie,
+- nie przechowujesz pobranych danych i obrazów dłużej niż 6 miesięcy (po tym czasie pobierz je ponownie albo usuń),
+- nie publikujesz i nie udostępniasz zawartości `media/` ani zrzutów bazy z danymi z TMDB.
+
+Logo i nota o TMDB są w stopce strony.
+
 ## Struktura projektu
 
 - `accounts/` – rejestracja, „moje rezerwacje”, wylogowanie,
@@ -109,7 +120,7 @@ Komenda `seed_db` tworzy dwa konta testowe:
 - `user_test` – zwykły użytkownik (rezerwacje),
 - `admin_test` – konto pracownika z dostępem do panelu `/admin/`; zwykły `seed_db` dodaje je do grupy „Obsługa kina”, jeśli taka grupa istnieje.
 
-Hasła nie są zapisane w repozytorium ani w tym pliku – hasło kont testowych wypisuje polecenie `seed_db` po uruchomieniu. Grupę „Obsługa kina” trzeba utworzyć ręcznie w panelu admina i nadać jej uprawnienia do modeli (bez niej `seed_db` ostrzega, że `admin_test` nie ma uprawnień). Własne konto administratora tworzy się poleceniem `python manage.py createsuperuser`.
+Konta testowe mają stałe hasło zapisane w kodzie (`TEST_PASSWORD` w `seed_db.py`), przeznaczone tylko do lokalnych danych testowych; `seed_db` wypisuje je po uruchomieniu. Nie używaj tych kont na serwerze dostępnym z internetu. Grupę „Obsługa kina” trzeba utworzyć ręcznie w panelu admina i nadać jej uprawnienia do modeli (bez niej `seed_db` ostrzega, że `admin_test` nie ma uprawnień). Własne konto administratora tworzy się poleceniem `python manage.py createsuperuser`.
 
 ## Testy
 
